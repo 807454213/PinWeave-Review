@@ -1,124 +1,218 @@
-// Offline countercheck for the two small fixture sizes. No case IDs in decision logic.
-function requireFact(b,msg){if(!b)throw Error(msg)}
-function nonempty(t){return typeof t==='string' && t.trim().length>0}
+// Core functions are shared by the CLI and the browser. No fixture lookup here.
+function requireFact(condition,message){if(!condition)throw Error(message)}
+const nonempty=t=>typeof t==='string'&&t.trim().length>0;
+const dict=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const pinKey=p=>{
+  requireFact((nonempty(p)&&p===p.trim()) || (typeof p==='number'&&Number.isSafeInteger(p)),'针号必须是非空文本或整数');
+  return String(p);
+};
+const own=(o,k)=>o!=null&&Object.hasOwn(o,k)?o[k]:undefined;
 export function parseNet(data){
- const refs=Object.create(null),points=new Map();
- for(const c of Object.values(data.components)){
-   const ref=c.props.Designator;
-   requireFact(nonempty(ref)&&!refs[ref],'重复或空位号');
-   const pins=refs[ref]=Object.create(null);
-   for(const p of Object.values(c.pinInfoMap)){
-     const n=String(p.number);
-     requireFact(/^[1-9][0-9]*$/.test(n)&&!pins[n],'重复或无效针号');
-     pins[n]={ref,pin:Number(n),net:p.net,peers:[]};
-     if(nonempty(p.net)){
-        if(!points.has(p.net))points.set(p.net,[]);
-        points.get(p.net).push(ref+'.'+n);
-     }
-   }
- }
- for(const pins of Object.values(refs))for(const p of Object.values(pins))
+  const refs=Object.create(null),points=new Map();
+  requireFact(data?.components&&typeof data.components==='object','需要 JLCEDA components');
+  for(const comp of Object.values(data.components)){
+    const ref=comp?.props?.Designator;
+    requireFact(nonempty(ref)&&!own(refs,ref),'重复或空位号 '+ref);
+    const pins=refs[ref]=Object.create(null);
+    if(comp.pinInfoMap==null)continue;
+    requireFact(typeof comp.pinInfoMap==='object','无效 pinInfoMap');
+    for(const [key,p] of Object.entries(comp.pinInfoMap)){
+      const n=pinKey(p.number??(Array.isArray(comp.pinInfoMap)?null:key));
+      requireFact(!own(pins,n),'重复针号 '+ref+'.'+n);
+      const net=p.net??'';
+      requireFact(typeof net==='string','无效网络名');
+      pins[n]={ref,pin:n,net,peers:[]};
+      if(nonempty(net)){
+        if(!points.has(net))points.set(net,[]);
+        points.get(net).push(ref+'.'+n);
+      }
+    }
+  }
+  for(const pins of Object.values(refs))for(const p of Object.values(pins))
     p.peers=(points.get(p.net)||[]).filter(x=>x!==p.ref+'.'+p.pin).sort();
- return refs;
+  return refs;
 }
-const isbus=x=>x==='clock'||x==='data';
+
+// Dense shortest augmenting paths (Hungarian), O(n^3) time, O(n^2) space.
+// Infinity is a forbidden edge. The equality graph detects another optimum
+// by an alternating cycle without enumerating assignments.
+export function minimumChange(cost){
+  const n=cost.length;
+  requireFact(cost.every(row=>row.length===n && row.every(x=>x===0||x===1||x===Infinity)),'非方阵或成本非法');
+  const u=Array(n+1).fill(0),v=u.slice(),owner=u.slice(),prev=u.slice();
+  for(let i=1;i<=n;i++){
+    owner[0]=i;
+    const seen=Array(n+1).fill(false),slack=Array(n+1).fill(Infinity);
+    let j=0;
+    do{
+      seen[j]=true;
+      const a=owner[j];
+      let delta=Infinity,next=0;
+      for(let k=1;k<=n;k++)if(!seen[k]){
+        const reduced=cost[a-1][k-1]-u[a]-v[k];
+        if(reduced<slack[k]){slack[k]=reduced;prev[k]=j}
+        if(slack[k]<delta){delta=slack[k];next=k}
+      }
+      if(!Number.isFinite(delta))return null;
+      for(let k=0;k<=n;k++){
+        if(seen[k]){u[owner[k]]+=delta;v[k]-=delta}
+        else slack[k]-=delta;
+      }
+      j=next;
+    }while(owner[j]!==0);
+    do{const back=prev[j];owner[j]=owner[back];j=back}while(j);
+  }
+  const assignment=new Array(n),edges=Array.from({length:n},()=>[]),degree=Array(n).fill(0);
+  for(let j=1;j<=n;j++)assignment[owner[j]-1]=j-1;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    if(assignment[i]!==j&&cost[i][j]===u[i+1]+v[j+1]){
+      const to=owner[j+1]-1;edges[i].push(to);degree[to]++;
+    }
+  }
+  const queue=degree.flatMap((d,i)=>d===0?[i]:[]);
+  for(let h=0;h<queue.length;h++)for(const dest of edges[queue[h]])if(--degree[dest]===0)queue.push(dest);
+  return {cost:assignment.reduce((total,j,i)=>total+cost[i][j],0),assignment,tied:queue.length<n};
+}
+
+const isbus=x=>x==='bus';
 const power=x=>x==='load'||x==='supply';
 const within=(a,b)=>a[0]>=b[0]&&a[1]<=b[1];
-const codeOf=rows=>rows.some(l=>l.code===1)?1:rows.some(l=>l.code===3)?3:0;
-function compare(a,b,v){
- const x=a.role,y=b.role;
- if(!x || !y)return 'NO_EVIDENCE';
- if((x==='ground'&&power(y))||(y==='ground'&&power(x)))return 'POWER_GND';
- if(!a.peers.length || !b.peers.length)return 'NO_EVIDENCE';
- if(x==='ground'&&y==='ground')return 'OK';
- let source,limits;
- if(x==='supply'&&y==='load'){source=v.supply;limits=[v.accept]}
- else if(isbus(x)&&x===y){
-   if(v.pullA==null||v.pullB==null)return 'PULL_UNKNOWN';
-   if(!v.pullA&&!v.pullB)return 'NO_PULLUP';
-   if(v.pullA&&v.pullB)return 'MULTI_PULLUP';
-   source=v.pullA||v.pullB;limits=[v.busA,v.busB];
- }else if(['in','out'].includes(x)&&['in','out'].includes(y)){
-   if(x===y)return 'DIRECTION';
-   source=v.logicOut;limits=[v.logicIn];
- }else return 'SIGNAL';
- if(!source||!limits.every(Boolean))return 'NO_RANGE';
- return limits.every(r=>within(source,r))?'OK':'VOLTAGE';
-}
 const fatal=new Set(['POWER_GND','DIRECTION','SIGNAL','VOLTAGE','OPEN','DUPLICATE']);
-export function check(ctx,map){
- const {a,b,v}=ctx;
- requireFact(Array.isArray(map)&&map.length===a.length,'端子表长度错误，断线请用 null 标记');
- const lines=a.map((p,k)=>{
-    const j=map[k];
-    requireFact(j===null || Number.isInteger(j)&&j>0&&j<=b.length,'端子号越界');
-    const q=b[j-1]||null;
-    const reason=!q?'OPEN':map.indexOf(j)!==map.lastIndexOf(j)?'DUPLICATE':compare(p,q,v);
-    return {wire:'W0'+(k+1),i:k+1,a:p,b:q,reason,code:reason==='OK'?0:fatal.has(reason)?1:3};
- });
- return {lines,code:codeOf(lines)};
+const codeOf=reason=>reason==='OK'?0:fatal.has(reason)?1:3;
+function range(value){
+  if(value==null)return;
+  requireFact(Array.isArray(value)&&value.length===2&&value.every(Number.isFinite)&&value[0]>=0&&value[0]<=value[1],'电压范围无效');
 }
-function* permutations(rest,prefix=[]){
- if(!rest.length){yield prefix;return}
- for(const n of rest)yield* permutations(rest.filter(x=>x!==n),[...prefix,n]);
+function bind(port,missing){
+  const sheet=port.sheet,rows=own(sheet,port.ref);
+  requireFact(rows&&Object.keys(rows).length,'网表找不到带针脚的位号 '+port.ref);
+  requireFact(dict(port.contracts??{}),'contracts 必须按网络名索引');
+  const pins=Object.values(rows).map(pin=>{
+    const rule=own(port.contracts,pin.net)??{};
+    requireFact(dict(rule),'声明必须是对象');
+    const {role,signal,drive,accept,pull,via=[],proof=[]}=rule;
+    const tag=pin.ref+'.'+pin.pin;
+    if(role!=null)requireFact(['ground','supply','load','out','in','bus'].includes(role),'无效角色 '+role);
+    range(drive);range(accept);if(pull!==false)range(pull);
+    if(!role || !nonempty(signal) || !pin.peers.length || !nonempty(pin.net))missing.add('NO_EVIDENCE:'+tag);
+    if((['out','supply'].includes(role)&&!drive)||(['in','load','bus'].includes(role)&&!accept))missing.add('NO_RANGE:'+tag);
+    if(isbus(role)&&pull==null)missing.add('PULL_UNKNOWN:'+tag);
+    requireFact(Array.isArray(via)&&via.every(nonempty)&&Array.isArray(proof),'端点证据格式无效');
+    const absent=via.filter(s=>!pin.peers.includes(s));
+    for(const fact of proof){
+      requireFact(nonempty(fact?.ref)&&nonempty(fact.net),'额外证据需提供位号、针号和网络');
+      const key=pinKey(fact.pin);
+      if(own(own(sheet,fact.ref),key)?.net!==fact.net)absent.push(fact.ref+'.'+key);
+    }
+    if(absent.length)missing.add('NO_EVIDENCE:'+absent.join(','));
+    return {...pin,role,signal,drive,accept,pull,via,proof,absent};
+  });
+  return pins;
 }
-export function scan(db,id,changes={},wiring){
- const c=db.cases[id];requireFact(c,'无此样例');
- const v={...db.basis,...c.settings,...changes};
- const map=wiring??c.map;
- const pending=[];
- const r={id,v,map,pending,code:3,lines:[],solution:null,verification:null,impossible:false,examined:0,moves:null,changed:[]};
- for(const name of ['viewA','viewB'])if(!nonempty(v[name]))pending.push(name);
- if(pending.length){r.blocked=true;return r}
- for(const name of ['sourceA','sourceB'])if(!nonempty(v[name]))pending.push(name);
- for(const name of ['supply','accept','busA','busB','pullA','pullB','logicIn','logicOut']){
-   const range=v[name];
-   if(range==null){if(!name.startsWith('logic')||c.map.length===6)pending.push(name);continue}
-   if(name.startsWith('pull')&&range===false)continue;
-   requireFact(Array.isArray(range)&&range.length===2&&range.every(Number.isFinite)&&range[0]>=0&&range[0]<=range[1],'电压范围无效 '+name);
- }
- const get=(sheet,side)=>{
-   const ref=v['ref'+side],ports=db.sheets[sheet]?.[ref];
-   requireFact(ports,'网表找不到 '+sheet+' / '+ref);
-   const ar=Object.values(ports).sort((a,b)=>a.pin-b.pin);
-   requireFact([4,6].includes(ar.length)&&ar.every((p,i)=>p.pin===i+1),'本预览要求连续编号的四针或六针端口');
-   return ar.map(p=>({...p,role:db.roles[side][p.net]||null}));
- };
- const a=get(c.a,'A'),b=get(c.b,'B'),old=get(c.before,'B');
- requireFact(a.length===b.length&&b.length===old.length,'针数不同');
- // For these fixtures, verify both resistor endpoints in the actual exported circuit.
- if(v.pullA)for(const [ref,role] of [['R1','clock'],['R2','data']]){
-   const resistor=db.sheets[c.a][ref], p=a.find(pin=>pin.role===role);
-   if(!resistor||resistor[1]?.net!=='3V3'||!p||resistor[2]?.net!==p.net||
-       !p.peers.includes(ref+'.2'))pending.push('PULL_EVIDENCE_'+ref);
- }
- r.before=old;
- r.changed=b.filter((p,i)=>p.net!==old[i].net).map(p=>p.pin);
- const ctx={a,b,v},first=check(ctx,map);
- Object.assign(r,first);
- for(const l of first.lines)if(l.code===3)pending.push(l.reason);
- if([...a,...b].some(p=>!p.role||!p.peers.length))pending.push('NO_EVIDENCE');
- if(pending.length&&r.code===0)r.code=3;
- if(pending.length)return {...r,pending:[...new Set(pending)]};
- if(r.code===0){r.moves=0;return r}
- if(first.lines.some(l=>['OPEN','DUPLICATE'].includes(l.reason)))return r;
- let min=Infinity, options=[],unknown=false;
- for(const route of permutations(b.map(p=>p.pin))){
-    r.examined++;
-    const candidate=check(ctx,route);
-    if(candidate.code===3)unknown=true;
-    if(candidate.code)continue;
-    const count=route.filter((j,i)=>map[i]!==j).length;
-    if(count<min){min=count;options=[]}
-    if(count===min)options.push(route);
- }
- if(!options.length){
-    if(unknown)pending.push('UNKNOWN_ROUTE');
-    else r.impossible=true;
- }else if(options.length===1){
-    r.solution=options[0];r.moves=min;
-    r.verification=check(ctx,r.solution);
-    requireFact(r.verification.code===0,'复验失败');
- }else pending.push('TIED');
- return r;
+function compare(a,b){
+  const x=a.role,y=b.role;
+  if(!x||!y)return 'NO_EVIDENCE';
+  if((x==='ground'&&power(y))||(y==='ground'&&power(x)))return 'POWER_GND';
+  if(!nonempty(a.signal)||!nonempty(b.signal))return 'NO_EVIDENCE';
+  if(a.signal!==b.signal)return 'SIGNAL';
+  if(a.absent.length||b.absent.length||!a.peers.length||!b.peers.length)return 'NO_EVIDENCE';
+  if(x==='ground'&&y==='ground')return 'OK';
+  let source,limits;
+  if(isbus(x)&&isbus(y)){
+    if(a.pull==null||b.pull==null)return 'PULL_UNKNOWN';
+    if(!a.pull&&!b.pull)return 'NO_PULLUP';
+    if(a.pull&&b.pull)return 'MULTI_PULLUP';
+    source=a.pull||b.pull;limits=[a.accept,b.accept];
+  }else if((x==='supply'&&y==='load')||(x==='out'&&y==='in')){
+    source=a.drive;limits=[b.accept];
+  }else if((y==='supply'&&x==='load')||(y==='out'&&x==='in')){
+    source=b.drive;limits=[a.accept];
+  }else return x===y?'DIRECTION':'SIGNAL';
+  if(!source||!limits.every(Boolean))return 'NO_RANGE';
+  return limits.every(r=>within(source,r))?'OK':'VOLTAGE';
+}
+function indexOfPins(ps){return new Map(ps.map((p,i)=>[pinKey(p.pin),i]))}
+const noRepair={
+  OPEN:'存在缺线或未连接端，先补齐并核对通断。换位无法补出导线。',
+  DUPLICATE:'端子重复占用，线束不是一一对应关系。请先纠正线表或压接。',
+  UNKNOWN:'证据不足，不能确认换位方案。请先核对待核项。',
+  TIED:'存在等价最少改动方案，需人工选择，不自动换线。',
+  LOCKED:'锁定端子阻止可行换位。未解除锁定。',
+  INCOMPATIBLE:'声明的接口没有完整兼容匹配，仅调整端子无解。',
+  ALIGNED:'原接已符合已知声明，无需移动端子。',
+  VERIFIED:'唯一最小候选已逐线复验。'
+};
+export function evaluatePair(input){
+  const {a,b,id='external'}=input,pending=new Set();
+  const r={id,code:3,pending:[],lines:[],solution:null,verification:null,impossible:false,
+    moves:null,changed:[],examined:0,method:'hungarian',map:[]};
+  const finish=reason=>{
+    r.pending=[...pending];r.repair={reason,message:noRepair[reason]};return r;
+  };
+  for(const [side,port] of Object.entries({a,b})){
+    if(!nonempty(port.view))pending.add('view'+side.toUpperCase());
+    if(!nonempty(port.source))pending.add('source'+side.toUpperCase());
+  }
+  const A=bind(a,pending),B=bind(b,pending),ai=indexOfPins(A),bi=indexOfPins(B);
+  if(pending.has('viewA')||pending.has('viewB')){r.blocked=true;return finish('UNKNOWN')}
+  if(input.before){
+    const old=own(input.before.sheet,input.before.ref);
+    requireFact(old,'基线位号不存在');
+    r.before=Object.values(old);
+    r.changed=B.filter(p=>own(old,p.pin)?.net!==p.net).map(p=>p.pin);
+    r.removed=r.before.filter(p=>!bi.has(pinKey(p.pin))).map(p=>p.pin);
+  }
+  const wires=input.wires;
+  requireFact(Array.isArray(wires),'需要明确提供 wires');
+  const seen=new Set(),countsA=new Map(),countsB=new Map();
+  const find=(pin,index,counts)=>{
+    if(pin===null)return null;
+    const key=pinKey(pin);requireFact(index.has(key),'找不到针号 '+key);
+    counts.set(key,(counts.get(key)||0)+1);return key;
+  };
+  const joins=wires.map(w=>{
+    requireFact(nonempty(w.id)&&!seen.has(w.id),'线号缺失或重复');
+    seen.add(w.id);
+    requireFact(w.locked===undefined||typeof w.locked==='boolean','locked 应为布尔值');
+    return {id:w.id,a:find(w.a,ai,countsA),b:find(w.b,bi,countsB),locked:!!w.locked};
+  });
+  const duplicates=joins.some(w=>countsA.get(w.a)>1||countsB.get(w.b)>1);
+  const open=joins.some(w=>w.a===null||w.b===null)||countsA.size!==A.length||countsB.size!==B.length;
+  r.unconnected={a:[...ai.keys()].filter(k=>!countsA.has(k)),b:[...bi.keys()].filter(k=>!countsB.has(k))};
+  const line=(w,q,first)=>{
+    const p=A[ai.get(w.a)]??null;
+    const reason=!p||!q?'OPEN':first&&(countsA.get(w.a)>1||countsB.get(w.b)>1)?'DUPLICATE':compare(p,q);
+    return {wire:w.id,i:p?.pin??null,a:p,b:q,locked:w.locked,reason,code:codeOf(reason)};
+  };
+  r.map=joins.map(w=>B[bi.get(w.b)]?.pin??null);
+  r.lines=joins.map(w=>line(w,B[bi.get(w.b)]??null,true));
+  for(const l of r.lines)if(l.code===3)pending.add(l.reason);
+  r.code=duplicates||open||r.lines.some(l=>l.code===1)?1:pending.size?3:0;
+  if(duplicates||open)return finish(duplicates?'DUPLICATE':'OPEN');
+  if(pending.size)return finish('UNKNOWN');
+  if(r.code===0){r.moves=0;return finish('ALIGNED')}
+  const matrix=joins.map(w=>B.map(q=>compare(A[ai.get(w.a)],q)));
+  r.examined=joins.length*B.length;
+  const solve=(unknown=false,unlock=false)=>minimumChange(matrix.map((row,i)=>row.map((reason,j)=>{
+    const move=Number(joins[i].b!==pinKey(B[j].pin));
+    if(move&&joins[i].locked&&!unlock)return Infinity;
+    return reason==='OK'||(unknown&&codeOf(reason)===3)?move:Infinity;
+  })));
+  const result=solve();
+  if(!result){
+    if(solve(true)){pending.add('UNKNOWN_ROUTE');return finish('UNKNOWN')}
+    r.impossible=true;
+    return finish(joins.some(w=>w.locked)&&solve(false,true)?'LOCKED':'INCOMPATIBLE');
+  }
+  r.moves=result.cost;
+  if(result.tied){pending.add('TIED');return finish('TIED')}
+  const maybe=solve(true);
+  if(maybe.cost<result.cost||(maybe.cost===result.cost&&maybe.tied)){
+    pending.add('UNKNOWN_ROUTE');r.moves=null;return finish('UNKNOWN');
+  }
+  r.solution=result.assignment.map(j=>B[j].pin);
+  const lines=joins.map((w,i)=>line(w,B[result.assignment[i]],false));
+  requireFact(new Set(r.solution).size===A.length&&lines.every(l=>l.code===0),'候选复验失败');
+  r.verification={lines,code:0};
+  return finish('VERIFIED');
 }

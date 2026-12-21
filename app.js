@@ -39,7 +39,7 @@ function chart(r){
    const X=slim?34:48, d=slim?3:5;
    rect(at+(side?-d:-X+d),y(1)-step/2-1,X,step*r.lines.length+2,'url(#housing)','#678194',7);
    for(let i=1;i<=r.lines.length;i++){
-     const pin=(side?r.lines.find(l=>l.b.pin===i)?.b:r.lines[i-1].a);
+     const pin=(side?r.lines.find(l=>l.b.pin===String(i))?.b:r.lines[i-1].a);
      const x=at+sg*(slim?7:10);
      rect(x-7,y(i)-7,14,14,'#0e1b28','#617686',3);
      rect(x-4,y(i)-4,8,8,'url(#gold)','#fce2a1',1);
@@ -84,7 +84,7 @@ function renderDetail(r,orig){
  const issue=errors[0]?.reason,missingSource=!v.sourceB||v.pullB==null;
  const low=v.accept&&v.supply[1]<v.accept[0];
  const changes=orig.solution?.flatMap((t,i)=>orig.map[i]!==t?[orig.map[i]]:[]).sort().join('、');
- const pair=orig.solution?.flatMap((t,i)=>orig.map[i]!==t?['J2.'+(i+1)+' → J1.'+t]:[]).join('　');
+ const pair=orig.solution?.flatMap((t,i)=>orig.map[i]!==t?[v.refA+'.'+orig.lines[i].a.pin+' → '+v.refB+'.'+t]:[]).join('　');
  let tag='待核实',title='资料不足，先别上电',note='',why='',data='',action='';
  if(r.blocked){
    note='缺少外设观察面或针 1 依据，不能从外观左右推断脚号。';why='已停止配对';data='未执行逐线检查，也没有复验结果。';
@@ -99,15 +99,15 @@ function renderDetail(r,orig){
    tag='电压冲突 · 禁止直插';title=low?'供电不足，换线无解':'供电过高，换线无解';
    note=low?'主板最高 '+v.supply[1]+' V，低于外设下限 '+v.accept[0]+' V。更换兼容模块或重新设计供电。':'主板最低 '+v.supply[0]+' V，超过外设上限 '+v.accept[1]+' V。不要直接接入。';
    why='主板 '+volt(v.supply)+' → 外设 '+volt(v.accept);
-   data='已检查 '+r.examined+' 种排列。无可复验的接法。';
+   data='已检查 '+r.examined+' 组端点组合。无可复验的接法。';
  }else if(errors.length){
    tag=errors.length+' 根冲突 · 禁止直插';
    const powerFault=issue==='POWER_GND';
    title=powerFault?'电源与地接反':'UART 收发脚错位';
-   note=errors.map(l=>l.wire+' 把 '+l.a.net+' 接到 '+l.b.net).join('，')+'。'+(powerFault?(orig.map[0]===1?'须用转接线，切勿翻转插头。':'请检查转接线的端子顺序。'):'输出对输出，另一根线缺少驱动。');
+   note=errors.map(l=>l.wire+' 把 '+l.a.net+' 接到 '+l.b.net).join('，')+'。'+(powerFault?(orig.map[0]==='1'?'须用转接线，切勿翻转插头。':'请检查转接线的端子顺序。'):'输出对输出，另一根线缺少驱动。');
    if(orig.solution){
      why='外设端对调 '+changes+' 脚';data=pair;
-     action='<button id="apply" class="cta">换位并复验 →</button><small>已比较 '+orig.examined+' 种排列，最少移动 '+orig.moves+' 个端子。</small>';
+     action='<button id="apply" class="cta">换位并复验 →</button><small>已比较 '+orig.examined+' 组端点组合，最少移动 '+orig.moves+' 个端子。</small>';
    }
  }else if(!v.accept){
    title='VCC 接收范围未知';note='W02 只能确认连到 VCC。缺少额定电压资料，不能据此判定可直连。';why='试填一组假设范围';data='仅用于比较，不能替代模块资料。';
@@ -129,10 +129,10 @@ function renderDetail(r,orig){
 }
 function restore(){adapted=false;render()}
 function render(){
- const c=db.cases[id],four=c.map.length===4;
+ const c=db.cases[id],four=c.group==='oled';
  for(const [key,active] of [['four',four],['six',!four]])$(key).setAttribute('aria-pressed',active);
  $('title').textContent=four?'四针 OLED 换型':'六针接口改版回归';
- $('switches').innerHTML=Object.entries(db.cases).filter(([,t])=>t.map.length===c.map.length).map(([k,t])=>'<button data-id="'+k+'" aria-pressed="'+(id===k)+'"><b>'+k+'</b>'+html(t.title)+'</button>').join('');
+ $('switches').innerHTML=Object.entries(db.cases).filter(([,t])=>t.group===c.group).map(([k,t])=>'<button data-id="'+k+'" aria-pressed="'+(id===k)+'"><b>'+k+'</b>'+html(t.title)+'</button>').join('');
  for(const b of $('switches').children)b.onclick=()=>choose(b.dataset.id);
  const orig=scan(db,id,inputs());
  if(!orig.solution)adapted=false;

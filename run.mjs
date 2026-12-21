@@ -1,7 +1,7 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {load} from './load.mjs';
-import {scan} from './judge.mjs';
+import {scan} from './samples.mjs';
 const args=process.argv.slice(2), id=args.shift();
 try {
   const db=load(), opts={};
@@ -13,7 +13,7 @@ try {
   if(!Object.hasOwn(db.cases,id))throw Error('node run.mjs '+Object.keys(db.cases).join('|')+' [--wire 2,1,3,4] [--settings 参数.json] [--out 新目录]');
   const settings=opts['--settings']?JSON.parse(readFileSync(opts['--settings'],'utf8').replace(/^\uFEFF/,'')):{};
   if(!settings||typeof settings!=='object'||Array.isArray(settings)||Object.keys(settings).some(k=>!Object.hasOwn(db.basis,k)))throw Error('接口声明字段无效');
-  const wire=opts['--wire']?.split(',').map(v=>v==='-'?null:Number(v));
+  const wire=opts['--wire']?.split(',').map(v=>v==='-'?null:v);
   const r=scan(db,id,settings,wire), config=db.cases[id];
   const proof={...r,config,source:[config.a,config.b,config.before].map(s=>[s,db.records[s].netSha256])};
   if(r.solution&&db.retained[id]){

@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {load} from './load.mjs';
-import {scan} from './judge.mjs';
+import {scan} from './samples.mjs';
 import {deepStrictEqual as eq} from 'node:assert/strict';
 const root=f=>new URL(f,import.meta.url);
 const get=f=>readFileSync(root(f),'utf8');
@@ -13,6 +13,6 @@ for(const [id,map] of Object.entries(db.retained)){
 const bundle=JSON.stringify(db).replaceAll('<','\\u003c');
 const app=get('index.tpl').replace('/*STYLE*/',()=>get('style.css')).replace('/*APP*/',()=>[
   '/* Original program only. Third-party library data and media excluded.\n'+get('LICENSE')+'*/',
-  'const db='+bundle+';', 'const images='+JSON.stringify(sheets)+';',get('judge.mjs').replaceAll('export function','function'),get('app.js')
+  'const db='+bundle+';', 'const images='+JSON.stringify(sheets)+';',get('judge.mjs').replaceAll('export function','function'),get('samples.mjs').replace(/^import .*\n/,'').replaceAll('export function','function'),get('app.js')
 ].join('\n'));
 writeFileSync(root('index.html'),app);
