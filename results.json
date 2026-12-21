@@ -1,0 +1,107 @@
+[
+  {
+    "id": "K7",
+    "initial": 1,
+    "findings": [
+      "W01 POWER_GND",
+      "W02 POWER_GND"
+    ],
+    "examined": 24,
+    "impossible": false,
+    "separateRun": {
+      "map": [
+        2,
+        1,
+        3,
+        4
+      ],
+      "code": 0,
+      "matched": 4
+    }
+  },
+  {
+    "id": "M8",
+    "initial": 0,
+    "findings": [],
+    "examined": 0,
+    "impossible": false
+  },
+  {
+    "id": "R2",
+    "initial": 3,
+    "findings": [
+      "W02 NO_RANGE"
+    ],
+    "examined": 0,
+    "impossible": false
+  },
+  {
+    "id": "V4",
+    "initial": 1,
+    "findings": [
+      "W02 VOLTAGE"
+    ],
+    "examined": 24,
+    "impossible": true
+  },
+  {
+    "id": "D6",
+    "initial": 0,
+    "findings": [],
+    "examined": 0,
+    "impossible": false
+  },
+  {
+    "id": "U6",
+    "initial": 1,
+    "findings": [
+      "W03 DIRECTION",
+      "W04 DIRECTION"
+    ],
+    "examined": 720,
+    "impossible": false,
+    "separateRun": {
+      "map": [
+        1,
+        2,
+        4,
+        3,
+        5,
+        6
+      ],
+      "code": 0,
+      "matched": 6
+    }
+  },
+  {
+    "id": "P6",
+    "initial": 1,
+    "findings": [
+      "W01 POWER_GND",
+      "W02 POWER_GND"
+    ],
+    "examined": 720,
+    "impossible": false,
+    "separateRun": {
+      "map": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "code": 0,
+      "matched": 6
+    }
+  },
+  {
+    "id": "V6",
+    "initial": 1,
+    "findings": [
+      "W02 VOLTAGE"
+    ],
+    "examined": 720,
+    "impossible": true
+  }
+]

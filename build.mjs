@@ -12,6 +12,7 @@ for(const [id,map] of Object.entries(db.retained)){
 }
 const bundle=JSON.stringify(db).replaceAll('<','\\u003c');
 const app=get('index.tpl').replace('/*STYLE*/',()=>get('style.css')).replace('/*APP*/',()=>[
+  '/* Original program only. Third-party library data and media excluded.\n'+get('LICENSE')+'*/',
   'const db='+bundle+';', 'const images='+JSON.stringify(sheets)+';',get('judge.mjs').replaceAll('export function','function'),get('app.js')
 ].join('\n'));
 writeFileSync(root('index.html'),app);
