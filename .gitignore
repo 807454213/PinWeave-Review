@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+out/
+.venv/
+*.log
+.ruff_cache/
