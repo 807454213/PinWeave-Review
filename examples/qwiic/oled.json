@@ -1,0 +1,163 @@
+{
+  "origin": {
+    "format": "EAGLE XML / selected pad projection",
+    "url": "https://raw.githubusercontent.com/sparkfun/Qwiic_Micro_OLED/c3ee0d437bd69ed8c1e5bce32e425c81365d2e21/Hardware/Qwiic_OLED_Breakout.sch",
+    "sha256": "c88909cd17a131c820f016075bf8ef047f0723c099f6d52c1805d9abb9f99edb"
+  },
+  "components": {
+    "J1": {
+      "props": {
+        "Designator": "J1",
+        "device": "QWIIC_CONNECTOR",
+        "value": "QWIIC_RIGHT_ANGLE"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "1",
+          "net": "GND"
+        },
+        "2": {
+          "number": "2",
+          "name": "2",
+          "net": "VDD"
+        },
+        "3": {
+          "number": "3",
+          "name": "3",
+          "net": "D1/SDA/PICO"
+        },
+        "4": {
+          "number": "4",
+          "name": "4",
+          "net": "D0/SCL/SCK"
+        }
+      }
+    },
+    "J2": {
+      "props": {
+        "Designator": "J2",
+        "device": "QWIIC_CONNECTOR",
+        "value": "QWIIC_RIGHT_ANGLE"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "1",
+          "net": "GND"
+        },
+        "2": {
+          "number": "2",
+          "name": "2",
+          "net": "VDD"
+        },
+        "3": {
+          "number": "3",
+          "name": "3",
+          "net": "D1/SDA/PICO"
+        },
+        "4": {
+          "number": "4",
+          "name": "4",
+          "net": "D0/SCL/SCK"
+        }
+      }
+    },
+    "OLED1": {
+      "props": {
+        "Designator": "OLED1",
+        "device": "OLED0.66",
+        "value": ""
+      },
+      "pinInfoMap": {
+        "7": {
+          "number": "7",
+          "name": "VSS",
+          "net": "GND"
+        },
+        "8": {
+          "number": "8",
+          "name": "VDD",
+          "net": "VDD"
+        },
+        "16": {
+          "number": "16",
+          "name": "D0/SCK",
+          "net": "D0/SCL/SCK"
+        },
+        "17": {
+          "number": "17",
+          "name": "D1/MOSI",
+          "net": "D1/SDA/PICO"
+        },
+        "18": {
+          "number": "18",
+          "name": "D2",
+          "net": "D1/SDA/PICO"
+        }
+      }
+    },
+    "R13": {
+      "props": {
+        "Designator": "R13",
+        "device": "2.2KOHM",
+        "value": "2.2k"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "1",
+          "net": "D1/SDA/PICO"
+        },
+        "2": {
+          "number": "2",
+          "name": "2",
+          "net": "N$4"
+        }
+      }
+    },
+    "R14": {
+      "props": {
+        "Designator": "R14",
+        "device": "2.2KOHM",
+        "value": "2.2k"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "1",
+          "net": "D0/SCL/SCK"
+        },
+        "2": {
+          "number": "2",
+          "name": "2",
+          "net": "N$5"
+        }
+      }
+    },
+    "I2C": {
+      "props": {
+        "Designator": "I2C",
+        "device": "JUMPER-SMT_3_2-NC_PASTE",
+        "value": "JUMPER-SMT_3_2-NC_PASTE_SILK"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "1",
+          "net": "N$5"
+        },
+        "2": {
+          "number": "2",
+          "name": "2",
+          "net": "VDD"
+        },
+        "3": {
+          "number": "3",
+          "name": "3",
+          "net": "N$4"
+        }
+      }
+    }
+  }
+}

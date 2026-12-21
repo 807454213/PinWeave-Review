@@ -1,0 +1,76 @@
+{
+  "origin": {
+    "format": "EAGLE XML / selected pad projection",
+    "url": "https://raw.githubusercontent.com/adafruit/Adafruit-QT-Py-RP2040-PCB/5b6ebd1661fd5250b4f60bdba14d5c475259b7f4/Adafruit%20QT%20Py%20RP2040.sch",
+    "sha256": "85226a2d6b08f1f248f57eb88d787cd565669ec78663fe7864383646ff750ccf"
+  },
+  "components": {
+    "CONN1": {
+      "props": {
+        "Designator": "CONN1",
+        "device": "STEMMA_I2C",
+        "value": "STEMMA_I2C_QTSKINNY"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "GND",
+          "net": "GND"
+        },
+        "2": {
+          "number": "2",
+          "name": "V+",
+          "net": "+3V3"
+        },
+        "3": {
+          "number": "3",
+          "name": "SDA",
+          "net": "SDA1"
+        },
+        "4": {
+          "number": "4",
+          "name": "SCL",
+          "net": "SCL1"
+        }
+      }
+    },
+    "U1": {
+      "props": {
+        "Designator": "U1",
+        "device": "VREG_SOT23-5",
+        "value": "AP2112K-3.3"
+      },
+      "pinInfoMap": {
+        "2": {
+          "number": "2",
+          "name": "GND",
+          "net": "GND"
+        },
+        "5": {
+          "number": "5",
+          "name": "OUT",
+          "net": "+3V3"
+        }
+      }
+    },
+    "IC2": {
+      "props": {
+        "Designator": "IC2",
+        "device": "RP2040",
+        "value": ""
+      },
+      "pinInfoMap": {
+        "34": {
+          "number": "34",
+          "name": "GPIO22",
+          "net": "SDA1"
+        },
+        "35": {
+          "number": "35",
+          "name": "GPIO23",
+          "net": "SCL1"
+        }
+      }
+    }
+  }
+}

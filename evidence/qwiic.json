@@ -1,0 +1,280 @@
+{
+  "id": "QT-Py-RP2040-to-Qwiic-OLED",
+  "code": 0,
+  "pending": [],
+  "lines": [
+    {
+      "wire": "black",
+      "i": "1",
+      "a": {
+        "ref": "CONN1",
+        "pin": "1",
+        "net": "GND",
+        "peers": [
+          "U1.2"
+        ],
+        "role": "ground",
+        "signal": "common",
+        "via": [
+          "U1.2"
+        ],
+        "proof": [],
+        "absent": []
+      },
+      "b": {
+        "ref": "J1",
+        "pin": "1",
+        "net": "GND",
+        "peers": [
+          "J2.1",
+          "OLED1.7"
+        ],
+        "role": "ground",
+        "signal": "common",
+        "via": [
+          "OLED1.7"
+        ],
+        "proof": [],
+        "absent": []
+      },
+      "locked": false,
+      "reason": "OK",
+      "code": 0
+    },
+    {
+      "wire": "red",
+      "i": "2",
+      "a": {
+        "ref": "CONN1",
+        "pin": "2",
+        "net": "+3V3",
+        "peers": [
+          "U1.5"
+        ],
+        "role": "supply",
+        "signal": "QT_POWER",
+        "drive": [
+          3.3,
+          3.3
+        ],
+        "via": [
+          "U1.5"
+        ],
+        "proof": [],
+        "absent": []
+      },
+      "b": {
+        "ref": "J1",
+        "pin": "2",
+        "net": "VDD",
+        "peers": [
+          "I2C.2",
+          "J2.2",
+          "OLED1.8"
+        ],
+        "role": "load",
+        "signal": "QT_POWER",
+        "accept": [
+          3.3,
+          3.3
+        ],
+        "via": [
+          "OLED1.8",
+          "I2C.2"
+        ],
+        "proof": [],
+        "absent": []
+      },
+      "locked": false,
+      "reason": "OK",
+      "code": 0
+    },
+    {
+      "wire": "blue",
+      "i": "3",
+      "a": {
+        "ref": "CONN1",
+        "pin": "3",
+        "net": "SDA1",
+        "peers": [
+          "IC2.34"
+        ],
+        "role": "bus",
+        "signal": "I2C.DATA",
+        "accept": [
+          3.3,
+          3.3
+        ],
+        "pull": false,
+        "via": [
+          "IC2.34"
+        ],
+        "proof": [],
+        "absent": []
+      },
+      "b": {
+        "ref": "J1",
+        "pin": "3",
+        "net": "D1/SDA/PICO",
+        "peers": [
+          "J2.3",
+          "OLED1.17",
+          "OLED1.18",
+          "R13.1"
+        ],
+        "role": "bus",
+        "signal": "I2C.DATA",
+        "accept": [
+          3.3,
+          3.3
+        ],
+        "pull": [
+          3.3,
+          3.3
+        ],
+        "via": [
+          "OLED1.17",
+          "OLED1.18",
+          "R13.1"
+        ],
+        "proof": [
+          {
+            "ref": "R13",
+            "pin": "2",
+            "net": "N$4"
+          },
+          {
+            "ref": "I2C",
+            "pin": "3",
+            "net": "N$4"
+          },
+          {
+            "ref": "I2C",
+            "pin": "2",
+            "net": "VDD"
+          }
+        ],
+        "absent": []
+      },
+      "locked": false,
+      "reason": "OK",
+      "code": 0
+    },
+    {
+      "wire": "yellow",
+      "i": "4",
+      "a": {
+        "ref": "CONN1",
+        "pin": "4",
+        "net": "SCL1",
+        "peers": [
+          "IC2.35"
+        ],
+        "role": "bus",
+        "signal": "I2C.CLOCK",
+        "accept": [
+          3.3,
+          3.3
+        ],
+        "pull": false,
+        "via": [
+          "IC2.35"
+        ],
+        "proof": [],
+        "absent": []
+      },
+      "b": {
+        "ref": "J1",
+        "pin": "4",
+        "net": "D0/SCL/SCK",
+        "peers": [
+          "J2.4",
+          "OLED1.16",
+          "R14.1"
+        ],
+        "role": "bus",
+        "signal": "I2C.CLOCK",
+        "accept": [
+          3.3,
+          3.3
+        ],
+        "pull": [
+          3.3,
+          3.3
+        ],
+        "via": [
+          "OLED1.16",
+          "R14.1"
+        ],
+        "proof": [
+          {
+            "ref": "R14",
+            "pin": "2",
+            "net": "N$5"
+          },
+          {
+            "ref": "I2C",
+            "pin": "1",
+            "net": "N$5"
+          },
+          {
+            "ref": "I2C",
+            "pin": "2",
+            "net": "VDD"
+          }
+        ],
+        "absent": []
+      },
+      "locked": false,
+      "reason": "OK",
+      "code": 0
+    }
+  ],
+  "solution": null,
+  "verification": null,
+  "impossible": false,
+  "moves": 0,
+  "changed": [],
+  "examined": 0,
+  "method": "hungarian",
+  "map": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "unconnected": {
+    "a": [],
+    "b": []
+  },
+  "repair": {
+    "reason": "ALIGNED",
+    "message": "原接已符合已知声明，无需移动端子。"
+  },
+  "source": {
+    "a": {
+      "mode": "json",
+      "name": "qt.json",
+      "sha256": "a4b8f0c16a30bbb43843b29c70787356f6ced7d7b760967c0b6ab6b52d7a2949"
+    },
+    "b": {
+      "mode": "json",
+      "name": "oled.json",
+      "sha256": "b3865b1fee531af8a31c5d38db193be89274c14d340747e72dbf237b4da6a8f3"
+    }
+  },
+  "evidence": {
+    "a": {
+      "ref": "CONN1",
+      "source": "Adafruit QT Py RP2040 PCB 5b6ebd1 / STEMMA QT I2C1",
+      "view": "Eagle package JST_SH4_SKINNY pads 1..4, keyed cable, MT excluded"
+    },
+    "b": {
+      "ref": "J1",
+      "source": "SparkFun Qwiic Micro OLED c3ee0d4 / LCD-22495 / I2C jumper factory closed",
+      "view": "Eagle JST04_1MM_RA pads 1..4, keyed cable"
+    }
+  },
+  "scope": "3.3 V nominal interface only. Standard cable. Default closed I2C jumper. No external pull-ups.",
+  "manifestSha256": "7607a7964f13606831dc03fc351ec8c6715bac864c0ed5733bfac39a5c9aee13"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "QT-Py-RP2040-to-Qwiic-OLED",
+  "scope": "3.3 V nominal interface only. Standard cable. Default closed I2C jumper. No external pull-ups.",
+  "a": {
+    "netlist": "qt.json",
+    "ref": "CONN1",
+    "view": "Eagle package JST_SH4_SKINNY pads 1..4, keyed cable, MT excluded",
+    "source": "Adafruit QT Py RP2040 PCB 5b6ebd1 / STEMMA QT I2C1",
+    "contracts": {
+      "GND": {"role":"ground","signal":"common","via":["U1.2"]},
+      "+3V3": {"role":"supply","signal":"QT_POWER","drive":[3.3,3.3],"via":["U1.5"]},
+      "SDA1": {"role":"bus","signal":"I2C.DATA","accept":[3.3,3.3],"pull":false,"via":["IC2.34"]},
+      "SCL1": {"role":"bus","signal":"I2C.CLOCK","accept":[3.3,3.3],"pull":false,"via":["IC2.35"]}
+    }
+  },
+  "b": {
+    "netlist": "oled.json",
+    "ref": "J1",
+    "view": "Eagle JST04_1MM_RA pads 1..4, keyed cable",
+    "source": "SparkFun Qwiic Micro OLED c3ee0d4 / LCD-22495 / I2C jumper factory closed",
+    "contracts": {
+      "GND": {"role":"ground","signal":"common","via":["OLED1.7"]},
+      "VDD": {"role":"load","signal":"QT_POWER","accept":[3.3,3.3],"via":["OLED1.8","I2C.2"]},
+      "D1/SDA/PICO": {
+        "role":"bus","signal":"I2C.DATA","accept":[3.3,3.3],"pull":[3.3,3.3],
+        "via":["OLED1.17","OLED1.18","R13.1"],
+        "proof":[{"ref":"R13","pin":"2","net":"N$4"},{"ref":"I2C","pin":"3","net":"N$4"},{"ref":"I2C","pin":"2","net":"VDD"}]
+      },
+      "D0/SCL/SCK": {
+        "role":"bus","signal":"I2C.CLOCK","accept":[3.3,3.3],"pull":[3.3,3.3],
+        "via":["OLED1.16","R14.1"],
+        "proof":[{"ref":"R14","pin":"2","net":"N$5"},{"ref":"I2C","pin":"1","net":"N$5"},{"ref":"I2C","pin":"2","net":"VDD"}]
+      }
+    }
+  },
+  "wires":[
+    {"id":"black","a":"1","b":"1"},
+    {"id":"red","a":"2","b":"2"},
+    {"id":"blue","a":"3","b":"3"},
+    {"id":"yellow","a":"4","b":"4"}
+  ],
+  "recheck":["1","2","3","4"]
+}
