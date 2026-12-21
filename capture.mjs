@@ -24,7 +24,10 @@ export function netSource(file){
 function command(exe,...args){
  let out;
  try{out=execFileSync(exe,args,{encoding:'utf8',windowsHide:true,timeout:130000,maxBuffer:128*1024*1024})}
- catch(e){throw Error('EDA '+(e.stdout?.trim()||e.message).slice(0,700))}
+ catch(e){
+   if(['EACCES','EPERM'].includes(e.code))throw e;
+   throw Error('EDA '+(e.stdout?.trim()||e.message).slice(0,700));
+ }
  const res=decode(out);
  if(!res.ok)throw Error(JSON.stringify(res.error));
  return res.value;

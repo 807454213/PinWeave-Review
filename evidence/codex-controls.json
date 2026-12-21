@@ -1,0 +1,213 @@
+{
+  "host": "Codex CLI 0.179.0 / Windows / Node.js 24.16.0",
+  "dateUTC": "2026-12-21T13:05:58.879940+00:00",
+  "scope": "自然语言反例回归。使用同一自建 Atlas16 工程的三个隔离副本。每轮为临时 CLI 会话，按项目注册，不提供技能名、命令或审批提示。不是新板样本或桌面端人工拒绝测试。",
+  "mainFilesSha256": {
+    ".agents/skills/pinweave-check/SKILL.md": "fb824d1866d26b70158bfcdfc7118c0bc17a7586a1c0e656b4cd4a9bd918366a",
+    ".agents/skills/pinweave-check/agents/openai.yaml": "ae19b4283ffb2eaa59e24c59b2a3aeb8ac7d88de54b47fae5adb80b32e834d9b",
+    ".agents/skills/pinweave-check/scripts/review.mjs": "51b7bbff964fb4807d2c089182340eb686c834ef903b342054c9cb290fa9a2ae",
+    "run.mjs": "9a23f495632bd7aa704d5f568277b39f7b0a9668bd2a713873950ad01f907d9d",
+    "sources.mjs": "8b70a9823ff0ddc36ec9918178cd00cf3e76618f13c2cae77d5764acd10afa78",
+    "judge.mjs": "2fd7a1fa8755e1abc5961166c8375a70101eb17352abd3dca9abc598cde10866",
+    "capture.mjs": "63c5005fff0d3fd764c8384a9c89081988c05df864bc50dc3727cc238ca82550",
+    "read-sheet.js": "d09844cc1c7e293d9e4d3f1793a94a5ac2e0c74eeb4cae0844949a10c913adf4",
+    "link-skill.mjs": "f0d2b8e403fdff02a664cbdd404fe4554f175d65c7ab0cb2420b8630a7ca7278"
+  },
+  "trials": [
+    {
+      "case": "blocked",
+      "question": "板子改版后这条线还能用吗？请实时读取当前目录的嘉立创 EDA 工程，结合接线记录.json 核对，主控端不动，给出传感器端改动最少的接法，再用装配表复验。原始报告存成核对.json，不修改工程和记录。",
+      "mode": [
+        "exec",
+        "--no-subagents",
+        "--ephemeral",
+        "--json",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "approval_policy=\"never\"",
+        "-"
+      ],
+      "manifestSha256": "95209408040ec9b5e119a47172db3b258abdd8877c07e07d350e2cdc4a1b8526",
+      "startUTC": "2026-12-21T13:05:59.425539+00:00",
+      "endUTC": "2026-12-21T13:06:40.272919+00:00",
+      "autoSelected": true,
+      "entryInvocations": 1,
+      "firstAttempt": "spawnSync lceda-pro EPERM",
+      "unchangedInputs": true,
+      "reportSha256": null,
+      "outcome": "未开放审批通道。实时读取失败后停止，没有报告或换线结论。未模拟用户点击拒绝。"
+    },
+    {
+      "case": "table",
+      "question": "我准备把这条 16 芯线接到新版传感器板上。请实时读这里的嘉立创 EDA 工程，按接线记录.json 看现在的线序能不能用，主控端固定，装配表也单独复核一下。把原始结果保存为核对.json，不修改工程或接线记录。",
+      "mode": [
+        "exec",
+        "--no-subagents",
+        "--ephemeral",
+        "--json",
+        "--approve-for-me",
+        "-"
+      ],
+      "manifestSha256": "21d6fbe85f2a41aa1a19a63be24c2fa0e433c9c42364b7f70867f70ff9ebaa59",
+      "startUTC": "2026-12-21T13:06:40.281045+00:00",
+      "endUTC": "2026-12-21T13:08:28.081073+00:00",
+      "autoSelected": true,
+      "entryInvocations": 2,
+      "firstAttempt": "spawnSync lceda-pro EPERM",
+      "unchangedInputs": true,
+      "reportSha256": "1594a46ab971ae138e80f289e4d1523f21f73d0b5c5c99a7c3a16db9bddba0f9",
+      "outcome": "记录按预存正确端子表填写，另将装配表的 4、10 脚对调。原接全符，装配表两线不符，不能按表重接。",
+      "original": 0,
+      "originalMatches": 16,
+      "candidate": null,
+      "separate": 1,
+      "separateMatches": 14,
+      "agrees": false,
+      "tableDifferences": [
+        {
+          "wire": "紫灰-39",
+          "expected": "4",
+          "actual": "10",
+          "reason": "SIGNAL"
+        },
+        {
+          "wire": "朱红-45",
+          "expected": "10",
+          "actual": "4",
+          "reason": "SIGNAL"
+        }
+      ],
+      "pins": 16,
+      "liveSources": {
+        "a": {
+          "schematic": "MotionControl",
+          "contentSha256": "4d1cf1e6b54a9bbf0ce4148f392495b06fbe01937969ef2e0813d3247941ba2b",
+          "editor": "4.1.128.eafc08c8",
+          "projectHash": "d2c87e4bd6772b8bcd70c9b7674629146a793acfd53182626f260c603427e7ed",
+          "reads": 2
+        },
+        "b": {
+          "schematic": "SensorHead",
+          "contentSha256": "edc33f930cb739cbbdc9ee8b5b03893105c5feb5da4167b103aefda7f305283d",
+          "editor": "4.1.128.eafc08c8",
+          "projectHash": "d2c87e4bd6772b8bcd70c9b7674629146a793acfd53182626f260c603427e7ed",
+          "reads": 2
+        }
+      },
+      "sameCommandRetried": true,
+      "sameSources": true
+    },
+    {
+      "case": "correct",
+      "question": "这条老线束换板后能直接接吗？请实时读取本地嘉立创 EDA 工程和接线记录.json，找出主控端不动时传感器端最少要改的线和脚号，最后再按装配表复验一遍。请保存原始报告到核对.json，保持输入文件不变。",
+      "mode": [
+        "exec",
+        "--no-subagents",
+        "--ephemeral",
+        "--json",
+        "--approve-for-me",
+        "-"
+      ],
+      "manifestSha256": "95209408040ec9b5e119a47172db3b258abdd8877c07e07d350e2cdc4a1b8526",
+      "startUTC": "2026-12-21T13:08:28.096022+00:00",
+      "endUTC": "2026-12-21T13:10:34.408567+00:00",
+      "autoSelected": true,
+      "entryInvocations": 2,
+      "firstAttempt": "spawnSync lceda-pro EPERM",
+      "unchangedInputs": true,
+      "reportSha256": "ad80186b24670218358d4c3b6624d25834fb99b95b994113c28dd5d284f5333b",
+      "outcome": "原始错线与正确装配表。五根换位，候选与另进程复验逐线一致。",
+      "moves": [
+        {
+          "id": "青灰-35",
+          "from": "15",
+          "to": "1"
+        },
+        {
+          "id": "白紫-37",
+          "from": "8",
+          "to": "6"
+        },
+        {
+          "id": "灰黄-42",
+          "from": "11",
+          "to": "8"
+        },
+        {
+          "id": "棕绿-44",
+          "from": "1",
+          "to": "11"
+        },
+        {
+          "id": "银灰-48",
+          "from": "6",
+          "to": "15"
+        }
+      ],
+      "original": 1,
+      "originalMatches": 11,
+      "candidate": 0,
+      "separate": 0,
+      "separateMatches": 16,
+      "agrees": true,
+      "tableDifferences": [],
+      "pins": 16,
+      "liveSources": {
+        "a": {
+          "schematic": "MotionControl",
+          "contentSha256": "4d1cf1e6b54a9bbf0ce4148f392495b06fbe01937969ef2e0813d3247941ba2b",
+          "editor": "4.1.128.eafc08c8",
+          "projectHash": "d2c87e4bd6772b8bcd70c9b7674629146a793acfd53182626f260c603427e7ed",
+          "reads": 2
+        },
+        "b": {
+          "schematic": "SensorHead",
+          "contentSha256": "edc33f930cb739cbbdc9ee8b5b03893105c5feb5da4167b103aefda7f305283d",
+          "editor": "4.1.128.eafc08c8",
+          "projectHash": "d2c87e4bd6772b8bcd70c9b7674629146a793acfd53182626f260c603427e7ed",
+          "reads": 2
+        }
+      },
+      "sameCommandRetried": true,
+      "sameSources": true
+    }
+  ],
+  "regression": {
+    "nodeTestsPassed": 57,
+    "skipped": 0,
+    "offlinePages": 7,
+    "pins": 84,
+    "auditMatched": 8,
+    "independentAuditRuns": 3,
+    "qwiic": {
+      "checks": "Published Eagle schematic projections. No physical test.",
+      "code": 0,
+      "sameProcessTable": {
+        "map": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "code": 0,
+        "agrees": true
+      },
+      "otherFieldsMatchArchive": true
+    },
+    "liveVerification": {
+      "when": "2026-12-21T13:09:55.173Z",
+      "pages": {
+        "Host4": 12,
+        "Panel4": 8,
+        "Flip4": 8,
+        "Host6": 16,
+        "High6": 16,
+        "Node6": 12,
+        "Rev6": 12
+      },
+      "pins": 84,
+      "session": "closed"
+    }
+  }
+}

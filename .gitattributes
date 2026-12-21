@@ -6,3 +6,5 @@
 *.epan2 -text
 *.png binary
 net/*.json -text
+# Reproduce the on-disk SHA-256 recorded during Windows Codex trials.
+/.agents/skills/pinweave-check/agents/openai.yaml text eol=crlf

@@ -30,10 +30,10 @@ Invoke-WebRequest -Uri $oled -OutFile "$d/oled.sch"
 node examples/qwiic/extract.mjs "$d/qt.sch" "$d/oled.sch"
 node run.mjs check examples/qwiic/pair.json
 node run.mjs check examples/qwiic/pair.json --wire 1,2,4,3
-node skills/pinweave-check/scripts/review.mjs examples/qwiic/pair.json
+node .agents/skills/pinweave-check/scripts/review.mjs examples/qwiic/pair.json
 ```
 
-第一条 Node 命令对比两个投影文件，换行统一为 LF 后逐字节相同，退出 0。原接 4/4，退出 0。故意交叉 3、4 脚后两线 SIGNAL 冲突，退出 1。最少移动 2 个端子，恢复同号后返回 0。最后一条按原接调用项目技能，退出 0。
+第一条 Node 命令对比两个投影文件，换行统一为 LF 后逐字节相同，退出 0。原接 4/4，退出 0。故意交叉 3、4 脚后两线 SIGNAL 冲突，退出 1。最少移动 2 个端子，恢复同号后返回 0。最后一条按原接调用项目技能，退出 0。新版即使不换线也另起进程核对清单中的同号端子表，四线相符，`separate.code=0` 且 `separate.agrees=true`。上方归档保留首次核对时的字段，新版 CLI 另有 `independent` 字段。
 
 ## 来源与许可
 

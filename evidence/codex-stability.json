@@ -1,0 +1,242 @@
+{
+  "scope": "Local synthetic schematics. Three consecutive fresh Codex CLI threads. No agent follow-up. One prompt each. The supplied independent terminal table was frozen before each invocation and present in the manifest.",
+  "cli": "0.179.0",
+  "mode": "workspace-write, --approve-for-me, no subagents",
+  "editor": "JLCEDA Pro 4.1.128.eafc08c8 HALF_OFFLINE",
+  "skillDiscovery": "One enabled repository-scoped skill in the main project and each linked workspace. No global install.",
+  "codeHashes": {
+    ".agents/skills/pinweave-check/SKILL.md": "ddf2db17a14368764b6e8aa6852c9b0e442ef8a13be459735e8384f5351ca8f3",
+    ".agents/skills/pinweave-check/agents/openai.yaml": "ae19b4283ffb2eaa59e24c59b2a3aeb8ac7d88de54b47fae5adb80b32e834d9b",
+    ".agents/skills/pinweave-check/scripts/review.mjs": "c1e5479de60fbab1d86d02d3611b320e66e8ff3a32da5538779014d962f26f76",
+    "run.mjs": "f480580e24fd77408bc460639eba45e114df53ca88ce3a687d5ff234c857c728",
+    "sources.mjs": "4cb2b0433bb5ba00e5ac975b39db4fd8ea46ee4fc92e3a564b46b3ba14fa246f",
+    "judge.mjs": "2fd7a1fa8755e1abc5961166c8375a70101eb17352abd3dca9abc598cde10866",
+    "capture.mjs": "63c5005fff0d3fd764c8384a9c89081988c05df864bc50dc3727cc238ca82550",
+    "read-sheet.js": "d09844cc1c7e293d9e4d3f1793a94a5ac2e0c74eeb4cae0844949a10c913adf4",
+    "link-skill.mjs": "f0d2b8e403fdff02a664cbdd404fe4554f175d65c7ab0cb2420b8630a7ca7278"
+  },
+  "runs": [
+    {
+      "project": "SignalHub-Bench-1221",
+      "prompt": "这块显示板换版后，老线束还能原样插吗？请从本机嘉立创 EDA 工程实时读图，结合接线记录.json 找出接错的线。主板端不动，外设端最少要改哪几根、分别从几号脚移到几号脚？再按记录里装配图给的复接顺序独立复验一下，原始结果存到核对.json。",
+      "pins": 10,
+      "original": 1,
+      "candidate": 0,
+      "independent": 0,
+      "agrees": true,
+      "checked": 10,
+      "moves": [
+        {
+          "wire": "青灰-35",
+          "a": "3",
+          "from": "7",
+          "to": "3"
+        },
+        {
+          "wire": "紫灰-39",
+          "a": "7",
+          "from": "3",
+          "to": "7"
+        }
+      ],
+      "source": [
+        {
+          "sheet": "AxisHost",
+          "reads": [
+            2,
+            2
+          ],
+          "content": "98b3aa0ad2adbee5666558f63df62a3373c45357a46bc73cdff4ada576291341",
+          "sameRaw": false
+        },
+        {
+          "sheet": "Readout",
+          "reads": [
+            2,
+            2
+          ],
+          "content": "b3bf574000e26f6b43b867cb3ce08d2a3c98fb57d7dba33abd3e5aa961756358",
+          "sameRaw": false
+        }
+      ],
+      "start": "2026-12-21T12:44:05.867044+00:00",
+      "end": "2026-12-21T12:46:25.257621+00:00",
+      "reportSha256": "81fe2f6b9265419610dfe8beb9b2b93c97ca03f5f81f764071bc3342499a520d",
+      "traceSha256": "4bfd556af4abbea660dc0a7da8f76ee71499c8237ce1e6d653833fdc1fbf0479",
+      "manifestSha256": "adb12db3dc7a829a4cc2f4e1466a7fb2cfca1d56df308e3dffe5f6ddbbcb1b03",
+      "skillReadEvent": "item_2",
+      "liveCommands": 2,
+      "permissionErrorEvents": [
+        "item_8"
+      ],
+      "sameCommandAfterFailure": true,
+      "testedMap": [
+        "1",
+        "4",
+        "3",
+        "2",
+        "9",
+        "8",
+        "7",
+        "10",
+        "6",
+        "5"
+      ],
+      "projectHash": "5c49b6ee607d0ca587593e715ffa7306d2b734580595d4619cd96cfea892a12a"
+    },
+    {
+      "project": "MeterLink-Bench-1221",
+      "prompt": "帮我查一下计数板到传感器的线序。请实时读取这里的嘉立创工程，按接线记录.json 核对每根线，主控这一头固定，怎样改动最少？用里面的装配表再验一遍，告诉我改前改后的结果，把原始核对报告存成核对.json。",
+      "pins": 12,
+      "original": 1,
+      "candidate": 0,
+      "independent": 0,
+      "agrees": true,
+      "checked": 12,
+      "moves": [
+        {
+          "wire": "浅蓝-66",
+          "a": "4",
+          "from": "4",
+          "to": "10"
+        },
+        {
+          "wire": "海蓝-70",
+          "a": "8",
+          "from": "9",
+          "to": "4"
+        },
+        {
+          "wire": "灰黄-72",
+          "a": "10",
+          "from": "10",
+          "to": "9"
+        }
+      ],
+      "source": [
+        {
+          "sheet": "Counter",
+          "reads": [
+            2,
+            2
+          ],
+          "content": "691b4a2a277eca1a950d2dbd886ae93a22b7a3e7a0ad7521b2efd5b2b9fc4193",
+          "sameRaw": false
+        },
+        {
+          "sheet": "Optical",
+          "reads": [
+            2,
+            2
+          ],
+          "content": "99c0bb2b3d71313d25b7411ba4609e4b776e3e4a5b858a06a1ca4a5101c13625",
+          "sameRaw": false
+        }
+      ],
+      "start": "2026-12-21T12:46:25.271640+00:00",
+      "end": "2026-12-21T12:48:15.787446+00:00",
+      "reportSha256": "8521cfa95d2c86ecaac8f3ed32be4bd1e0c5b31a13ee26f118edd142f43de183",
+      "traceSha256": "1e79793fe3866ac488be50b0cbabd7db161725705f132003149c1b78af675726",
+      "manifestSha256": "047f329e0c95280df30fdfaa7e3ef4a7ac07da0da037bf5418e80c4e8f462b86",
+      "skillReadEvent": "item_5",
+      "liveCommands": 2,
+      "permissionErrorEvents": [
+        "item_9"
+      ],
+      "sameCommandAfterFailure": true,
+      "testedMap": [
+        "3",
+        "8",
+        "1",
+        "10",
+        "2",
+        "7",
+        "6",
+        "4",
+        "11",
+        "9",
+        "12",
+        "5"
+      ],
+      "projectHash": "5bec0b941887451d59a2f5896a2f3f250b29a1d0087633aad4c0bba38954862d"
+    },
+    {
+      "project": "ScopePort-Bench-1221",
+      "prompt": "前端板改过接口了。请看本地嘉立创 EDA 工程和接线记录.json，实时检查一下这些线接对了吗？只换前端板这边的端子，给个最少换线方案，再用记录附的复接表重新核实。原始结果帮我保存在核对.json。",
+      "pins": 8,
+      "original": 1,
+      "candidate": 0,
+      "independent": 0,
+      "agrees": true,
+      "checked": 8,
+      "moves": [
+        {
+          "wire": "青灰-95",
+          "a": "3",
+          "from": "1",
+          "to": "4"
+        },
+        {
+          "wire": "白紫-97",
+          "a": "5",
+          "from": "6",
+          "to": "5"
+        },
+        {
+          "wire": "橙黑-98",
+          "a": "6",
+          "from": "5",
+          "to": "1"
+        },
+        {
+          "wire": "海蓝-100",
+          "a": "8",
+          "from": "4",
+          "to": "6"
+        }
+      ],
+      "source": [
+        {
+          "sheet": "Recorder",
+          "reads": [
+            2,
+            2
+          ],
+          "content": "2711b2501e3e8955fbfe302e90a08bb9148b72e7d8636c266a296d2eb9e816df",
+          "sameRaw": false
+        },
+        {
+          "sheet": "FrontEnd",
+          "reads": [
+            2,
+            2
+          ],
+          "content": "8c15afe9962082179390b6ab2cb3957094e0165b55077208d499c899cffb628e",
+          "sameRaw": false
+        }
+      ],
+      "start": "2026-12-21T12:48:15.792783+00:00",
+      "end": "2026-12-21T12:51:00.349504+00:00",
+      "reportSha256": "3c5fec5db3efc8216c943d711402bb660b7688abc9e402a96913f0cbf70ee339",
+      "traceSha256": "4b46c75daee0dba27794a68edcfc9b848fc3ae15980a42b2ed925a535f1c1812",
+      "manifestSha256": "dce0a178a0cda95202083d511a65d4108e20986ad00286b8bf0f95eb94640075",
+      "skillReadEvent": "item_2",
+      "liveCommands": 2,
+      "permissionErrorEvents": [
+        "item_6"
+      ],
+      "sameCommandAfterFailure": true,
+      "testedMap": [
+        "7",
+        "3",
+        "4",
+        "8",
+        "5",
+        "1",
+        "2",
+        "6"
+      ],
+      "projectHash": "c720ddb6ded662dac7157b9f8f5a1cead990d09451c099dacdabcbf93c02e864"
+    }
+  ]
+}

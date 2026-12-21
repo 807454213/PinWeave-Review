@@ -7,7 +7,7 @@ import {join,dirname,basename,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 
-const skill=fileURLToPath(new URL('skills/pinweave-check/',import.meta.url));
+const skill=fileURLToPath(new URL('.agents/skills/pinweave-check/',import.meta.url));
 const entry=join(skill,'scripts','review.mjs');
 const seed=process.argv[2]??randomBytes(12).toString('hex');
 const hash=x=>createHash('sha256').update(x).digest('hex');

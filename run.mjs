@@ -36,4 +36,7 @@ try{
     if(proof.verification)csv(join(o.out,'candidate.csv'),proof.verification.lines);
  }
  process.stdout.write(body);process.exitCode=result.code??0;
-}catch(e){console.error(e.message);process.exitCode=2}
+}catch(e){
+ const denied=['EPERM','EACCES'].includes(e.code);
+ console.error((denied?'PW_PERMISSION_REQUIRED: ':'')+e.message);process.exitCode=2;
+}

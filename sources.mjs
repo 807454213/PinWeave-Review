@@ -31,11 +31,15 @@ async function collect(items,opts){
   }
   return result;
 }
-function verifyCandidate(result,independent,evaluate){
-  if(!result.solution||!independent)return result;
+function verifyTable(result,independent,evaluate){
+  const expected=result.solution??(result.code===0?result.map:null);
+  if(!expected||independent===undefined)return result;
+  if(!Array.isArray(independent)||independent.some(p=>!Number.isSafeInteger(p)&&
+    (typeof p!=='string'||!p.trim()||p!==p.trim()||p==='-'||p.includes(','))))
+    throw Error('独立复验表必须为无分隔符的端子编号数组');
   if(independent.length!==result.lines.length)throw Error('独立复验表长度不符');
   const checked=evaluate(independent);
-  result.independent={map:checked.map,code:checked.code,agrees:checked.code===0&&result.solution.every((p,i)=>p===checked.map[i])};
+  result.independent={map:checked.map,code:checked.code,agrees:checked.code===0&&expected.every((p,i)=>p===checked.map[i])};
   return result;
 }
 export async function sample(id,opts){
@@ -52,7 +56,7 @@ export async function sample(id,opts){
     for(const k of keys){db.sheets[k]=captured[k].sheet;source[k]=captured[k].evidence}
   }else for(const k of keys)source[k]={mode:'json',name:k,sha256:db.records[k].netSha256};
   const evaluate=w=>scan(db,id,settings,w);
-  return {...verifyCandidate(evaluate(route(opts.wire)),db.retained[id],evaluate),config:c,source};
+  return {...verifyTable(evaluate(route(opts.wire)),db.retained[id],evaluate),config:c,source};
 }
 export async function external(filename,opts){
   const bytes=filename?readFileSync(filename):null;
@@ -88,7 +92,7 @@ export async function external(filename,opts){
     const input=map?wires.map((w,i)=>({...w,b:map[i]})):wires;
     return evaluatePair({...items,id:spec.id,wires:input,draft});
   };
-  const r=verifyCandidate(evaluate(route(opts.wire)),spec.recheck,evaluate);
+  const r=verifyTable(evaluate(route(opts.wire)),spec.recheck,evaluate);
   const evidence=Object.fromEntries(Object.entries(items).map(([k,p])=>[k,{ref:p.ref,source:p.source,view:p.view}]));
   return {...r,source,evidence,scope:spec.scope,manifestSha256:bytes?digest(bytes):null,draft:draft?suggested:undefined};
 }
