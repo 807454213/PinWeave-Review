@@ -80,7 +80,8 @@ test('explicit pull states must correspond to the declared topology',()=>{
  assert.equal(run('M8',{pullA:false}).lines[2].reason,'NO_PULLUP');
  assert.equal(run('M8',{pullB:[3,3.3]}).lines[3].reason,'MULTI_PULLUP');
 });
-test('all four-wire input permutations agree with the frozen independent wiring',()=>{
+// A fixed input-coverage check against known targets, never used to search for a repair.
+test('four-wire input coverage agrees with the frozen independent wiring',()=>{
  for(const id of ['M8','K7','V4','R2']){
    let count=0;
    const ideal=db.retained[id]||['1','2','3','4'];

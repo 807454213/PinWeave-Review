@@ -327,6 +327,12 @@ function evaluatePair(input){
     if(!nonempty(port.source))pending.add('source'+side.toUpperCase());
   }
   const A=bind(a,pending),B=bind(b,pending),ai=indexOfPins(A),bi=indexOfPins(B);
+  if(input.draft){
+    pending.add('UNCONFIRMED_WIRES');r.blocked=true;
+    const draft=finish('UNKNOWN');
+    draft.repair.message='同号配对未经确认，请提供实际 wires 和两端声明。';
+    return draft;
+  }
   if(pending.has('viewA')||pending.has('viewB')){r.blocked=true;return finish('UNKNOWN')}
   if(input.before){
     const old=own(input.before.sheet,input.before.ref);

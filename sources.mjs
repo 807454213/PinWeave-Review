@@ -79,21 +79,18 @@ export async function external(filename,opts){
   }
   const order=Object.keys(items.a.sheet[items.a.ref]);
   const suggested=order.map(a=>({id:a,a,b:Object.hasOwn(items.b.sheet[items.b.ref],a)?a:null}));
-  const wires=spec.wires===undefined?suggested:spec.wires;
+  const draft=spec.wires===undefined;
+  if(draft&&opts.wire!==undefined)throw Error('请先用 wires 确认线号与 A 端顺序，再用 --wire 指定 B 端');
+  const wires=draft?[]:spec.wires;
   if(!Array.isArray(wires))throw Error('wires 必须是数组');
   const evaluate=map=>{
     if(map!==undefined&&(!Array.isArray(map)||map.length!==wires.length))throw Error('端子数不符');
     const input=map?wires.map((w,i)=>({...w,b:map[i]})):wires;
-    return evaluatePair({...items,id:spec.id,wires:input});
+    return evaluatePair({...items,id:spec.id,wires:input,draft});
   };
-  const r=evaluate(route(opts.wire));
-  if(!spec.wires&&!opts.wire){
-    r.code=r.code===1?1:3;r.pending.push('UNCONFIRMED_WIRES');
-    r.solution=null;r.verification=null;r.moves=null;r.impossible=false;
-    r.repair={reason:'UNKNOWN',message:'同号配对未经确认，请提供实际 wires 和两端声明。'};
-  }else verifyCandidate(r,spec.recheck,evaluate);
+  const r=verifyCandidate(evaluate(route(opts.wire)),spec.recheck,evaluate);
   const evidence=Object.fromEntries(Object.entries(items).map(([k,p])=>[k,{ref:p.ref,source:p.source,view:p.view}]));
-  return {...r,source,evidence,manifestSha256:bytes?digest(bytes):null,draft:!spec.wires?suggested:undefined};
+  return {...r,source,evidence,scope:spec.scope,manifestSha256:bytes?digest(bytes):null,draft:draft?suggested:undefined};
 }
 export async function inspect(file,opts){
   const key=opts.live?'project':'netlist';

@@ -1,0 +1,54 @@
+{
+  "seed": "ffd899abeb564616a5b56247",
+  "skillSha256": "bacd655b52db2df434bad3b50b1b4ebce51f9776e7b5a8711984612b7deae43b",
+  "entrySha256": "86ba4bb2c9c51e94d3f03c3d1ea62bb953e1a0a85372d17ae8c3ce29ce73fd73",
+  "manifestSha256": "c3fde20f8ee348163e08bdba9d0c762d7cd051d87e3dff87fe6b4510ea7cc8cd",
+  "source": {
+    "a": {
+      "mode": "json",
+      "name": "2235f8e6e.json",
+      "sha256": "d233bc0182ae5fe6ad1321753dad1c75c653aa119688df9f4607e9a2b452d912"
+    },
+    "b": {
+      "mode": "json",
+      "name": "b1a53ebbb.json",
+      "sha256": "b96a4ddbc46e50b6744c59b8a0253d9011bcd45079c6c7f3957c2a16edff0a2b"
+    }
+  },
+  "pins": 23,
+  "examined": 529,
+  "code": 1,
+  "reason": "VERIFIED",
+  "moves": 3,
+  "changes": [
+    {
+      "wire": "lead1066be30a",
+      "a": "Af31b95898",
+      "from": "B6f0d7dfdb",
+      "to": "Bc94e40d1b",
+      "reason": "SIGNAL"
+    },
+    {
+      "wire": "leadabe02f941",
+      "a": "A15512cdf3",
+      "from": "Bb1f647eea",
+      "to": "B6f0d7dfdb",
+      "reason": "SIGNAL"
+    },
+    {
+      "wire": "lead95a58d2e2",
+      "a": "A557d7a740",
+      "from": "Bc94e40d1b",
+      "to": "Bb1f647eea",
+      "reason": "SIGNAL"
+    }
+  ],
+  "candidate": 0,
+  "separate": 0,
+  "agrees": true,
+  "missingView": 3,
+  "badRecheck": {
+    "code": 1,
+    "agrees": false
+  }
+}

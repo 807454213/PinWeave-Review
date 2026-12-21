@@ -4,3 +4,9 @@ out/
 .venv/
 *.log
 .ruff_cache/
+# Private unexecuted usability study stays outside this repository.
+*盲测*
+*人工用时*
+*封存答案*
+*.xlsx
+*.zip

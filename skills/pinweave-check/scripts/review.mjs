@@ -24,11 +24,11 @@ try{
  if(original.manifestSha256!==createHash('sha256').update(bytes).digest('hex'))throw Error('清单有变化');
  let separate=null;
  if(original.solution&&spec.recheck){
-   if(!Array.isArray(spec.recheck)||spec.recheck.some(x=>/[,-]/.test(String(x))))throw Error('独立表必须为无分隔符的端子编号数组');
+   if(!Array.isArray(spec.recheck)||spec.recheck.some(x=>x==null||String(x)==='-'||String(x).includes(',')))throw Error('独立表必须为无分隔符的端子编号数组');
    const second=run(file,[...options,'--wire',spec.recheck.join(',')]);
-   const sourceKey=r=>Object.entries(r.source).map(([side,x])=>[side,x.mode,x.projectHash||x.sha256,x.schematic]);
+   const sourceKey=r=>Object.entries(r.source).map(([side,x])=>[side,x.mode,x.projectHash,x.contentSha256??x.sha256,x.schematic,x.pages,x.editor]);
    if(second.manifestSha256!==original.manifestSha256||!isDeepStrictEqual(sourceKey(original),sourceKey(second)))throw Error('两次复验的证据来源已变');
-   separate={code:second.code,map:second.map,agrees:second.code===0&&isDeepStrictEqual(original.solution,second.map)&&isDeepStrictEqual(original.verification.lines,second.lines)};
+   separate={code:second.code,map:second.map,source:second.source,agrees:second.code===0&&isDeepStrictEqual(original.solution,second.map)&&isDeepStrictEqual(original.verification.lines,second.lines)};
  }
  console.log(JSON.stringify({original,separate},null,2));
  process.exitCode=original.code;

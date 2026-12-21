@@ -8,6 +8,15 @@ import {parseNet} from './judge.mjs';
 
 export const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function decode(raw){return JSON.parse(raw.toString('utf8').replace(/^\uFEFF/,''))}
+// Fresh folder copies get a per-copy projectId. Retain every other field
+// and the exact raw hash. Never normalize either read within the same session.
+export function contentDigest(raw){
+ const doc=decode(raw);
+ delete doc.projectId;
+ const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'
+   ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+ return digest(JSON.stringify(canonical(doc)));
+}
 export function netSource(file){
  const raw=readFileSync(file);
  return {sheet:parseNet(decode(raw)),evidence:{mode:'json',name:basename(file),sha256:digest(raw)}};
@@ -50,7 +59,9 @@ export async function capture(filename,names,exe='lceda-pro'){
  const cli=(...args)=>command(exe,...args);
  const mode=cli('mode','query').mode;
  if(!['HALF_OFFLINE','OFFLINE'].includes(mode))throw Error('仅采集本地模式工程，不切换用户设置');
- const root=mkdtempSync(join(tmpdir(),'pinweave-')),scratch=join(root,basename(file).slice(0,-6));
+ const stem=basename(file).slice(0,-6);
+ if(!stem||/^\.+$/.test(stem))throw Error('工程文件名无效');
+ const root=mkdtempSync(join(tmpdir(),'pinweave-')),scratch=join(root,stem);
  let id,opened=false,closed=false;
  const data=[];
  try{
@@ -86,7 +97,7 @@ export async function capture(filename,names,exe='lceda-pro'){
      const sheet=parseNet(decode(pair.a));
      if(!dimensions(sheet).length)throw Error('导出没有有效端点');
      data.push({sheet,raw:pair.a,evidence:{mode:'live',editor:doctor.bridgeVersion,runMode:mode,
-       name:basename(file),schematic:doc.name,pages:pair.pages,projectHash,sha256:digest(pair.a),reads:2}});
+       name:basename(file),schematic:doc.name,pages:pair.pages,projectHash,sha256:digest(pair.a),contentSha256:contentDigest(pair.a),reads:2}});
    }
    if(inventory(file)!==projectHash||inventory(copy)!==projectHash)throw Error('采集期间工程内容发生变化');
  }finally{

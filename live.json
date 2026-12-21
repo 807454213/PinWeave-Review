@@ -1,6 +1,6 @@
 {
   "live": true,
-  "when": "2026-12-21T11:15:51.234Z",
+  "when": "2026-12-21T12:05:53.972Z",
   "pages": {
     "Host4": 12,
     "Panel4": 8,
@@ -11,7 +11,105 @@
     "Rev6": 12
   },
   "pins": 84,
-  "editor": "4.1.128.eafc08c8",
-  "mode": "HALF_OFFLINE",
-  "session": "closed"
+  "session": "closed",
+  "sources": [
+    {
+      "mode": "live",
+      "editor": "4.1.128.eafc08c8",
+      "runMode": "HALF_OFFLINE",
+      "name": "PinWeave-Bench-1221.eprj3",
+      "schematic": "Host4",
+      "pages": [
+        "P1"
+      ],
+      "projectHash": "bbebbc9b2d5f81f3b9f396c9f7c57d87332010bbb398e1b6496e3638194014ae",
+      "sha256": "7bcee3316ffc32f2f163b33eb68b594de9cedd14a7d236107c62a1e820d4e05d",
+      "contentSha256": "8070f703a8aeb8a8a3b367b280b4fc5f7de1a14b10799c8588b29fe52ef37271",
+      "reads": 2
+    },
+    {
+      "mode": "live",
+      "editor": "4.1.128.eafc08c8",
+      "runMode": "HALF_OFFLINE",
+      "name": "PinWeave-Bench-1221.eprj3",
+      "schematic": "Panel4",
+      "pages": [
+        "P1"
+      ],
+      "projectHash": "bbebbc9b2d5f81f3b9f396c9f7c57d87332010bbb398e1b6496e3638194014ae",
+      "sha256": "cf5512da6aaef10813f62feb9d15436609cd0dab982b9b4acbdd32094a31dd71",
+      "contentSha256": "4b6457ecd415ecece7c570e6b3391352dd2919a3e1f6480a4b210758344a14ff",
+      "reads": 2
+    },
+    {
+      "mode": "live",
+      "editor": "4.1.128.eafc08c8",
+      "runMode": "HALF_OFFLINE",
+      "name": "PinWeave-Bench-1221.eprj3",
+      "schematic": "Flip4",
+      "pages": [
+        "P1"
+      ],
+      "projectHash": "bbebbc9b2d5f81f3b9f396c9f7c57d87332010bbb398e1b6496e3638194014ae",
+      "sha256": "7ff955e5a468997a9be697e25a378341eba06b74756678c196d7a50d30bad4eb",
+      "contentSha256": "3474c6095ec03e40f75890e985580d7f36642c4dd5bb1e65b988c35f7aad7948",
+      "reads": 2
+    },
+    {
+      "mode": "live",
+      "editor": "4.1.128.eafc08c8",
+      "runMode": "HALF_OFFLINE",
+      "name": "PinWeave-Bench-1221.eprj3",
+      "schematic": "Host6",
+      "pages": [
+        "P1"
+      ],
+      "projectHash": "bbebbc9b2d5f81f3b9f396c9f7c57d87332010bbb398e1b6496e3638194014ae",
+      "sha256": "708dbfc0be0f7c47d2c1493a155a527543bdf0e3e3fe2cc4afb3b88d7d88d515",
+      "contentSha256": "cfa9deac5fe3e276679735757d5a03ac0787b1442d86e1742fecdeed9ccfd01a",
+      "reads": 2
+    },
+    {
+      "mode": "live",
+      "editor": "4.1.128.eafc08c8",
+      "runMode": "HALF_OFFLINE",
+      "name": "PinWeave-Bench-1221.eprj3",
+      "schematic": "High6",
+      "pages": [
+        "P1"
+      ],
+      "projectHash": "bbebbc9b2d5f81f3b9f396c9f7c57d87332010bbb398e1b6496e3638194014ae",
+      "sha256": "27275e2185e1cd0446f626b644fb7833c73e878d40bb62a2fc46314eb245929c",
+      "contentSha256": "0fa1da99307ea8d9fdeef073b3f7dbd2825ab3c0842e39731ec6ecd0e1beae87",
+      "reads": 2
+    },
+    {
+      "mode": "live",
+      "editor": "4.1.128.eafc08c8",
+      "runMode": "HALF_OFFLINE",
+      "name": "PinWeave-Bench-1221.eprj3",
+      "schematic": "Node6",
+      "pages": [
+        "P1"
+      ],
+      "projectHash": "bbebbc9b2d5f81f3b9f396c9f7c57d87332010bbb398e1b6496e3638194014ae",
+      "sha256": "846b27df70cf0813314fb4f09887a457a078c4b5b30d477813d109db37822593",
+      "contentSha256": "5651ecf7ca5f0ad0d7e6d377a9a4d73caed58ab1508fc2e5e851a358f5859c99",
+      "reads": 2
+    },
+    {
+      "mode": "live",
+      "editor": "4.1.128.eafc08c8",
+      "runMode": "HALF_OFFLINE",
+      "name": "PinWeave-Bench-1221.eprj3",
+      "schematic": "Rev6",
+      "pages": [
+        "P1"
+      ],
+      "projectHash": "bbebbc9b2d5f81f3b9f396c9f7c57d87332010bbb398e1b6496e3638194014ae",
+      "sha256": "703ae663d9ec0e1dbdf4af30c1ea1775eb7635657ada7a38f66343acf1dabdf8",
+      "contentSha256": "07ddac22209f9d88e00ed8fd8cc9e56879f8e2d2d1ed6c3c9871867517174c41",
+      "reads": 2
+    }
+  ]
 }
