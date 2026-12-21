@@ -1,0 +1,146 @@
+{
+  "components": {
+    "P27": {
+      "props": {
+        "Designator": "P27"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "net": "S16_SCLK"
+        },
+        "2": {
+          "number": "2",
+          "net": "S16_START"
+        },
+        "3": {
+          "number": "3",
+          "net": "S16_PWR_IN"
+        },
+        "4": {
+          "number": "4",
+          "net": "S16_RST_N"
+        },
+        "5": {
+          "number": "5",
+          "net": "S16_AUX_IN"
+        },
+        "6": {
+          "number": "6",
+          "net": "S16_TXD"
+        },
+        "7": {
+          "number": "7",
+          "net": "S16_GATE"
+        },
+        "8": {
+          "number": "8",
+          "net": "S16_ERR_N"
+        },
+        "9": {
+          "number": "9",
+          "net": "S16_VSS"
+        },
+        "10": {
+          "number": "10",
+          "net": "S16_AUX_OUT"
+        },
+        "11": {
+          "number": "11",
+          "net": "S16_ACK"
+        },
+        "12": {
+          "number": "12",
+          "net": "S16_WAIT"
+        },
+        "13": {
+          "number": "13",
+          "net": "S16_STATUS"
+        },
+        "14": {
+          "number": "14",
+          "net": "S16_CE_N"
+        },
+        "15": {
+          "number": "15",
+          "net": "S16_PULSE"
+        },
+        "16": {
+          "number": "16",
+          "net": "S16_RXD"
+        }
+      }
+    },
+    "TP802": {
+      "props": {
+        "Designator": "TP802"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "net": "S16_SCLK"
+        },
+        "2": {
+          "number": "2",
+          "net": "S16_START"
+        },
+        "3": {
+          "number": "3",
+          "net": "S16_PWR_IN"
+        },
+        "4": {
+          "number": "4",
+          "net": "S16_RST_N"
+        },
+        "5": {
+          "number": "5",
+          "net": "S16_AUX_IN"
+        },
+        "6": {
+          "number": "6",
+          "net": "S16_TXD"
+        },
+        "7": {
+          "number": "7",
+          "net": "S16_GATE"
+        },
+        "8": {
+          "number": "8",
+          "net": "S16_ERR_N"
+        },
+        "9": {
+          "number": "9",
+          "net": "S16_VSS"
+        },
+        "10": {
+          "number": "10",
+          "net": "S16_AUX_OUT"
+        },
+        "11": {
+          "number": "11",
+          "net": "S16_ACK"
+        },
+        "12": {
+          "number": "12",
+          "net": "S16_WAIT"
+        },
+        "13": {
+          "number": "13",
+          "net": "S16_STATUS"
+        },
+        "14": {
+          "number": "14",
+          "net": "S16_CE_N"
+        },
+        "15": {
+          "number": "15",
+          "net": "S16_PULSE"
+        },
+        "16": {
+          "number": "16",
+          "net": "S16_RXD"
+        }
+      }
+    }
+  }
+}

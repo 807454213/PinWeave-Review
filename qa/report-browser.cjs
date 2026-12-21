@@ -1,0 +1,153 @@
+// Optional browser regression. The product and the built-in tests do not depend on Playwright.
+const {chromium}=require('playwright');
+const fs=require('node:fs');
+const {spawnSync}=require('node:child_process');
+const {resolve,join}=require('node:path');
+const {pathToFileURL}=require('node:url');
+const assert=require('node:assert/strict');
+const root=resolve(__dirname,'..');
+if(!process.argv[2])throw Error('请指定一个新的浏览器验收目录');
+const work=resolve(process.argv[2]);
+fs.mkdirSync(work);
+const skill='.agents/skills/pinweave-check/scripts/review.mjs';
+const read=file=>fs.readFileSync(file,'utf8');
+const load=file=>JSON.parse(read(file));
+function run(label,args,expected,entry='run.mjs'){
+  const out=join(work,label);
+  const p=spawnSync(process.execPath,[entry,...args,'--out',out],{cwd:root,encoding:'utf8',windowsHide:true});
+  assert.equal(p.status,expected,label+' '+p.stderr);
+  const source=join(out,'index.html'),copy=join(work,label+'.html');
+  fs.copyFileSync(source,copy,fs.constants.COPYFILE_EXCL);
+  return {label,out,url:pathToFileURL(copy).href};
+}
+function modified(label,edit,code=1){
+  const spec=load(join(root,'examples/uart.json'));
+  for(const k of ['a','b','before']){
+    spec[k].netlist=resolve(root,'examples',spec[k].netlist);
+    delete spec[k].project;
+  }
+  edit(spec);
+  const f=join(work,label+'.json');
+  fs.writeFileSync(f,JSON.stringify(spec),{flag:'wx'});
+  return run(label,[f],code,skill);
+}
+const uart=run('uart',['examples/uart.json'],1,skill);
+const atlas=run('atlas',['examples/atlas16/接线记录.json'],1,skill);
+const wrong=modified('wrong',s=>{
+  s.wires.forEach((w,i)=>{w.b=s.recheck[i]});
+  s.recheck=['1','2','3','4','5','6'];
+},0);
+const labels=modified('labels',s=>{
+  s.id='外部件 </script><img src=nonexistent> & $&';
+  s.wires[0].locked=true;
+  s.wires[1].id='=检查,"连接"\n';
+  for(const k of ['a','b','before']){
+    const data=load(s[k].netlist);
+    const endpoint=Object.values(data.components).find(c=>c.props.Designator===s[k].ref);
+    const pins=['01','1','P10','P11','X04','X05'];
+    for(const p of Object.values(endpoint.pinInfoMap))p.number=pins[Number(p.number)-1];
+    fs.writeFileSync(s[k].netlist=join(work,'labels-'+k+'.json'),JSON.stringify(data),{flag:'wx'});
+    if(k==='before')continue;
+    for(const w of s.wires)w[k]=pins[Number(w[k])-1];
+    if(k==='b')s.recheck=s.recheck.map(i=>pins[Number(i)-1]);
+  }
+});
+const controls=[
+  [run('voltage',['V6'],1),'仅换端子无解','电压冲突'],
+  [run('range',['R2'],3),'证据不足','缺少电压'],
+  [run('open',['D6','--wire','1,2,-,4,5,6'],1),'存在未接端子','空脚 3'],
+  [run('duplicate',['D6','--wire','1,2,3,4,5,5'],1),'端子重复占用','重占 2'],
+  [modified('view',s=>{delete s.b.view},3),'针号基准不足','未绘制线序图'],
+  [modified('draft',s=>{delete s.wires},3),'尚未确认实际线序','未绘制线序图'],
+  [modified('locked',s=>{s.wires[2].locked=true}),'锁定端子阻止换位','已锁定']
+];
+const qt=run('qt',['check','examples/qwiic/pair.json'],0);
+const errors=[];
+async function inspect(browser,width,height){
+ const page=await browser.newPage({viewport:{width,height},offline:true});
+ page.setDefaultTimeout(5000);
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('console',e=>{if(e.type()==='error')errors.push(e.text())});
+ page.on('request',r=>{if(/^https?:/i.test(r.url()))errors.push(r.url())});
+ const el=s=>page.locator(s),click=s=>el(s).click(),text=s=>el(s).innerText();
+ const has=async(s,str)=>assert.ok((await text(s)).includes(str),s+' 缺少 '+str+' @'+width);
+ const open=async c=>{await page.goto(c.url);await el('#stages button').first().waitFor()};
+ const shot=async(name,full=false)=>{
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'横向溢出 '+width+' '+name);
+   assert.deepEqual(errors,[]);
+   if([1440,390].includes(width)||['uart','labels','atlas'].includes(name))await page.screenshot({path:join(work,width+'-'+name+'.png'),fullPage:full});
+ };
+ async function download(selector,file){
+   const wait=page.waitForEvent('download');
+   await click(selector);
+   const got=read(await (await wait).path());
+   if(file)assert.equal(got,read(join(uart.out,file)));
+   return got;
+ }
+ await open(uart);
+ await has('#decision','2 根线冲突');await has('#focus','W03');await has('#decision','另进程复验通过');
+ await shot('uart');
+ await click('#decision .action');
+ await has('#counter','W03 · 3 → 4');await has('#decision','候选接法符合声明');
+ assert.ok(await page.evaluate(()=>document.querySelector('#stages').getBoundingClientRect().bottom>0));
+ await shot('candidate');
+ await click('#decision .action');await has('#decision','独立复验通过');await has('#focus','3 脚移至 4 脚');
+ await download('#csv','assembly.csv');
+ await click('[data-mode=trial]');await click('#swap');await has('#decision','试接符合声明');
+ await shot('trial',true);
+ await download('#csv','candidate.csv');await download('#json','result.json');
+ await click('#reset');await has('#decision','2 根线冲突');
+ await el('#second').selectOption(await el('#first').inputValue());
+ assert.equal(await el('#swap').isDisabled(),true);
+ await click('[data-mode=original]');await click('#issues');await has('#total','2 / 6');
+ await el('#search').fill('J2.4');await has('#total','1 / 6');
+ await click('.lineRow');await has('.expand','4 → 3');
+ await click('.expand button');await has('#counter','W04 · 4 → 4');
+ await download('#csv','input.csv');
+ await page.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));
+ assert.equal(await el('.lineRow').count(),6);
+ await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+ assert.equal(await el('.lineRow').count(),1);
+ await click('#sources');await has('#sourcesBody','3 脚 · RX → TX');await has('#sourcesBody','清单 SHA-256');
+ await open(wrong);await has('#warnings','装配表不一致');await has('#decision','原接符合声明');
+ await click('[data-mode=assembly]');await has('#decision','装配表未通过');await shot('wrong');
+ await open(labels);await has('#title','</script><img');assert.equal(await el('img').count(),0);
+ assert.equal(await el('.a[data-pin="01"],.a[data-pin="1"]').count(),2);
+ assert.deepEqual(await el('.a .pin b').evaluateAll(nodes=>nodes.filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.textContent)),[]);
+ await has('#counter','P10 → P10');await shot('labels');await click('[data-mode=trial]');
+ assert.equal(await el('#first option').count(),5);
+ await click('#swap');await has('#decision','试接符合声明');
+ await open(atlas);await has('#decision','5 根线冲突');await shot('atlas');
+ await click('#decision li:last-child button');await has('#counter','银灰-48 · 16 → 6');
+ await has('#jump','P27.6');
+ for(const side of ['b','a']){
+   await click('#jump button:'+(side==='a'?'first':'last')+'-child');
+   assert.ok(await el('.'+side+'[aria-pressed=true]').evaluate(p=>{
+     const bounds=p.closest('#diagram').getBoundingClientRect(),pos=p.getBoundingClientRect();
+     return pos.top>=bounds.top-1&&pos.bottom<=bounds.bottom+1;
+   }));
+ }
+ await click('[data-mode=assembly]');await has('#decision','16 / 16');await has('#decision','独立复验通过');
+ if(width===1440){
+   await click('#issues');assert.equal(await el('.lineRow').count(),0);
+   await page.pdf({path:join(work,'assembly.pdf'),format:'A4',printBackground:true});
+   assert.equal(await el('.lineRow').count(),0);
+   assert.equal(await el('#sourcebox').evaluate(e=>e.open),false);
+ }
+ for(const [c,hint,detail] of controls){
+   await open(c);await has('#decision',hint);await has('main',detail);
+   assert.equal(await el('[data-mode=candidate],[data-mode=trial],[data-mode=assembly]').count(),0);
+   await shot(c.label);
+ }
+ await open(qt);await has('#decision','同进程核对相符');await click('[data-mode=assembly]');
+ await has('#decision','未另起进程');await shot('qwiic');
+ assert.deepEqual(errors,[]);
+ console.log(width+' × '+height+' 通过，12 份离线报告');
+ await page.close();
+}
+(async()=>{
+ const browser=await chromium.launch(process.env.PINWEAVE_BROWSER==='chromium'?{}:{channel:'msedge'});
+ try{
+   for(const [w,h] of [[1440,980],[390,844],[360,800],[768,1024],[1024,800]])await inspect(browser,w,h);
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

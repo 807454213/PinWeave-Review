@@ -132,6 +132,24 @@ function compare(a,b){
   return limits.every(r=>within(source,r))?'OK':'VOLTAGE';
 }
 function indexOfPins(ps){return new Map(ps.map((p,i)=>[pinKey(p.pin),i]))}
+// An offline trial can only permute the complete, already bound B endpoints.
+// Never fabricate declarations from the wire labels, or turn a trial into proof.
+export function replayTerminals(record,map){
+  const {lines,repair}=record;
+  requireFact(['ALIGNED','VERIFIED','TIED'].includes(repair.reason)&&lines.length>0&&
+    lines.every(l=>l.a&&l.b)&&record.pending.every(p=>p==='TIED'),'当前证据或线束状态不支持试接');
+  const terminals=new Map(lines.map(l=>[l.b.pin,l.b]));
+  requireFact(Array.isArray(map)&&map.length===lines.length&&new Set(map).size===lines.length&&
+    map.every(pin=>terminals.has(pin)),'试接端子必须一一对应');
+  const tested=lines.map((line,i)=>{
+    const b=terminals.get(map[i]);
+    requireFact(!line.locked||line.b.pin===b.pin,'不能移动锁定端子');
+    const reason=compare(line.a,b);
+    return {...line,b,reason,code:codeOf(reason)};
+  });
+  const pending=[...new Set(tested.filter(l=>l.code===3).map(l=>l.reason))];
+  return {lines:tested,map:map.slice(),pending,code:tested.some(l=>l.code===1)?1:pending.length?3:0};
+}
 const noRepair={
   OPEN:'存在缺线或未连接端，先补齐并核对通断。换位无法补出导线。',
   DUPLICATE:'端子重复占用，线束不是一一对应关系。请先纠正线表或压接。',

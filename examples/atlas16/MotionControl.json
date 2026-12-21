@@ -1,0 +1,146 @@
+{
+  "components": {
+    "CN48": {
+      "props": {
+        "Designator": "CN48"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "net": "ATL_RETURN"
+        },
+        "2": {
+          "number": "2",
+          "net": "ATL_POWER"
+        },
+        "3": {
+          "number": "3",
+          "net": "ATL_CLOCK"
+        },
+        "4": {
+          "number": "4",
+          "net": "ATL_DATA_TX"
+        },
+        "5": {
+          "number": "5",
+          "net": "ATL_DATA_RX"
+        },
+        "6": {
+          "number": "6",
+          "net": "ATL_CS"
+        },
+        "7": {
+          "number": "7",
+          "net": "ATL_RESET"
+        },
+        "8": {
+          "number": "8",
+          "net": "ATL_DRDY"
+        },
+        "9": {
+          "number": "9",
+          "net": "ATL_ENABLE"
+        },
+        "10": {
+          "number": "10",
+          "net": "ATL_FAULT"
+        },
+        "11": {
+          "number": "11",
+          "net": "ATL_TRIG"
+        },
+        "12": {
+          "number": "12",
+          "net": "ATL_SYNC"
+        },
+        "13": {
+          "number": "13",
+          "net": "ATL_RX2"
+        },
+        "14": {
+          "number": "14",
+          "net": "ATL_TX2"
+        },
+        "15": {
+          "number": "15",
+          "net": "ATL_BUSY"
+        },
+        "16": {
+          "number": "16",
+          "net": "ATL_STEP"
+        }
+      }
+    },
+    "TP401": {
+      "props": {
+        "Designator": "TP401"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "net": "ATL_RETURN"
+        },
+        "2": {
+          "number": "2",
+          "net": "ATL_POWER"
+        },
+        "3": {
+          "number": "3",
+          "net": "ATL_CLOCK"
+        },
+        "4": {
+          "number": "4",
+          "net": "ATL_DATA_TX"
+        },
+        "5": {
+          "number": "5",
+          "net": "ATL_DATA_RX"
+        },
+        "6": {
+          "number": "6",
+          "net": "ATL_CS"
+        },
+        "7": {
+          "number": "7",
+          "net": "ATL_RESET"
+        },
+        "8": {
+          "number": "8",
+          "net": "ATL_DRDY"
+        },
+        "9": {
+          "number": "9",
+          "net": "ATL_ENABLE"
+        },
+        "10": {
+          "number": "10",
+          "net": "ATL_FAULT"
+        },
+        "11": {
+          "number": "11",
+          "net": "ATL_TRIG"
+        },
+        "12": {
+          "number": "12",
+          "net": "ATL_SYNC"
+        },
+        "13": {
+          "number": "13",
+          "net": "ATL_RX2"
+        },
+        "14": {
+          "number": "14",
+          "net": "ATL_TX2"
+        },
+        "15": {
+          "number": "15",
+          "net": "ATL_BUSY"
+        },
+        "16": {
+          "number": "16",
+          "net": "ATL_STEP"
+        }
+      }
+    }
+  }
+}

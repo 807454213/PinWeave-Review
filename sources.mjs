@@ -40,6 +40,12 @@ function verifyTable(result,independent,evaluate){
   if(independent.length!==result.lines.length)throw Error('独立复验表长度不符');
   const checked=evaluate(independent);
   result.independent={map:checked.map,code:checked.code,agrees:checked.code===0&&expected.every((p,i)=>p===checked.map[i])};
+  // Preserve the conflicting table's own evidence. A matching table already
+  // has identical rows in verification.lines (or the aligned original).
+  if(!result.independent.agrees){
+    const {lines,pending,unconnected}=checked;
+    result.tableDetail={lines,pending,unconnected};
+  }
   return result;
 }
 export async function sample(id,opts){

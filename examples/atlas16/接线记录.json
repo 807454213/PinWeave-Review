@@ -1,0 +1,464 @@
+{
+  "id": "Atlas16",
+  "scope": "新建板间连接练习，按声明核对，不含实物测试",
+  "a": {
+    "ref": "CN48",
+    "source": "Atlas16 Rev.1 design assumptions",
+    "view": "有键插合面，三角标记处为1脚，按标号对齐",
+    "contracts": {
+      "ATL_RETURN": {
+        "role": "ground",
+        "signal": "RETURN",
+        "via": [
+          "TP401.1"
+        ]
+      },
+      "ATL_POWER": {
+        "role": "supply",
+        "signal": "POWER",
+        "via": [
+          "TP401.2"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "ATL_CLOCK": {
+        "role": "out",
+        "signal": "CLOCK",
+        "via": [
+          "TP401.3"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "ATL_DATA_TX": {
+        "role": "out",
+        "signal": "DATA_TX",
+        "via": [
+          "TP401.4"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "ATL_DATA_RX": {
+        "role": "in",
+        "signal": "DATA_RX",
+        "via": [
+          "TP401.5"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "ATL_CS": {
+        "role": "out",
+        "signal": "CS",
+        "via": [
+          "TP401.6"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "ATL_RESET": {
+        "role": "out",
+        "signal": "RESET",
+        "via": [
+          "TP401.7"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "ATL_DRDY": {
+        "role": "in",
+        "signal": "DRDY",
+        "via": [
+          "TP401.8"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "ATL_ENABLE": {
+        "role": "out",
+        "signal": "ENABLE",
+        "via": [
+          "TP401.9"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "ATL_FAULT": {
+        "role": "in",
+        "signal": "FAULT",
+        "via": [
+          "TP401.10"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "ATL_TRIG": {
+        "role": "out",
+        "signal": "TRIG",
+        "via": [
+          "TP401.11"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "ATL_SYNC": {
+        "role": "in",
+        "signal": "SYNC",
+        "via": [
+          "TP401.12"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "ATL_RX2": {
+        "role": "in",
+        "signal": "RX2",
+        "via": [
+          "TP401.13"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "ATL_TX2": {
+        "role": "out",
+        "signal": "TX2",
+        "via": [
+          "TP401.14"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "ATL_BUSY": {
+        "role": "in",
+        "signal": "BUSY",
+        "via": [
+          "TP401.15"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "ATL_STEP": {
+        "role": "out",
+        "signal": "STEP",
+        "via": [
+          "TP401.16"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      }
+    },
+    "netlist": "MotionControl.json"
+  },
+  "b": {
+    "ref": "P27",
+    "source": "Atlas16 Rev.1 design assumptions",
+    "view": "有键插合面，三角标记处为1脚，按标号对齐",
+    "contracts": {
+      "S16_SCLK": {
+        "role": "in",
+        "signal": "CLOCK",
+        "via": [
+          "TP802.1"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "S16_START": {
+        "role": "in",
+        "signal": "TRIG",
+        "via": [
+          "TP802.2"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "S16_PWR_IN": {
+        "role": "load",
+        "signal": "POWER",
+        "via": [
+          "TP802.3"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "S16_RST_N": {
+        "role": "in",
+        "signal": "RESET",
+        "via": [
+          "TP802.4"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "S16_AUX_IN": {
+        "role": "in",
+        "signal": "TX2",
+        "via": [
+          "TP802.5"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "S16_TXD": {
+        "role": "out",
+        "signal": "DATA_RX",
+        "via": [
+          "TP802.6"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "S16_GATE": {
+        "role": "in",
+        "signal": "ENABLE",
+        "via": [
+          "TP802.7"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "S16_ERR_N": {
+        "role": "out",
+        "signal": "FAULT",
+        "via": [
+          "TP802.8"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "S16_VSS": {
+        "role": "ground",
+        "signal": "RETURN",
+        "via": [
+          "TP802.9"
+        ]
+      },
+      "S16_AUX_OUT": {
+        "role": "out",
+        "signal": "RX2",
+        "via": [
+          "TP802.10"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "S16_ACK": {
+        "role": "out",
+        "signal": "SYNC",
+        "via": [
+          "TP802.11"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "S16_WAIT": {
+        "role": "out",
+        "signal": "BUSY",
+        "via": [
+          "TP802.12"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "S16_STATUS": {
+        "role": "out",
+        "signal": "DRDY",
+        "via": [
+          "TP802.13"
+        ],
+        "drive": [
+          3.2,
+          3.4
+        ]
+      },
+      "S16_CE_N": {
+        "role": "in",
+        "signal": "CS",
+        "via": [
+          "TP802.14"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "S16_PULSE": {
+        "role": "in",
+        "signal": "STEP",
+        "via": [
+          "TP802.15"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      },
+      "S16_RXD": {
+        "role": "in",
+        "signal": "DATA_TX",
+        "via": [
+          "TP802.16"
+        ],
+        "accept": [
+          3.1,
+          3.5
+        ]
+      }
+    },
+    "netlist": "SensorHead.json"
+  },
+  "wires": [
+    {
+      "id": "翡翠-33",
+      "a": "1",
+      "b": "9"
+    },
+    {
+      "id": "薄荷-34",
+      "a": "2",
+      "b": "3"
+    },
+    {
+      "id": "青灰-35",
+      "a": "3",
+      "b": "15"
+    },
+    {
+      "id": "浅蓝-36",
+      "a": "4",
+      "b": "16"
+    },
+    {
+      "id": "白紫-37",
+      "a": "5",
+      "b": "8"
+    },
+    {
+      "id": "橙黑-38",
+      "a": "6",
+      "b": "14"
+    },
+    {
+      "id": "紫灰-39",
+      "a": "7",
+      "b": "4"
+    },
+    {
+      "id": "海蓝-40",
+      "a": "8",
+      "b": "13"
+    },
+    {
+      "id": "红棕-41",
+      "a": "9",
+      "b": "7"
+    },
+    {
+      "id": "灰黄-42",
+      "a": "10",
+      "b": "11"
+    },
+    {
+      "id": "米白-43",
+      "a": "11",
+      "b": "2"
+    },
+    {
+      "id": "棕绿-44",
+      "a": "12",
+      "b": "1"
+    },
+    {
+      "id": "朱红-45",
+      "a": "13",
+      "b": "10"
+    },
+    {
+      "id": "天蓝-46",
+      "a": "14",
+      "b": "5"
+    },
+    {
+      "id": "金黄-47",
+      "a": "15",
+      "b": "12"
+    },
+    {
+      "id": "银灰-48",
+      "a": "16",
+      "b": "6"
+    }
+  ],
+  "recheck": [
+    "9",
+    "3",
+    "1",
+    "16",
+    "6",
+    "14",
+    "4",
+    "13",
+    "7",
+    "8",
+    "2",
+    "11",
+    "10",
+    "5",
+    "12",
+    "15"
+  ]
+}

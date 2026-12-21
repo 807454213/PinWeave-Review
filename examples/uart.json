@@ -1,0 +1,38 @@
+{
+  "id": "UART · Rev B",
+  "scope": "自建六针接口练习。固定 J2，沿用原线束核对 J1 的改版。按图纸与接口声明检查，未接实物。",
+  "a": {
+    "project": "../eda/PinWeave-Bench-1221.eprj3", "schematic": "Host6", "netlist": "../net/Host6.json",
+    "ref": "J2", "source": "Host6 练习接口声明 A1", "view": "主板插合面，按 J2 针 1 标记和图纸编号。",
+    "contracts": {
+      "GND": {"role":"ground","signal":"GND","via":["H1.1"]},
+      "3V3": {"role":"supply","signal":"PWR","drive":[3.1,3.5],"via":["H1.2"]},
+      "TX": {"role":"out","signal":"UART","drive":[3.1,3.5],"via":["H1.3"]},
+      "RX": {"role":"in","signal":"UART","accept":[3,3.6],"via":["H1.4"]},
+      "SCL": {"role":"bus","signal":"SCL","accept":[3,3.6],"pull":[3.1,3.5],"via":["H1.5","R1.2"],"proof":[{"ref":"R1","pin":"1","net":"3V3"}]},
+      "SDA": {"role":"bus","signal":"SDA","accept":[3,3.6],"pull":[3.1,3.5],"via":["H1.6","R2.2"],"proof":[{"ref":"R2","pin":"1","net":"3V3"}]}
+    }
+  },
+  "before": {
+    "project": "../eda/PinWeave-Bench-1221.eprj3", "schematic": "Node6", "netlist": "../net/Node6.json",
+    "ref": "J1", "source": "Node6 改版前原理图"
+  },
+  "b": {
+    "project": "../eda/PinWeave-Bench-1221.eprj3", "schematic": "Rev6", "netlist": "../net/Rev6.json",
+    "ref": "J1", "source": "Rev6 练习接口声明 B1", "view": "外设插合面，J1 针 1 标记与主板基准对齐。",
+    "contracts": {
+      "GND": {"role":"ground","signal":"GND","via":["H2.1"]},
+      "VCC": {"role":"load","signal":"PWR","accept":[3,3.6],"via":["H2.2"]},
+      "RX": {"role":"in","signal":"UART","accept":[3,3.6],"via":["H2.3"]},
+      "TX": {"role":"out","signal":"UART","drive":[3.1,3.5],"via":["H2.4"]},
+      "SCL": {"role":"bus","signal":"SCL","accept":[3,3.6],"pull":false,"via":["H2.5"]},
+      "SDA": {"role":"bus","signal":"SDA","accept":[3,3.6],"pull":false,"via":["H2.6"]}
+    }
+  },
+  "wires": [
+    {"id":"W01","a":"1","b":"1"},{"id":"W02","a":"2","b":"2"},
+    {"id":"W03","a":"3","b":"3"},{"id":"W04","a":"4","b":"4"},
+    {"id":"W05","a":"5","b":"5"},{"id":"W06","a":"6","b":"6"}
+  ],
+  "recheck": ["1","2","4","3","5","6"]
+}
