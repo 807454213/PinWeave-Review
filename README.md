@@ -1,57 +1,100 @@
-# 线序镜 PinWeave · 本地验线预览
+# 线序镜 PinWeave
 
-[打开离线预览](index.html)　·　[查看立项核对说明](核对说明.md)　·　[查看实跑结果](results.json)
+换了外设，原线束还能用吗？线序镜读取两端的嘉立创 EDA 网表，用工程师提供的针号基准、接口约定和实际线序逐线核对。它标出冲突线号、同网端点和电压，计算固定主板端时最少要移动几个外设端子。资料不足时保留待核项。
 
-主板插座没变，外设的针号定义换了，旧线束还能用吗？本次预览从嘉立创 EDA 的七份网表读取连接关系，再用题设的电压、功能与端子表检查每一根线。它验证四针和六针接口练习。不能据此给实物上电。
+[离线练习](index.html) · [接入清单](examples/bench.json) · [真实开源板例与数据手册](examples/qwiic/README.md) · [项目内技能](skills/pinweave-check/SKILL.md) · [立项边界](核对说明.md)
 
-## 两分钟看完
+## 第一次运行
 
-1. 打开 index.html。默认 K7 里 W01 把地接到 VCC，W02 把 3V3 接到地。点“查看原理图”，切换原外设与候选外设。J1 前两针发生变化，H2 的网络顺序保持不变。点击“查看整页”可看完整导出图。
-2. 关闭原图，点“换位并复验”。主板 J2 固定，外设 J1 第 1、2 脚通过转接线对调。复验用另一份接线表重新检查四线。“导出记录”保留原始结果和当前复验，“接线表 CSV”保存当前接法。
-3. 比较 M8、V4、R2。对 R2 试填两种不同范围，观察结论变化。展开“输入依据与缺项测试”，取消观察面或上拉证据。点“重置输入”回到题设。
-4. 切换“六针回归”，先看 U6 的 TX 和 RX，再看 V6 的过压。两者处理办法不同。
-
-## 已验证的结果
-
-| 样例 | 初次检查 | 复验或下一步 |
-| --- | --- | --- |
-| K7 | W01、W02 电源与地错配 | 比较 24 种接法，唯一最少改动为 J2.1→J1.2、J2.2→J1.1，其余同号。独立复验 4/4 |
-| M8 | 同号直连 4/4 | 供电 3.1–3.5 V 完整落入 3.0–3.6 V 受电范围 |
-| R2 | W02 缺受电范围，待核 | 不提供已验证接法。补不同假设后会分别得到 M8 和 V4 的结果 |
-| V4 | 主板最高 3.5 V，外设最低 4.75 V | 欠压，24 种接法均无解 |
-| D6 | 原版同号直连 6/6 | 六针对照 |
-| U6 | W03 输出相接，W04 两端都接收 | 外设端调换 3、4，独立复验 6/6 |
-| P6 | 旧线束误交叉 1、2 | 修回同号，独立复验 6/6 |
-| V6 | 主板最低 4.75 V，外设最高 3.6 V | 过压，720 种接法均无解 |
-
-## 如何复跑
-
-查看页面无需安装软件。命令行在 Windows、Node.js 24.16.0 验证，运行程序仅用内置库。解压并进入含 run.mjs 的目录。每条命令可单独运行，故障例预期返回非零。
+本目录是唯一开发主干。已在 Windows、Node.js 24.16.0 上验证，只用内置库，无需安装依赖或配置模型密钥。在含 `run.mjs` 的目录逐条运行。PowerShell 用 `$LASTEXITCODE` 看上一条命令的退出码。
 
 ```powershell
-node verify.mjs
-node --test test.mjs
-node audit.mjs
-node run.mjs K7
-node run.mjs K7 --wire 2,1,3,4
+node run.mjs check examples/qwiic/pair.json
+node run.mjs check examples/bench.json
+node run.mjs check examples/bench.json --wire 2,1,3,4
 node run.mjs R2
-node run.mjs V4
-node run.mjs U6 --wire 1,2,4,3,5,6
-node run.mjs V6
 ```
 
-run.mjs 的题号见上表。退出码 0 表示题设相符，1 表示冲突，2 表示输入或执行错误，3 表示证据待核。输入缺失与供电冲突同时存在时保留冲突与待核清单。另加 `--out 新目录名` 会将 JSON 和接线表保存到新目录，不覆盖现有目录。加 `--settings 文件名.json` 可单独覆盖 catalog.json 的 basis 中指定项，例如 `{"viewB":null}`。断线用 `--wire 1,-,3,4`。改了练习参数后单独标注，勿当作实际模块资料。
+| 命令场景 | 退出码 | 如何读结果 |
+| --- | --- | --- |
+| QT Py RP2040 → Qwiic Micro OLED | 0 | 两份开源原理图的接口摘录，按 3.3 V 标称值和出厂上拉条件 4/4 相符。见[逐线输出](evidence/qwiic.json) |
+| 自建四针换型，原接 | 1 | return、rail 接反。`solution` 给出 B 端 2、1、3、4。候选复验为 0，原始结果仍为 1 |
+| 按端子表换位后再跑 | 0 | 主板端保持固定，四线符合约定 |
+| R2 缺电压资料 | 3 | `pending` 列出缺口，不能放行 |
 
-[本地 Skill](skills/pinweave-check/SKILL.md) 是可选入口，使用同一套命令，未装入全局。项目内显式引用这份 SKILL.md，例如“按本目录 skills/pinweave-check/SKILL.md 演练 K7，并用独立端子表复验”。已检查 Skill 结构并跑通命令，未验证其他宿主自动发现或模型兼容性。
+`0` 代表符合已声明约束，`1` 代表存在冲突，`2` 代表输入或采集失败，`3` 代表证据待核。既有明确冲突又有缺证时仍返回 1，并保留缺项。缺针脚观察面时不映射。`--out 新目录` 保存 result.json，有接线数据时保存 input.csv，有候选时另存 candidate.csv。目录已存在则退出 2。
 
-[结果清单](results.json) 来自 node audit.mjs，按 retained.json 另起进程复跑三种修复，并比对所有线的端点和判定。node build.mjs 可重新生成单文件页面。它会写入本目录的 index.html，修改过页面时先保留副本。
+## 从外部工程或网表开始
 
-## 工程证据与边界
+### 1. 先核对位号和针号
 
-- [练习工程](eda/PinWeave-Bench-1221.eprj3)与同级目录一起保留。七张独立原理图共 84 个器件引脚。net 目录是 JLCEDA 原始网表，sheets 是嘉立创 EDA 导出的 PNG。H1、H2 用于同网比对，不证明实际模组内部接法。High6 在接口供电上用 5V，两个总线上拉另接 3V3。题设电压来自 [catalog.json](catalog.json)，没有从名称推算。
-- 本机使用中国大陆版 D:/MyWork/lceda-pro/lceda-pro.exe，版本 4.1.128.eafc08c8，半离线模式。首次 doctor 没有连接，启动隔离的无头会话后 JLCEDAProd96dc040 已连接且版本一致。通过 Source API 放置器件并按真实针号连线，等待 waitForPersistReady，打开图页后等待 waitForDocumentReady 与 waitForAllDocsConsistent，再执行 getNetlistFile。原工程保留默认画布。交付副本补了零原点，未移动图元。
-- [采集清单](capture.json) 包含摘要和检查结果。七页各 0 错误、0 警告、1 条跨文件引用提示。已核对图页、对应原理图配置及工程索引。首次重开时工程树未就绪，现已加入等待。用 `node verify.mjs --live` 复跑需要 PATH 中的 lceda-pro，工具在系统临时目录保留一份隔离工程副本，校验七次双读与源文件摘要，只关闭自己创建的会话。失败会显式报错。[本次实时复核](live.json) 已完成，创建的会话已关闭。
-- 预览只处理给定样例的四针、六针点对点关系。接收范围和上拉是练习假设。未触碰原板，未验证实物供电、插合极性、上拉等效值、I²C 时序、通断或独立人工盲测。未知时先补资料。固定插座需要另核转接件，勿翻转插头或盲目升压。
-- 原创程序依 [MIT](LICENSE) 授权。第三方库、厂商资料、商标、图像及视频不随代码许可。仅供本地审阅，未替换已发布的原型和视频。
+```powershell
+node run.mjs inspect net/Host4.json --ref J2
+node run.mjs check --a net/Host4.json --ref-a J2 --b net/Flip4.json --ref-b J1
+node run.mjs inspect eda/PinWeave-Bench-1221.eprj3 --live --sheet Host4 --ref J2 --out export-host
+```
+
+路径和位号都可替换。`inspect` 省略 `--ref` 会列出全部位号。JSON 需为专业版 JLCEDA 网表结构，包含 `components`、`props.Designator` 和 `pinInfoMap` 下的 `number`、`net`。保留原始字符串脚号，如 `01`、`1`、`A12`。两份网表本身不含实际线束和电气约定，第二条只输出 `draft` 和缺项，退出 3。第三条从本机工程实时导出，还会保存原始 netlist.json。再次运行请换新目录。
+
+### 2. 填接口清单
+
+复制 [bench.json](examples/bench.json) 到自己的目录，按实物与资料填写。清单内路径相对清单所在目录，命令行路径相对当前工作目录。不要照抄题设电压和上拉。
+
+| 字段 | 含义 |
+| --- | --- |
+| `a`、`b` | 各填 `ref` 位号、`view` 观察面与针 1 基准、`source` 资料来源、`contracts` 和输入路径。`scope` 可记录整组假设 |
+| `netlist` 或 `project` + `schematic` | 前者是 JSON。后者为本地 .eprj3 索引和原理图名，须显式 `--live`。两者同时给出时只读所选模式 |
+| `before` | 可选的旧 B 端位号及输入。按同一针号对照网名变化与移除项，名称变化本身不判冲突 |
+| `contracts` | 用各自网表中的**完整网名**作键。同一用途填同一 `signal`。`role` 按 ground↔ground、supply↔load、out↔in、bus↔bus 配对 |
+| `drive`、`accept`、`pull` | 电压单位 V，填闭区间 [最小值, 最大值]。输出与电源给 drive，输入、受电及总线给 accept。bus 两侧各声明 pull 为区间或明确无上拉的 false。未知、双侧或两端都无上拉须核实 |
+| `via`、`proof` | 可列出必需的同网端点如 `["U7.12"]`，以及其它须核实的 `{ref,pin,net}` 记录。程序核对实际网络。每个被验端子至少要有一个同网端点 |
+| `wires` | 实际线表，每条含唯一文本 `id`、`a`、`b` 针号和可选的 `locked:true`。A 固定。B 端空接填 null。`--wire` 按此数组顺序覆盖 B 端，用英文逗号分隔，缺线写 `-` |
+| `recheck` | 可选。独立准备的正确 B 端针号数组，顺序同 wires。不要把程序输出再抄回当作独立证据 |
+
+### 3. 运行自己的清单
+
+```powershell
+node run.mjs check "D:/Lab/ports.json"
+node run.mjs check "D:/Lab/ports.json" --live
+node run.mjs check "D:/Lab/ports.json" --a "D:/Lab/A.eprj3" --ref-a CN7 --sheet-a Main --b "D:/Lab/B.eprj3" --ref-b J8 --sheet-b OLED --live
+```
+
+将示例路径换成自己的。也可直接传两个工程、位号和图名生成待核草案。离线时 `--a`、`--b` 接收 JSON。替换文件时要同步核对接口声明和基线来源。
+
+实时路径在嘉立创 EDA 专业版 4.1.128.eafc08c8 半离线模式实跑。需要本地已保存的文件夹工程及同级 sch 等目录，PATH 中的 `lceda-pro` 或 `--eda` 指定可执行文件。仅接受本地离线或半离线模式。多张原理图需指定唯一名称。使用隔离副本，核对新会话、原理图 UUID 和就绪状态，连续双读完全一致才使用。关闭本次创建的会话，并检查原工程摘要。CLI 断开、图名不符或双读不一致都返回 2，**不会回退到旧网表**。
+
+## 匹配和拒绝换线的依据
+
+[判定内核](judge.mjs)按实际端点和声明构造兼容矩阵。保留原 B 端的成本为 0，移动一个端子的成本为 1，不兼容或违反锁定条件的配对禁止使用。匈牙利算法求最小总成本，零约化成本边上的交替环识别同优解。指派阶段时间 O(n³)、空间 O(n²)。`moves` 计移动端子数，`examined` 计构建矩阵时的端点组合数。唯一候选再次逐线验证。
+
+| `repair.reason` | 含义与处理 |
+| --- | --- |
+| ALIGNED / VERIFIED | 原接相符 / 已找到并重算唯一最小候选。后者仍须按独立线表复核 |
+| OPEN / DUPLICATE | 缺线或端子重复占用，先补线或核实压接。`repair.message` 和 `unconnected` 给出原因和空端，不自动换线 |
+| UNKNOWN / TIED | 补证据或人工选择同优方案，不自动换线 |
+| LOCKED / INCOMPATIBLE | 现有锁定条件阻断方案，或声明下根本没有完整兼容匹配。过压不能靠换线消除 |
+
+## 复验与回归
+
+```powershell
+node --test
+node verify.mjs
+node verify.mjs --live
+node audit.mjs
+node skills/pinweave-check/scripts/review.mjs examples/bench.json --live
+node skill-smoke.mjs ffd899abeb564616a5b56247
+```
+
+- 测试覆盖 16、32、64 针、非连续脚号、同优、锁定、断线、重复、缺证、外部输入和采集失败。`verify` 核对[七张自建原理图](eda/PinWeave-Bench-1221.eprj3)和[归档摘要](capture.json)。[实时记录](live.json)有 84 个器件引脚，七张图各读取两次，端点一致。实时核验命令只把归档用于比对。
+- [八例结果](results.json)中 M8、D6 直连通过，K7、U6、P6 分别调整电源或 UART 端子，独立表另起进程均通过。V4 欠压、V6 过压无解，R2 待核。`audit` 会重跑这八例和三次复验。
+- 项目技能[实时调用](evidence/skill-live.json)原接 1，另起进程按 `recheck` 复验 0、`agrees=true`。入口退出码保留原接结果。每次隔离导出的顶层 projectId 会变，跨会话同时核对清单、工程和剔除此字段后按键排序的完整内容，分别保留原始摘要。仅 `verification` 表示候选重算，技能输出的 `separate` 才是另起进程的结果。
+- [23 针新案例记录](evidence/skill.json)来自仓库外临时目录。固定种子可复跑，不传种子则生成新输入。测试器预先保存参考线序，注入三线循环错接，再按项目技能的脚本入口实跑。原接 1，三端换位后 0，缺观察面 3，故意给错复验表时 1 且不一致。测试器断言全部成立后自身退出 0。这里只验证显式调用，未安装到全局或测试模型自动触发。
+- 打开 [index.html](index.html)，在 K7 点“查看原理图”对照主板、原外设和候选外设，再点“换位并复验”。四针、六针练习共用同一内核。外部项目使用 CLI。`node build.mjs` 从源码重建该页面并写回 index.html。
+
+## 适用边界
+
+本工具检查等规模、一对一的跨板线束。四针 OLED 换型是审图练习。真实板例另列了资料来源和工作假设。未验证实物通断、极性、负载能力、上拉等效值或 I²C 时序。不能据此直接上电。未开展独立人工盲测。
+
+原创程序依 [MIT](LICENSE) 授权，第三方板图及摘录适用[各自许可](examples/qwiic/README.md)。本地审阅阶段，未发布或投稿。
 
 #嘉立创EDA AI生态热身赛
