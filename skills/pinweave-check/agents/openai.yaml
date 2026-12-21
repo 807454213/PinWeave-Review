@@ -1,0 +1,4 @@
+interface:
+  display_name: "线序镜 · 换型验线"
+  short_description: "用嘉立创接口网表核对外设换型接线，保留逐线证据与独立复验结果"
+  default_prompt: "用 $pinweave-check 核对这份接口练习，列出原接问题、缺项、候选和独立复验。"
