@@ -2,29 +2,81 @@
 
 换了外设，原线束还能用吗？线序镜读取两端的嘉立创 EDA 网表，用工程师提供的针号基准、接口约定和实际线序逐线核对。它标出冲突线号、同网端点和电压，计算固定主板端时最少要移动几个外设端子。资料不足时保留待核项。
 
-[离线练习](index.html) · [接入清单](examples/bench.json) · [真实开源板例与数据手册](examples/qwiic/README.md) · [项目内技能](.agents/skills/pinweave-check/SKILL.md) · [立项边界](核对说明.md)
+[目标验收表](目标验收表.md) · [六针清单](examples/uart.json) · [Atlas16](examples/atlas16/README.md) · [公开板图与手册](examples/qwiic/README.md) · [项目内技能](.agents/skills/pinweave-check/SKILL.md) · [模型实测与重放](qa/README.md)
 
-## 第一次运行
+## 先看六针 UART 改版
 
-本目录是唯一开发主干。已在 Windows、Node.js 24.16.0 上验证，只用内置库，无需安装依赖或配置模型密钥。在含 `run.mjs` 的目录逐条运行。PowerShell 用 `$LASTEXITCODE` 看上一条命令的退出码。
+**固定主板 J2，外设 J1 的 3、4 脚在改版后互换。** 同号直连使 W03 两端都是 TX、W04 两端都是 RX。线序镜给出最少移动两个 B 端端子的方案，保留原接冲突和复验结果。无需模型密钥或 npm 依赖。
+
+1. 安装 [Node.js](https://nodejs.org/zh-cn/download) 和 [Git](https://git-scm.com/downloads)。以下命令在 Windows、Node.js 24.16.0 和 PowerShell 下验证。已有源码时直接进入含 `run.mjs` 的目录。
+2. 取得仓库并运行离线案例。私有开发期间需要仓库访问权限。首次运行不需要专业版编辑器。每次导出使用一个**尚不存在**的新目录。
 
 ```powershell
-node run.mjs check examples/qwiic/pair.json
-node run.mjs check examples/bench.json
-node run.mjs check examples/bench.json --wire 2,1,3,4
-node run.mjs R2
+git clone https://github.com/807454213/PinWeave-Review.git
+Set-Location PinWeave-Review
+node --version
+node run.mjs check examples/uart.json --out uart-cli
+$LASTEXITCODE
+Start-Process ./uart-cli/index.html
 ```
 
-| 命令场景 | 退出码 | 如何读结果 |
-| --- | --- | --- |
-| QT Py RP2040 → Qwiic Micro OLED | 0 | 两份开源原理图的接口摘录，按 3.3 V 标称值和出厂上拉条件 4/4 相符。见[逐线输出](evidence/qwiic.json) |
-| 自建四针换型，原接 | 1 | return、rail 接反。`solution` 给出 B 端 2、1、3、4。候选复验为 0，原始结果仍为 1 |
-| 按端子表换位后再跑 | 0 | 主板端保持固定，四线符合约定 |
-| R2 缺电压资料 | 3 | `pending` 列出缺口，不能放行 |
+3. 上一步应返回 **1**。在离线图中点 W03 查看 J2.3 与 J1.3 的同网端点和输出方向。切换到“换位方案”应显示 J2.3 → J1.4、J2.4 → J1.3，6/6 相符。切换到“手动试接”，对调 W03、W04 后再重置。试接只在本页模拟。
+4. 运行以下检查。`$LASTEXITCODE` 读取上一条命令的原接状态。`0` 表示符合声明，`1` 表示冲突，`2` 表示输入或采集失败，`3` 表示证据待核。明确冲突和缺项同时存在时返回 1，并保留待核项。观察面不明时不建立配对。
 
-`0` 代表符合已声明约束，`1` 代表存在冲突，`2` 代表输入或采集失败，`3` 代表证据待核。既有明确冲突又有缺证时仍返回 1，并保留缺项。缺针脚观察面时不映射。`--out 新目录` 保存 result.json，有接线数据时保存 input.csv，有候选时另存 candidate.csv。目录已存在则退出 2。
+```powershell
+node run.mjs D6
+node run.mjs P6
+node run.mjs check examples/uart.json --wire 1,2,4,3,5,6
+node run.mjs V6
+node run.mjs R2
+node run.mjs check examples/qwiic/pair.json
+```
+
+| 场景 | 退出码 | 如何核对 |
+| --- | ---: | --- |
+| D6 正常直通 | 0 | 6/6，保持原线序 |
+| P6 供电与地接反 | 1 | W01、W02 定位到 B 端 1、2 脚 |
+| 六针 UART 按新线序重跑 | 0 | 主板端固定，外设端 1、2、4、3、5、6 相符 |
+| V6 过压 | 1 | W02 的驱动范围超出受电范围，换线无解 |
+| R2 缺电压资料 | 3 | `pending` 列出缺项，暂缓接线 |
+| QT Py RP2040 → Qwiic Micro OLED | 0 | 在 3.3 V 标称点和指定上拉条件下 4/4 相符，见[原图和工作假设](examples/qwiic/README.md) |
+
+## 读报告与独立复验
+
+`--out` 对内置样例、外部网表清单和实时工程生成相同格式的报告。用浏览器打开本地 HTML。即使只复制这一份文件，查看、定位、搜索、试接、下载和打印也无需联网。各输出均含项目的部分接线或来源信息，转发前先核对保密范围。
+
+| 文件 | 内容 |
+| --- | --- |
+| `index.html` | 原接、可用的换位方案、装配表和手动试接。缺证、漏接、重占或无解时不开放试换。打印会还原全部逐线证据和输入依据 |
+| `result.json` | 原始记录和实际存在的复验结果，网页试接不会改写它 |
+| `input.csv`、`candidate.csv` | 有逐线证据时提供原接表，有唯一候选时另给换位表 |
+| `assembly.csv` | 仅在项目技能确实另起进程复验后写出，仍需核对 `separate.code` 和 `separate.agrees` |
+
+普通 `run.mjs check` 在同一进程内核对另给的装配表。需要重读来源时可直接运行以下入口，仍不需要模型。预期原接 1、独立表 0，`agrees=true`。若只想复核[已记录的实时工程验收](evidence/uart-live.json)，第二条命令离线重建五个文件并比对摘要，成功退出 0。
+
+```powershell
+node .agents/skills/pinweave-check/scripts/review.mjs examples/uart.json --out uart-review
+node qa/replay.mjs uart-replay
+```
+
+`inspect` 仅导出端点 JSON，实时模式另存 `netlist.json`。没有完整线序时不生成虚构 CSV。输出目录已存在会退出 2。电子表格应用可能自动转换脚号或解释公式，导入时按文本读取，需要原值时以 JSON 为准。
+
+## 用嘉立创 EDA 实时读取
+
+安装并启动[嘉立创 EDA 专业版桌面客户端](https://lceda.cn/page/download)。先在终端确认 CLI 已连接、版本一致且处于本地半离线或离线模式，再对仓库的自建工程运行下列命令。网页端不能替代本地 CLI。若命令不在 PATH 中，可用客户端可执行文件的完整路径，在验线命令末尾添加 `--eda "本机可执行文件的完整路径"`。`verify.mjs --live` 需要 PATH 中的 `lceda-pro`。
+
+```powershell
+lceda-pro doctor
+lceda-pro mode query
+node verify.mjs --live
+node .agents/skills/pinweave-check/scripts/review.mjs examples/uart.json --live --out uart-live
+```
+
+预期整套工程 7 张图、84 个引脚通过核对。第二次验线使用 Host6、Rev6、Node6 三张图，另启动一个进程按装配表重新从工程取数。验线原接 1，候选与独立复验均为 0。`--live` 失败会返回 2，不读取清单中的归档网表替代实时结果。
 
 ## 在 Codex 里直接提问
+
+在[六针实测记录](evidence/codex-model.json)中，OpenAI `gpt-6.3-astra` 通过 Codex CLI 0.179.0 自动选择了这项技能。验线命令在 Windows 首次遇到进程限制，按宿主单次审批重试后完成。原接 4/6，另进程复验 6/6，18 个输入文件未变化。该次使用已知工程，详见[新目录复跑步骤和证据范围](qa/README.md)。
 
 主干的 [.agents/skills/pinweave-check](.agents/skills/pinweave-check/SKILL.md) 是唯一技能入口。在本仓库打开 Codex，或从主干给**已有的外部项目目录**接入一次。外部项目可以包含本地 EDA 工程、接线记录和其它文件。
 
@@ -36,7 +88,7 @@ node link-skill.mjs "D:/Lab/相机接口"
 
 把工程、接线和独立装配表按 [清单示例](examples/bench.json) 填好，文件名可自选。下面是一种问法。
 
-> 新板换了接口，旧线束还能用吗？请从本机嘉立创工程读图，按接线记录.json 找出错线。主板端不动，给出外设端改动最少的接法，并按装配表再验一次，把原始报告存到核对.json。
+> 外设改版了，旧线束还能直接用吗？请实时读取这里的嘉立创 EDA 工程，按接线记录.json 看哪些脚变了。主板端不动，外设端最少要改哪几根线？再按装配表复验，把能离线打开的交互线序图、原始核对记录和接线表一起保存到新目录“验线报告”。不要改动工程和记录，不上电、不发布。
 
 **原接和装配表要分开看。** 入口退出码始终描述原接，输入或采集失败时为 2。原接为 0 也可能遇到一份错误的装配表。提供 `recheck` 后，原接已符合声明或有唯一换位候选时，技能会另起进程重新读取相同来源。只有 `separate.code=0` 且 `separate.agrees=true` 才表示复验与原接或候选逐线相符。
 
@@ -47,7 +99,7 @@ node link-skill.mjs "D:/Lab/相机接口"
 | `original.independent` | 主进程按另给装配表的计算结果。单独使用 `run.mjs check` 时字段名为 `independent` |
 | `separate` | 另进程复验的状态、端子表和逐线证据。为空时没有完成独立复验 |
 
-`--report` 只写新文件。命令行摘要的 `separate.differences` 列出线号、预期脚号、表中脚号和原因。发现差异应先核对装配资料。无表、缺资料、断线、端子重复或换线无解时不能报复验通过。
+技能的 `--report` 只写一个新的 JSON 文件，`--out` 写完整报告目录，二选一。命令行摘要的 `separate.differences` 列出线号、预期脚号、表中脚号和原因。发现差异应先核对装配资料。无表、缺资料、断线、端子重复或换线无解时不能报复验通过。
 
 Windows 沙箱可能阻止创建子进程。技能会区分访问受限、输入错误与正常冲突。平台允许时，只为原命令申请一次必要权限。拒绝授权或重试仍失败时停止，不回退缓存，不直接读取图纸代替验线。交互使用时可能出现宿主审批提示。非交互环境如无审批通道，不能保证实时检查可执行。
 
@@ -146,12 +198,12 @@ node skill-smoke.mjs ffd899abeb564616a5b56247
 - [八例结果](results.json)中 M8、D6 直连通过，K7、U6、P6 分别调整电源或 UART 端子，独立表另起进程均通过。V4 欠压、V6 过压无解，R2 待核。`audit` 会重跑这八例和三次复验。
 - 项目技能[早期实时调用记录](evidence/skill-live.json)原接 1，另起进程按 `recheck` 复验 0、`agrees=true`。入口退出码保留原接结果。每次隔离导出的顶层 projectId 会变，跨会话同时核对清单、工程和剔除此字段后按键排序的完整内容，分别保留原始摘要。仅 `verification` 表示候选重算，技能输出的 `separate` 才是另起进程的结果。
 - [23 针新案例记录](evidence/skill.json)来自仓库外临时目录。固定种子可复跑，不传种子则生成新输入。测试器预先保存参考线序，注入三线循环错接，再按项目技能的脚本入口实跑。原接 1，三端换位后 0，缺观察面 3，故意给错复验表时 1 且不一致。测试器断言全部成立后自身退出 0。这份历史记录对应迁移前的显式调用，旧版技能文件摘要只对应当时版本。自动触发另见上方连续实测。
-- 打开 [index.html](index.html)，在 K7 点“查看原理图”对照主板、原外设和候选外设，再点“换位并复验”。四针、六针练习共用同一内核。外部项目使用 CLI。`node build.mjs` 从源码重建该页面并写回 index.html。
+- 打开[内置练习](index.html)，在 K7 点“查看原理图”对照主板、原外设和候选外设，再点“换位并复验”。四针、六针练习和外部报告共用同一判定内核。`node build.mjs` 从源码重建练习首页并写回 index.html。外部报告展示本次输入的逐线证据，不附带用户原理图截图。
 
 ## 适用边界
 
 本工具检查等规模、一对一的跨板线束。四针 OLED 换型是审图练习。真实板例另列了资料来源和工作假设。未验证实物通断、极性、负载能力、上拉等效值或 I²C 时序。不能据此直接上电。未开展独立人工盲测。
 
-原创程序依 [MIT](LICENSE) 授权，第三方板图及摘录适用[各自许可](examples/qwiic/README.md)。本仓库为独立开发的 Node.js 版本，处于私有审阅阶段，未公开发布或投稿。
+原创程序依 [MIT](LICENSE) 授权，第三方板图及摘录适用[各自许可](examples/qwiic/README.md)。本仓库为立项通过后独立开发的 Node.js 版本，见[版本与立项说明](核对说明.md)。
 
 #嘉立创EDA AI生态热身赛

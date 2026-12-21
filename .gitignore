@@ -1,6 +1,13 @@
 __pycache__/
 *.pyc
 out/
+# Local reports created by the documented quick starts.
+/uart-cli/
+/uart-review/
+/uart-live/
+/uart-replay/
+/atlas-report/
+/export-host/
 .venv/
 *.log
 .ruff_cache/
