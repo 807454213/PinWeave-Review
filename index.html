@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>线序镜 PinWeave · 接口复核</title>
+<style>*{box-sizing:border-box}
+:root{font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:#162939;background:#f4f6f6;--line:#dbe3e4;--sub:#576c78;--teal:#006c60;--mono:Consolas,monospace}
+body,h1,h2,h3,p{margin:0} body{font-size:14px}
+button,select{font:inherit;cursor:pointer;border:0;background:none;color:inherit;padding:0}
+button{font-weight:600}button:focus-visible,summary:focus-visible{outline:3px solid #31bda6;outline-offset:3px}
+button:hover{color:var(--teal)}
+svg{display:block}
+.wrap{width:min(1152px,93%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.top,.brand,.headline,.export,nav,.bar,.caption,footer,#legend,#toggles{display:flex;align-items:center}
+.top{height:70px;gap:58px}.brand{font-size:20px;font-weight:750;gap:9px}.brand span{font:600 17px system-ui;color:#526570;letter-spacing:-.6px}
+.export{margin-left:auto;gap:7px;border:1px solid #ced9db;border-radius:8px;padding:8px 14px;font-size:13px}
+nav{gap:28px;height:100%}nav button{height:100%;border-bottom:3px solid transparent;padding:4px 4px 0;color:var(--sub)}
+nav button[aria-pressed=true]{color:var(--teal);border-color:#008e7d}
+.headline{margin:31px 0 18px;justify-content:space-between;gap:6px}
+h1{font-size:29px;letter-spacing:-.8px}.note{font-size:13px;color:var(--sub)}
+#switches{display:flex;gap:9px;margin-bottom:20px}
+#switches button{display:flex;align-items:center;justify-content:center;gap:9px;background:white;padding:10px 16px;border:1px solid #d5dfe1;border-radius:8px;color:#435967}
+#switches button:hover{border-color:#87a9a7}#switches button[aria-pressed=true]{color:#006356;background:#e4f5ef;border-color:#168273;box-shadow:inset 0 0 0 .5px #168273}
+#switches b{font:600 13px var(--mono);opacity:.84}
+#desk{display:grid;grid-template-columns:1.88fr 1fr;gap:18px}
+.diagram,article,.lower{border-radius:15px;overflow:hidden}
+.diagram{background-color:#112434;background-image:radial-gradient(#63808c40 .91px, transparent 1px);background-size:16px 16px;padding:20px 25px 18px;color:#f8fcff;display:flex;flex-direction:column;justify-content:space-between}
+.bar{justify-content:space-between;font-size:14px;font-weight:600}
+#restore{font-size:13px;color:#8ff2d8}#restore:disabled{opacity:.6;cursor:default;color:#c0d5e1}
+#drawing{padding:4px 0}#drawing svg{width:100%;height:auto}
+#legend{gap:17px}.bottom{font-size:12px;color:#bed0d7;font-weight:400;border-top:1px solid #314653;padding-top:15px}
+#legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+article,.lower{background:white;border:1px solid var(--line);box-shadow:0 2px 4px #20374005}
+article{padding:25px 26px;display:flex;flex-direction:column;gap:13px}article h2{font-size:24px;line-height:1.32;letter-spacing:-.5px}
+article p{color:#425a68;font-size:14px;line-height:1.75}
+.flag{align-self:flex-start;display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.6;padding:4px 10px;border-radius:6px;font-weight:bold}
+.bad{color:#a63224;background:#ffede9}.ok{color:#006458;background:#ddf6ed}.maybe{color:#855104;background:#fff3d7}
+small{font-size:12.5px;color:var(--sub);line-height:1.6}
+.why{border-top:1px solid #e2e9ea;padding-top:12px;margin-top:2px;line-height:1.8}
+.why b,.why span{display:block}.why span{color:#435867;font-size:13px}
+.actions{margin-top:auto;display:grid;gap:7px}
+.cta{padding:12px 14px;background:#006c60;color:white;border-radius:9px;font-size:15px}
+.cta:hover{background:#00584d;color:white}
+.subaction{font-size:13px;color:#006c60;line-height:1.65}
+#volts{border:1px solid #b1bec0;padding:8px;border-radius:6px;background:white;width:100%}
+.lower{margin-top:19px;padding:0 24px}
+.caption{gap:15px;padding:20px 0 15px}h2{font-size:18px}
+#source{font:13px var(--mono);color:var(--sub)}#csv{margin-left:auto;font-size:13px;color:var(--teal)}
+.row{display:grid;grid-template-columns:.64fr 1.65fr 1.65fr 1.4fr 1fr;align-items:center;gap:5px;padding:12px 14px;border-top:1px solid #e7ecec;font-size:14px}
+.row.head{font-size:12px;color:#50616e;background:#f3f6f6;padding-block:9px;border:0;border-radius:6px}
+.row code,.row b,.row strong{font:600 14px var(--mono)}
+.row code{color:#51646c}.row small{display:block;font:12px var(--mono);color:#586e78;margin-top:4px}.row em{font-size:12px;font-weight:bold;font-style:normal;padding:4px 7px;border-radius:5px;display:inline-block}
+.row .volt{font-size:12px;color:#354d57}.row strong{color:#152330}
+summary{padding:16px 0;cursor:pointer;font-weight:600;color:#265363}
+details{border-top:1px solid var(--line)}
+#facts{line-height:1.85;font-size:13px;color:#415969;overflow-wrap:anywhere}
+#toggles{gap:18px;flex-wrap:wrap;padding:14px 0 22px}#toggles button{color:var(--teal)}
+input{accent-color:var(--teal)}footer{justify-content:space-between;color:var(--sub);font-size:12px;line-height:1.8;padding:18px 0 32px}
+.blank{padding:35px 0;text-align:center;color:var(--sub);line-height:2}
+.diagram .blank{color:#ffe3a2}
+@media(max-width:980px){
+ #desk{grid-template-columns:1.46fr 1fr;gap:12px}article{padding:17px;gap:10px}article h2{font-size:21px}.diagram{padding:17px}.row{grid-template-columns:.6fr 1.45fr 1.45fr 1.4fr 1fr}.row small{font-size:11px}
+}
+@media(max-width:760px){
+ .wrap{width:calc(100% - 32px)}.top{height:auto;gap:0;flex-wrap:wrap;padding-top:12px}.brand svg{width:30px;height:30px}.brand{font-size:18px;gap:6px}.brand span{font-size:15px}.export{font-size:12px;padding:7px 10px}nav{order:3;width:100%;height:46px;gap:24px}
+ .headline{margin:19px 0 13px;flex-wrap:wrap}h1{font-size:22px}.note{font-size:11px}
+ #switches{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:13px}
+ #switches button{flex-direction:column;font-size:12px;padding:7px 0;gap:3px}#switches b{font-size:12px}
+ #desk{display:flex;flex-direction:column}.diagram,article,.lower{border-radius:12px}
+ .diagram{padding:14px 14px 12px}.bar{font-size:13px}.bottom{font-size:11px;padding-top:10px}
+ #drawing{padding:6px 0}#legend{gap:9px}#legend i{width:7px;height:7px;margin-right:4px}
+ article{padding:16px;gap:9px}article h2{font-size:21px}.why{padding-top:9px;font-size:13px}.flag{font-size:12px}
+ .lower{margin-top:12px;padding:0 13px}.caption{padding:14px 0 10px;gap:8px;flex-wrap:wrap}.caption h2{font-size:16px}#source{font-size:11px}
+ .row{padding:11px 3px;grid-template-columns:.6fr 1.36fr 1.36fr .94fr;gap:4px}.row.head{font-size:11px}
+ .row b,.row code,.row strong{font-size:12px}.row small{font-size:10.5px;overflow-wrap:anywhere}.row em{font-size:11px;padding:3px 5px}
+ .row .volt{grid-area:2/2/3/5;font-size:11px;padding-top:2px}.row.head .volt{display:none}
+ #toggles{gap:12px;font-size:13px}footer span{display:none}
+}
+@media(max-width:378px){.note{font-size:10px}h1{font-size:20px}#source{order:3;flex-basis:100%}.row b,.row strong,.row code{font-size:11px}.bottom{font-size:10px}}
+</style></head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><svg width="37" height="37" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#102737"/><g fill="none" stroke-width="3" stroke-linecap="round"><path d="M7 11 C18 11 17 25 29 25" stroke="#fff"/><path d="M7 25 C19 25 17 11 29 11" stroke="#54e3bd"/></g></svg>线序镜 <span>PinWeave</span></div>
+  <nav><button id="four">OLED 换型</button><button id="six">六针回归</button></nav>
+  <button class="export" id="save"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出记录</button>
+</div></header>
+<main class="wrap">
+  <div class="headline"><h1 id="title"></h1><span class="note">审图假设 · 未做实物测试</span></div>
+  <div id="switches" aria-label="选择样例"></div>
+  <section id="desk">
+   <div class="diagram">
+    <div class="bar"><span id="state"></span><button id="restore">恢复原接</button></div>
+    <div id="drawing"></div>
+    <div class="bar bottom"><span id="legend"></span><span id="delta"></span></div>
+   </div>
+   <article aria-live="polite" id="result"></article>
+  </section>
+  <section class="lower">
+   <div class="caption"><h2>逐线证据</h2><span id="source"></span><button id="csv">接线表 CSV ↓</button></div>
+   <div id="rows"></div>
+   <details id="conditions">
+    <summary>输入依据与缺项测试</summary><div id="facts"></div>
+    <div id="toggles">
+    <label><input type="checkbox" id="noView"> 缺少外设观察面</label>
+    <label><input type="checkbox" id="noDocs"> 资料版本未知</label>
+    <label><input type="checkbox" id="noPull"> 外设上拉未知</label>
+    <button id="clear">重置输入</button></div>
+   </details>
+  </section>
+  <footer>根据嘉立创 EDA 网表和题设接口声明判定。接线前仍需核实模组规格、针 1、线束通断、上拉阻值及供电能力。<span>PinWeave　/　本地预览</span></footer>
+</main>
+<script>const db={"basis":{"viewA":"J2 针 1 标记已知，按插合面编号","viewB":"J1 针 1 标记已知，已对齐同一插合基准","sourceA":"自建主板接口练习 · A1","sourceB":"假想替换件 · 题设版本 B1","pullA":[3.1,3.5],"pullB":false,"busA":[3,3.6],"busB":[3,3.6],"logicOut":[3.1,3.5],"logicIn":[3,3.6],"supply":[3.1,3.5],"accept":[3,3.6],"refA":"J2","refB":"J1"},"roles":{"A":{"GND":"ground","3V3":"supply","5V":"supply","SCL":"clock","SDA":"data","TX":"out","RX":"in"},"B":{"GND":"ground","VCC":"load","SCL":"clock","SDA":"data","TX":"out","RX":"in"}},"cases":{"K7":{"title":"电源脚对调","a":"Host4","b":"Flip4","before":"Panel4","map":[1,2,3,4]},"M8":{"title":"同序直连","a":"Host4","b":"Panel4","before":"Panel4","map":[1,2,3,4]},"V4":{"title":"供电不足","a":"Host4","b":"Panel4","before":"Panel4","map":[1,2,3,4],"settings":{"accept":[4.75,5.25]}},"R2":{"title":"电压待核","a":"Host4","b":"Panel4","before":"Panel4","map":[1,2,3,4],"settings":{"accept":null}},"U6":{"title":"收发脚互换","a":"Host6","b":"Rev6","before":"Node6","map":[1,2,3,4,5,6]},"D6":{"title":"原版直连","a":"Host6","b":"Node6","before":"Node6","map":[1,2,3,4,5,6]},"V6":{"title":"供电过高","a":"High6","b":"Node6","before":"Node6","map":[1,2,3,4,5,6],"settings":{"supply":[4.75,5.25]}},"P6":{"title":"电源线错位","a":"Host6","b":"Node6","before":"Node6","map":[2,1,3,4,5,6]}},"sheets":{"Host4":{"J2":{"1":{"ref":"J2","pin":1,"net":"GND","peers":["H1.1"]},"2":{"ref":"J2","pin":2,"net":"3V3","peers":["H1.2","R1.1","R2.1"]},"3":{"ref":"J2","pin":3,"net":"SCL","peers":["H1.3","R1.2"]},"4":{"ref":"J2","pin":4,"net":"SDA","peers":["H1.4","R2.2"]}},"H1":{"1":{"ref":"H1","pin":1,"net":"GND","peers":["J2.1"]},"2":{"ref":"H1","pin":2,"net":"3V3","peers":["J2.2","R1.1","R2.1"]},"3":{"ref":"H1","pin":3,"net":"SCL","peers":["J2.3","R1.2"]},"4":{"ref":"H1","pin":4,"net":"SDA","peers":["J2.4","R2.2"]}},"R1":{"1":{"ref":"R1","pin":1,"net":"3V3","peers":["H1.2","J2.2","R2.1"]},"2":{"ref":"R1","pin":2,"net":"SCL","peers":["H1.3","J2.3"]}},"R2":{"1":{"ref":"R2","pin":1,"net":"3V3","peers":["H1.2","J2.2","R1.1"]},"2":{"ref":"R2","pin":2,"net":"SDA","peers":["H1.4","J2.4"]}}},"Panel4":{"J1":{"1":{"ref":"J1","pin":1,"net":"GND","peers":["H2.1"]},"2":{"ref":"J1","pin":2,"net":"VCC","peers":["H2.2"]},"3":{"ref":"J1","pin":3,"net":"SCL","peers":["H2.3"]},"4":{"ref":"J1","pin":4,"net":"SDA","peers":["H2.4"]}},"H2":{"1":{"ref":"H2","pin":1,"net":"GND","peers":["J1.1"]},"2":{"ref":"H2","pin":2,"net":"VCC","peers":["J1.2"]},"3":{"ref":"H2","pin":3,"net":"SCL","peers":["J1.3"]},"4":{"ref":"H2","pin":4,"net":"SDA","peers":["J1.4"]}}},"Flip4":{"J1":{"1":{"ref":"J1","pin":1,"net":"VCC","peers":["H2.2"]},"2":{"ref":"J1","pin":2,"net":"GND","peers":["H2.1"]},"3":{"ref":"J1","pin":3,"net":"SCL","peers":["H2.3"]},"4":{"ref":"J1","pin":4,"net":"SDA","peers":["H2.4"]}},"H2":{"1":{"ref":"H2","pin":1,"net":"GND","peers":["J1.2"]},"2":{"ref":"H2","pin":2,"net":"VCC","peers":["J1.1"]},"3":{"ref":"H2","pin":3,"net":"SCL","peers":["J1.3"]},"4":{"ref":"H2","pin":4,"net":"SDA","peers":["J1.4"]}}},"Host6":{"J2":{"1":{"ref":"J2","pin":1,"net":"GND","peers":["H1.1"]},"2":{"ref":"J2","pin":2,"net":"3V3","peers":["H1.2","R1.1","R2.1"]},"3":{"ref":"J2","pin":3,"net":"TX","peers":["H1.3"]},"4":{"ref":"J2","pin":4,"net":"RX","peers":["H1.4"]},"5":{"ref":"J2","pin":5,"net":"SCL","peers":["H1.5","R1.2"]},"6":{"ref":"J2","pin":6,"net":"SDA","peers":["H1.6","R2.2"]}},"H1":{"1":{"ref":"H1","pin":1,"net":"GND","peers":["J2.1"]},"2":{"ref":"H1","pin":2,"net":"3V3","peers":["J2.2","R1.1","R2.1"]},"3":{"ref":"H1","pin":3,"net":"TX","peers":["J2.3"]},"4":{"ref":"H1","pin":4,"net":"RX","peers":["J2.4"]},"5":{"ref":"H1","pin":5,"net":"SCL","peers":["J2.5","R1.2"]},"6":{"ref":"H1","pin":6,"net":"SDA","peers":["J2.6","R2.2"]}},"R1":{"1":{"ref":"R1","pin":1,"net":"3V3","peers":["H1.2","J2.2","R2.1"]},"2":{"ref":"R1","pin":2,"net":"SCL","peers":["H1.5","J2.5"]}},"R2":{"1":{"ref":"R2","pin":1,"net":"3V3","peers":["H1.2","J2.2","R1.1"]},"2":{"ref":"R2","pin":2,"net":"SDA","peers":["H1.6","J2.6"]}}},"High6":{"J2":{"1":{"ref":"J2","pin":1,"net":"GND","peers":["H1.1"]},"2":{"ref":"J2","pin":2,"net":"5V","peers":["H1.2"]},"3":{"ref":"J2","pin":3,"net":"TX","peers":["H1.3"]},"4":{"ref":"J2","pin":4,"net":"RX","peers":["H1.4"]},"5":{"ref":"J2","pin":5,"net":"SCL","peers":["H1.5","R1.2"]},"6":{"ref":"J2","pin":6,"net":"SDA","peers":["H1.6","R2.2"]}},"H1":{"1":{"ref":"H1","pin":1,"net":"GND","peers":["J2.1"]},"2":{"ref":"H1","pin":2,"net":"5V","peers":["J2.2"]},"3":{"ref":"H1","pin":3,"net":"TX","peers":["J2.3"]},"4":{"ref":"H1","pin":4,"net":"RX","peers":["J2.4"]},"5":{"ref":"H1","pin":5,"net":"SCL","peers":["J2.5","R1.2"]},"6":{"ref":"H1","pin":6,"net":"SDA","peers":["J2.6","R2.2"]}},"R1":{"1":{"ref":"R1","pin":1,"net":"3V3","peers":["R2.1"]},"2":{"ref":"R1","pin":2,"net":"SCL","peers":["H1.5","J2.5"]}},"R2":{"1":{"ref":"R2","pin":1,"net":"3V3","peers":["R1.1"]},"2":{"ref":"R2","pin":2,"net":"SDA","peers":["H1.6","J2.6"]}}},"Node6":{"J1":{"1":{"ref":"J1","pin":1,"net":"GND","peers":["H2.1"]},"2":{"ref":"J1","pin":2,"net":"VCC","peers":["H2.2"]},"3":{"ref":"J1","pin":3,"net":"RX","peers":["H2.3"]},"4":{"ref":"J1","pin":4,"net":"TX","peers":["H2.4"]},"5":{"ref":"J1","pin":5,"net":"SCL","peers":["H2.5"]},"6":{"ref":"J1","pin":6,"net":"SDA","peers":["H2.6"]}},"H2":{"1":{"ref":"H2","pin":1,"net":"GND","peers":["J1.1"]},"2":{"ref":"H2","pin":2,"net":"VCC","peers":["J1.2"]},"3":{"ref":"H2","pin":3,"net":"RX","peers":["J1.3"]},"4":{"ref":"H2","pin":4,"net":"TX","peers":["J1.4"]},"5":{"ref":"H2","pin":5,"net":"SCL","peers":["J1.5"]},"6":{"ref":"H2","pin":6,"net":"SDA","peers":["J1.6"]}}},"Rev6":{"J1":{"1":{"ref":"J1","pin":1,"net":"GND","peers":["H2.1"]},"2":{"ref":"J1","pin":2,"net":"VCC","peers":["H2.2"]},"3":{"ref":"J1","pin":3,"net":"TX","peers":["H2.4"]},"4":{"ref":"J1","pin":4,"net":"RX","peers":["H2.3"]},"5":{"ref":"J1","pin":5,"net":"SCL","peers":["H2.5"]},"6":{"ref":"J1","pin":6,"net":"SDA","peers":["H2.6"]}},"H2":{"1":{"ref":"H2","pin":1,"net":"GND","peers":["J1.1"]},"2":{"ref":"H2","pin":2,"net":"VCC","peers":["J1.2"]},"3":{"ref":"H2","pin":3,"net":"RX","peers":["J1.4"]},"4":{"ref":"H2","pin":4,"net":"TX","peers":["J1.3"]},"5":{"ref":"H2","pin":5,"net":"SCL","peers":["J1.5"]},"6":{"ref":"H2","pin":6,"net":"SDA","peers":["J1.6"]}}}},"records":{"Host4":{"page":"3bbef264ab8e404e","schematic":"df2aecd6d3a44485","referencesVerified":true,"format":{"error":0,"warning":0,"info":1,"byCode":{"REF_UNVERIFIABLE":1}},"pageSha256":"26c82ee000d80f3511d52e620abc659278cbc1dbc51e671a51c0fe52efa4a57a","netSha256":"14159557e2174ef8c1eed080110fc22697420d0b81358f083fa7c283b83ff1b7","identicalCaptures":2},"Panel4":{"page":"4f850111cfa45e73","schematic":"a71c5f18a2ebfa87","referencesVerified":true,"format":{"error":0,"warning":0,"info":1,"byCode":{"REF_UNVERIFIABLE":1}},"pageSha256":"c3c0032c362ee9a116deddd2947413f29bc23c22710f1214f23891dcfae9b2af","netSha256":"7ae41ba8053b11358b578a8c6480778aae3f120ace5c56f47bf88180efaf449e","identicalCaptures":2},"Flip4":{"page":"4422fb82f73f8d79","schematic":"c9b64b62a446b967","referencesVerified":true,"format":{"error":0,"warning":0,"info":1,"byCode":{"REF_UNVERIFIABLE":1}},"pageSha256":"f465db0e4e0715fb410d2176112bc3999e7b1c44dce7f3ce0e17f2a60303bd9f","netSha256":"9ee98c77eb35b456d9be58a0845984efa3ae4aa4fb78e21264bb527075572e88","identicalCaptures":2},"Host6":{"page":"30697b73373dcd19","schematic":"fd0a6cbc21f92a3d","referencesVerified":true,"format":{"error":0,"warning":0,"info":1,"byCode":{"REF_UNVERIFIABLE":1}},"pageSha256":"2caa92dbc748d9d2c372011ab508c6b88e943c7c26304ba195e9bdc5cd15cb96","netSha256":"da968d221866dcfe434d06e1f397dd75bf64b44d315b26d981835fe981cdc26b","identicalCaptures":2},"High6":{"page":"d0072eddb6000c04","schematic":"c4d81c3812389fcf","referencesVerified":true,"format":{"error":0,"warning":0,"info":1,"byCode":{"REF_UNVERIFIABLE":1}},"pageSha256":"4133d9e8aac191b9ce6a815dceeede04ff09780fb74d67a5c6ef407126d5df8b","netSha256":"f0c2b596d7c5059a7891edb4fca827b129d25fcd8faf97768cfef0e35acd0525","identicalCaptures":2},"Node6":{"page":"0577f071be77ab0e","schematic":"c7b8c0a154013f04","referencesVerified":true,"format":{"error":0,"warning":0,"info":1,"byCode":{"REF_UNVERIFIABLE":1}},"pageSha256":"d159c18e1488711129b0d1c1c1e3b2defebc64607e86531b02d902e31d3adfcc","netSha256":"b1bf780c9e5b6b0c1bb19cde2c96e4069f2bea1f03d4cde0bc79ee0717489f0e","identicalCaptures":2},"Rev6":{"page":"6ed60be69d5edb3e","schematic":"1c6ff4cbae16dba7","referencesVerified":true,"format":{"error":0,"warning":0,"info":1,"byCode":{"REF_UNVERIFIABLE":1}},"pageSha256":"ec3e00e026ba6bfdeca68bc700f92bde0c3b3ec40a1ed3552ba28e289bd296ab","netSha256":"47089fda2189b13d491e5058be201b60ea1901c50c3d4a96068b5698182a393b","identicalCaptures":2}},"retained":{"K7":[2,1,3,4],"U6":[1,2,4,3,5,6],"P6":[1,2,3,4,5,6]}};
+// Offline countercheck for the two small fixture sizes. No case IDs in decision logic.
+function requireFact(b,msg){if(!b)throw Error(msg)}
+function nonempty(t){return typeof t==='string' && t.trim().length>0}
+function parseNet(data){
+ const refs=Object.create(null),points=new Map();
+ for(const c of Object.values(data.components)){
+   const ref=c.props.Designator;
+   requireFact(nonempty(ref)&&!refs[ref],'重复或空位号');
+   const pins=refs[ref]=Object.create(null);
+   for(const p of Object.values(c.pinInfoMap)){
+     const n=String(p.number);
+     requireFact(/^[1-9][0-9]*$/.test(n)&&!pins[n],'重复或无效针号');
+     pins[n]={ref,pin:Number(n),net:p.net,peers:[]};
+     if(nonempty(p.net)){
+        if(!points.has(p.net))points.set(p.net,[]);
+        points.get(p.net).push(ref+'.'+n);
+     }
+   }
+ }
+ for(const pins of Object.values(refs))for(const p of Object.values(pins))
+    p.peers=(points.get(p.net)||[]).filter(x=>x!==p.ref+'.'+p.pin).sort();
+ return refs;
+}
+const isbus=x=>x==='clock'||x==='data';
+const power=x=>x==='load'||x==='supply';
+const within=(a,b)=>a[0]>=b[0]&&a[1]<=b[1];
+const codeOf=rows=>rows.some(l=>l.code===1)?1:rows.some(l=>l.code===3)?3:0;
+function compare(a,b,v){
+ const x=a.role,y=b.role;
+ if(!x || !y || !a.peers.length || !b.peers.length)return 'NO_EVIDENCE';
+ if((x==='ground'&&power(y))||(y==='ground'&&power(x)))return 'POWER_GND';
+ if(x==='ground'&&y==='ground')return 'OK';
+ let source,limits;
+ if(x==='supply'&&y==='load'){source=v.supply;limits=[v.accept]}
+ else if(isbus(x)&&x===y){
+   if(v.pullA==null||v.pullB==null)return 'PULL_UNKNOWN';
+   if(!v.pullA&&!v.pullB)return 'NO_PULLUP';
+   if(v.pullA&&v.pullB)return 'MULTI_PULLUP';
+   source=v.pullA||v.pullB;limits=[v.busA,v.busB];
+ }else if(['in','out'].includes(x)&&['in','out'].includes(y)){
+   if(x===y)return 'DIRECTION';
+   source=v.logicOut;limits=[v.logicIn];
+ }else return 'SIGNAL';
+ if(!source||!limits.every(Boolean))return 'NO_RANGE';
+ return limits.every(r=>within(source,r))?'OK':'VOLTAGE';
+}
+const fatal=new Set(['POWER_GND','DIRECTION','SIGNAL','VOLTAGE','OPEN','DUPLICATE']);
+function check(ctx,map){
+ const {a,b,v}=ctx;
+ requireFact(Array.isArray(map)&&map.length===a.length,'端子表长度错误，断线请用 null 标记');
+ const lines=a.map((p,k)=>{
+    const j=map[k];
+    requireFact(j===null || Number.isInteger(j)&&j>0&&j<=b.length,'端子号越界');
+    const q=b[j-1]||null;
+    const reason=!q?'OPEN':map.indexOf(j)!==map.lastIndexOf(j)?'DUPLICATE':compare(p,q,v);
+    return {wire:'W0'+(k+1),i:k+1,a:p,b:q,reason,code:reason==='OK'?0:fatal.has(reason)?1:3};
+ });
+ return {lines,code:codeOf(lines)};
+}
+function* permutations(rest,prefix=[]){
+ if(!rest.length){yield prefix;return}
+ for(const n of rest)yield* permutations(rest.filter(x=>x!==n),[...prefix,n]);
+}
+function scan(db,id,changes={},wiring){
+ const c=db.cases[id];requireFact(c,'无此样例');
+ const v={...db.basis,...c.settings,...changes};
+ const map=wiring??c.map;
+ const pending=[];
+ const r={id,v,map,pending,code:3,lines:[],solution:null,verification:null,impossible:false,examined:0,moves:null,changed:[]};
+ for(const name of ['viewA','viewB'])if(!nonempty(v[name]))pending.push(name);
+ if(pending.length){r.blocked=true;return r}
+ for(const name of ['sourceA','sourceB'])if(!nonempty(v[name]))pending.push(name);
+ for(const name of ['supply','accept','busA','busB','pullA','pullB','logicIn','logicOut']){
+   const range=v[name];
+   if(range==null){if(!name.startsWith('logic')||c.map.length===6)pending.push(name);continue}
+   if(name.startsWith('pull')&&range===false)continue;
+   requireFact(Array.isArray(range)&&range.length===2&&range.every(Number.isFinite)&&range[0]>=0&&range[0]<=range[1],'电压范围无效 '+name);
+ }
+ const get=(sheet,side)=>{
+   const ref=v['ref'+side],ports=db.sheets[sheet]?.[ref];
+   requireFact(ports,'网表找不到 '+sheet+' / '+ref);
+   const ar=Object.values(ports).sort((a,b)=>a.pin-b.pin);
+   requireFact([4,6].includes(ar.length)&&ar.every((p,i)=>p.pin===i+1),'本预览要求连续编号的四针或六针端口');
+   return ar.map(p=>({...p,role:db.roles[side][p.net]||null}));
+ };
+ const a=get(c.a,'A'),b=get(c.b,'B'),old=get(c.before,'B');
+ requireFact(a.length===b.length&&b.length===old.length,'针数不同');
+ r.before=old;
+ r.changed=b.filter((p,i)=>p.net!==old[i].net).map(p=>p.pin);
+ const ctx={a,b,v},first=check(ctx,map);
+ Object.assign(r,first);
+ for(const l of first.lines)if(l.code===3)pending.push(l.reason);
+ if([...a,...b].some(p=>!p.role||!p.peers.length))pending.push('NO_EVIDENCE');
+ if(pending.length&&r.code===0)r.code=3;
+ if(r.code===0){r.moves=0;return r}
+ if(pending.length || first.lines.some(l=>['OPEN','DUPLICATE'].includes(l.reason)))return r;
+ let min=Infinity, options=[],unknown=false;
+ for(const route of permutations(b.map(p=>p.pin))){
+    r.examined++;
+    const candidate=check(ctx,route);
+    if(candidate.code===3)unknown=true;
+    if(candidate.code)continue;
+    const count=route.filter((j,i)=>map[i]!==j).length;
+    if(count<min){min=count;options=[]}
+    if(count===min)options.push(route);
+ }
+ if(!options.length){
+    if(unknown)pending.push('UNKNOWN_ROUTE');
+    else r.impossible=true;
+ }else if(options.length===1){
+    r.solution=options[0];r.moves=min;
+    r.verification=check(ctx,r.solution);
+    requireFact(r.verification.code===0,'复验失败');
+ }else pending.push('TIED');
+ return r;
+}
+
+const $=id=>document.getElementById(id);
+const html=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const volt=r=>r?r.join('–')+' V':'未知';
+const colors={0:'#55ddbd',1:'#ff856e',3:'#ffcd68'};
+const cls={0:'ok',1:'bad',3:'maybe'};
+const names={OK:'相符',POWER_GND:'电源接地',DIRECTION:'方向冲突',NO_RANGE:'缺电压',VOLTAGE:'电压超限',PULL_UNKNOWN:'上拉待核',OPEN:'断线',DUPLICATE:'重复占脚',SIGNAL:'信号冲突',NO_EVIDENCE:'缺证据',NO_PULLUP:'缺上拉',MULTI_PULLUP:'多处上拉'};
+let id='K7',adapted=false,acceptOverride,record,after;
+const flags=['noView','noDocs','noPull'];
+const on=(key,fn)=>{if($(key))$(key).onclick=fn};
+function inputs(){
+ const change={};
+ if($('noView').checked)change.viewB=null;
+ if($('noDocs').checked)change.sourceB=null;
+ if($('noPull').checked)change.pullB=null;
+ if(acceptOverride!==undefined)change.accept=acceptOverride;
+ return change;
+}
+function choose(key){
+ id=key;adapted=false;acceptOverride=undefined;
+ for(const flag of flags)$(flag).checked=false;
+ render();
+}
+function chart(r){
+ if(r.blocked)return '<div class="blank">未建立针号映射<br>需要确认外设插合面与针 1 标记。</div>';
+ const slim=matchMedia('(max-width:600px)').matches;
+ const w=slim?340:660, mid=w/2, step=slim?39:46;
+ const y=n=>(slim?61:73)+(n-1)*step, h=y(r.lines.length)+(slim?28:35);
+ const start=slim?84:145,end=w-start, f=slim?13:17;
+ let s='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="主板 J2 到外设 J1 接线图" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff6bd"/><stop offset="0.52" stop-color="#ebbb60"/><stop offset="1" stop-color="#a8672c"/></linearGradient><linearGradient id="housing" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#344d61"/><stop offset=".4" stop-color="#2c4254"/><stop offset="1" stop-color="#213648"/></linearGradient></defs>';
+ function text(x,Y,t,c='#edfbff',size=f,anchor='middle',sans=false){
+   s+='<text x="'+x+'" y="'+Y+'" text-anchor="'+anchor+'" fill="'+c+'" font-family="'+(sans?'Microsoft YaHei UI, sans-serif':'Consolas, monospace')+'" font-size="'+size+'" font-weight="600">'+html(t)+'</text>';
+ }
+ function rect(x,Y,W,H,fill,stroke,rad=5){
+   s+='<rect x="'+x+'" y="'+Y+'" width="'+W+'" height="'+H+'" rx="'+rad+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+ }
+ for(const side of [0,1]){
+   const at=side?end:start,sg=side?1:-1;
+   text(side?w-3:3,slim?21:27,side?'J1  ·  外设':'主板  ·  J2','#bfd2df',slim?13:15,side?'end':'start',true);
+   const X=slim?34:48, d=slim?3:5;
+   rect(at+(side?-d:-X+d),y(1)-step/2-1,X,step*r.lines.length+2,'url(#housing)','#678194',7);
+   for(let i=1;i<=r.lines.length;i++){
+     const pin=(side?r.lines.find(l=>l.b.pin===i)?.b:r.lines[i-1].a);
+     const x=at+sg*(slim?7:10);
+     rect(x-7,y(i)-7,14,14,'#0e1b28','#617686',3);
+     rect(x-4,y(i)-4,8,8,'url(#gold)','#fce2a1',1);
+     text(at+sg*(slim?22:31),y(i)+5,i,i===1?'#fff0af':'#e2ecf2',slim?12:15);
+     text(at+sg*(slim?37:55),y(i)+5,pin?.net||'—','#fff',f,side?'start':'end');
+   }
+ }
+ const bad=r.lines.filter(l=>l.code!==0);
+ const order=[...r.lines].sort((a,b)=>a.code-b.code);
+ for(const l of order){
+   if(!l.b)continue;
+   const a=y(l.i),b=y(l.b.pin),c=colors[l.code];
+   const dx=(end-start)*.42;
+   const path='M'+start+' '+a+' C'+(start+dx)+' '+a+' '+(end-dx)+' '+b+' '+end+' '+b;
+   for(const [width,stroke] of [[8,'#112434'],[slim?2.7:3.4,c]])s+='<path d="'+path+'" fill="none" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linecap="round"/>';
+   for(const [x,v] of [[start,a],[end,b]])s+='<circle cx="'+x+'" cy="'+v+'" r="3.3" fill="'+c+'"/>';
+ }
+ for(const l of r.lines){
+   const Y=y(l.i),color=colors[l.code];
+   const tagX=slim?start+32:start+69;
+   rect(tagX-(slim?18:23),Y-11,slim?36:46,22,'#142b3b',color,6);
+   text(tagX,Y+4,l.wire,color,slim?11:13);
+   if(l.code){
+     s+='<circle cx="'+mid+'" cy="'+Y+'" r="12" fill="'+color+'" stroke="#112434" stroke-width="2"/>';
+     text(mid,Y+5,l.code===1?'×':'?','#1a2630',17);
+   }
+ }
+ return s+'</svg>';
+}
+function desc(l,v){
+ if(l.reason==='POWER_GND')return l.a.net+' 接到 '+l.b.net;
+ if(l.reason==='DIRECTION')return l.a.role==='out'?'输出接输出':'两端均无驱动';
+ if(power(l.a.role))return volt(v.supply)+' → '+volt(v.accept);
+ if(isbus(l.a.role))return v.pullB===null?'模块上拉未知':'主板上拉 '+volt(v.pullA);
+ if(l.a.role==='ground')return '公共参考地';
+ return l.a.role==='out'?'主板发送 → 外设接收':'主板接收 ← 外设发送';
+}
+function renderDetail(r,orig){
+ const c=db.cases[id], v=r.v;
+ const errors=r.lines.filter(l=>l.code===1);
+ const issue=errors[0]?.reason,missingSource=!v.sourceB||v.pullB==null;
+ const low=v.accept&&v.supply[1]<v.accept[0];
+ const changes=orig.solution?.flatMap((t,i)=>orig.map[i]!==t?[orig.map[i]]:[]).sort().join('、');
+ const pair=orig.solution?.flatMap((t,i)=>orig.map[i]!==t?['J2.'+(i+1)+' → J1.'+t]:[]).join('　');
+ let tag='待核实',title='资料不足，先别上电',note='',why='',data='',action='';
+ if(r.blocked){
+   note='缺少外设观察面或针 1 依据，不能从外观左右推断脚号。';why='已停止配对';data='未执行逐线检查，也没有复验结果。';
+ }else if(r.code===0){
+   title=adapted?'转接线复验通过':'针序与电压相符';
+   tag=r.lines.length+' / '+r.lines.length+' 根相符';
+   note=adapted?'原接线的两处冲突已消除。按独立端子表重查，所有线均符合本题约定。':'已知条件下可按原针号直连。主板供电区间完整落在外设接收范围内。';
+   why=adapted?'只改外设端，主板端不动':'无需移动端子';
+   data=adapted?pair:'主板 '+volt(v.supply)+'　外设 '+volt(v.accept);
+   if(adapted)action='<button class="cta" id="back">对照原接线</button>';
+ }else if(issue==='VOLTAGE'){
+   tag='仅换线无解';title=low?'供电不足，换线无解':'供电过高，换线无解';
+   note=low?'主板最高 '+v.supply[1]+' V，低于外设下限 '+v.accept[0]+' V。更换兼容模块或重新设计供电。':'主板最低 '+v.supply[0]+' V，超过外设上限 '+v.accept[1]+' V。不要直接接入。';
+   why='主板 '+volt(v.supply)+' → 外设 '+volt(v.accept);
+   data='已检查 '+r.examined+' 种排列。无可复验的接法。';
+ }else if(errors.length){
+   tag=errors.length+' 根冲突 · 禁止直插';
+   const powerFault=issue==='POWER_GND';
+   title=powerFault?'电源与地接反':'UART 收发脚错位';
+   note=errors.map(l=>l.wire+' 把 '+l.a.net+' 接到 '+l.b.net).join('，')+'。'+(powerFault?'请用转接线，切勿翻转插头。':'输出对输出，另一根线缺少驱动。');
+   if(orig.solution){
+     why='外设端对调 '+changes+' 脚';data=pair;
+     action='<button id="apply" class="cta">换位并复验 →</button><small>已比较 '+orig.examined+' 种排列，最少移动 '+orig.moves+' 个端子。</small>';
+   }
+ }else if(!v.accept){
+   title='VCC 接收范围未知';note='W02 只能确认连到 VCC。缺少额定电压资料，不能据此判定可直连。';why='试填一组假设范围';data='仅用于比较，不能替代模块资料。';
+ }else {note='针序相符，但仍缺少关键证据。请先核对资料，暂不建议上电。'}
+ if(missingSource&&!r.blocked){
+   why='待补证据';data=[!v.sourceB?'准确型号及资料版本':'',v.pullB==null?'外设板载上拉情况':''].filter(Boolean).join('、')+'。未给出转接结论。';
+   if(issue==='VOLTAGE'){tag='电压冲突';title=low?'主板供电不足':'主板供电过高'}
+ }
+ if(!r.blocked && c.settings?.accept===null && !missingSource){
+   action='<select aria-label="更换假定受电范围" id="volts">'+['缺少受电范围','假设 3.0–3.6 V','假设 4.75–5.25 V'].map((t,i)=>'<option value="'+i+'" '+(i===(v.accept?(v.accept[0]===3?1:2):0)?'selected':'')+'>'+t+'</option>').join('')+'</select>';
+ }
+ if(Object.keys(inputs()).length)action+='<button class="subaction" id="undo">恢复题设</button>';
+ else if(!action)action='<button class="subaction" id="more">查看输入依据 ↓</button>';
+ $('result').innerHTML='<div class="flag '+cls[r.code]+'">'+tag+'</div><h2>'+title+'</h2><p>'+html(note)+'</p><div class="why"><b>'+html(why)+'</b><span>'+html(data)+'</span></div><div class="actions">'+action+'</div>';
+ on('apply',()=>{adapted=true;render()});on('back',restore);on('undo',()=>choose(id));
+ on('more',()=>{$('conditions').open=true;$('conditions').scrollIntoView({block:'nearest'})});
+ if($('volts'))$('volts').onchange=e=>{acceptOverride=[undefined,[3,3.6],[4.75,5.25]][Number(e.target.value)];render()};
+}
+function restore(){adapted=false;render()}
+function render(){
+ const c=db.cases[id],four=c.map.length===4;
+ for(const [key,active] of [['four',four],['six',!four]])$(key).setAttribute('aria-pressed',active);
+ $('title').textContent=four?'四针 OLED 换型':'六针接口改版回归';
+ $('switches').innerHTML=Object.entries(db.cases).filter(([,t])=>t.map.length===c.map.length).map(([k,t])=>'<button data-id="'+k+'" aria-pressed="'+(id===k)+'"><b>'+k+'</b>'+html(t.title)+'</button>').join('');
+ for(const b of $('switches').children)b.onclick=()=>choose(b.dataset.id);
+ const orig=scan(db,id,inputs());
+ if(!orig.solution)adapted=false;
+ let r=orig;
+ if(adapted){
+   const route=db.retained[id];
+   if(String(orig.solution)!==String(route))throw Error('独立接线表与建议不一致');
+   r=scan(db,id,inputs(),route);
+   if(r.code)throw Error('独立复验未通过');
+ }
+ record={original:orig,recheck:adapted?r:null,config:c,source:[c.a,c.b,c.before].map(s=>[s,db.records[s].netSha256])};after=r;
+ $('state').textContent=(r.blocked?'映射待核':adapted?'转接后 · 独立复验':'原接线')+(acceptOverride?'　/　假设对照':'')+'　'+id;
+ $('restore').disabled=!adapted;
+ $('drawing').innerHTML=chart(r);
+ $('legend').innerHTML=[1,3,0].filter(j=>r.lines.some(l=>l.code===j)).map(j=>'<span><i style="background:'+colors[j]+'"></i>'+['相符','冲突','','待核'][j]+' '+r.lines.filter(l=>l.code===j).length+'</span>').join('');
+ $('delta').textContent=r.blocked?'视角未知':r.changed.length?'外设变更针号 '+r.changed.join('、'):'外设针序无变化';
+ renderDetail(r,orig);
+ $('source').textContent=c.a+' → '+c.b;
+ const endpoint=p=>'<div><b>'+p.ref+'.'+p.pin+'　'+html(p.net)+'</b><small>'+html(p.peers.join(' · '))+'</small></div>';
+ $('rows').innerHTML=!r.lines.length?'<p class="blank">针号未确认，不生成接线表。</p>':'<div class="row head"><span>线号</span><span>主板 / 同网</span><span>外设 / 同网</span><span class="volt">角色或电压</span><span>判定</span></div>'+r.lines.map(l=>'<div class="row"><code>'+l.wire+'</code>'+endpoint(l.a)+endpoint(l.b)+'<div class="volt">'+html(desc(l,r.v))+'</div><div><em class="'+cls[l.code]+'">'+names[l.reason]+'</em></div></div>').join('');
+ $('csv').disabled=!r.lines.length;
+ const v=r.v;
+ $('facts').innerHTML=[
+ '来源　嘉立创 EDA 专业版 4.1.128 的 JLCEDA 网表，原理图 '+c.a+'、'+c.b+'，图页均为 P1。H1、H2 仅用于同网核对。',
+ '对照　'+c.before+' → '+c.b+'　'+(r.blocked?'尚未映射':r.changed.map(i=>i+' 脚 '+r.before[i-1].net+' → '+r.lines.find(l=>l.b.pin===i).b.net).join('，')||'针序一致'),
+ '基准　'+v.viewA+'。'+(v.viewB||'外设插合面待核')+'。',
+ '声明　'+v.sourceA+'，'+(v.sourceB||'外设资料版本缺失')+'。供电 '+volt(v.supply)+'，受电 '+volt(v.accept)+'。',
+ '总线　SCL、SDA 两端允许 '+volt(v.busA)+'，R1、R2 上拉至主板 3V3，声明 '+volt(v.pullA)+'。'+(v.pullB===false?'题设声明模块无板载上拉。':'外设上拉未知。'),
+ four?'四针换型为审图假设，电压及模块条件仅是练习输入。':'UART 输出域 '+volt(v.logicOut)+'，接收域 '+volt(v.logicIn)+'。逻辑电平和接口供电分别声明。'
+ ].map(s=>'<div>'+html(s)+'</div>').join('');
+}
+function download(ext,type,s){
+ const a=document.createElement('a');a.download='PinWeave-'+id+(adapted?'-recheck':'-original')+'.'+ext;
+ a.href=URL.createObjectURL(new Blob([s],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+on('four',()=>choose('K7'));on('six',()=>choose('U6'));on('restore',restore);on('clear',()=>choose(id));
+on('save',()=>download('json','application/json',JSON.stringify(record,null,2)));
+on('csv',()=>download('csv','text/csv','\uFEFF线号,主板,网络A,外设,网络B,判定\r\n'+after.lines.map(l=>[l.wire,l.a.ref+'.'+l.i,l.a.net,l.b.ref+'.'+l.b.pin,l.b.net,names[l.reason]].join(',')).join('\r\n')));
+for(const k of flags)$(k).onchange=()=>{adapted=false;render()};
+matchMedia('(max-width:600px)').addEventListener('change',()=>{$('drawing').innerHTML=chart(after)});
+render();
+</script>
+</body></html>
