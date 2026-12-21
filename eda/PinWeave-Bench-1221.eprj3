@@ -1,0 +1,198 @@
+{
+  "name": "PinWeave-Bench-1221",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-21 19:10:08",
+  "updated_at": "2026-12-21 19:10:08",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "Local connector check",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "fa2e5e2fa49342be",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "4beb3bc3f069854e": {
+        "uuid": "4beb3bc3f069854e",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "1c6ff4cbae16dba7": {
+        "uuid": "1c6ff4cbae16dba7",
+        "name": "Rev6",
+        "board": "4beb3bc3f069854e",
+        "source": "",
+        "version": "1797851544559",
+        "updateTime": 1797851544559
+      },
+      "df2aecd6d3a44485": {
+        "uuid": "df2aecd6d3a44485",
+        "name": "Host4",
+        "board": "",
+        "source": "",
+        "version": "1797851544099",
+        "updateTime": 1797851544099
+      },
+      "a71c5f18a2ebfa87": {
+        "uuid": "a71c5f18a2ebfa87",
+        "name": "Panel4",
+        "board": "",
+        "source": "",
+        "version": "1797851544147",
+        "updateTime": 1797851544147
+      },
+      "c9b64b62a446b967": {
+        "uuid": "c9b64b62a446b967",
+        "name": "Flip4",
+        "board": "",
+        "source": "",
+        "version": "1797851544194",
+        "updateTime": 1797851544194
+      },
+      "fd0a6cbc21f92a3d": {
+        "uuid": "fd0a6cbc21f92a3d",
+        "name": "Host6",
+        "board": "",
+        "source": "",
+        "version": "1797851544281",
+        "updateTime": 1797851544281
+      },
+      "c4d81c3812389fcf": {
+        "uuid": "c4d81c3812389fcf",
+        "name": "High6",
+        "board": "",
+        "source": "",
+        "version": "1797851544374",
+        "updateTime": 1797851544374
+      },
+      "c7b8c0a154013f04": {
+        "uuid": "c7b8c0a154013f04",
+        "name": "Node6",
+        "board": "",
+        "source": "",
+        "version": "1797851544439",
+        "updateTime": 1797851544439
+      }
+    },
+    "sheets": {
+      "6ed60be69d5edb3e": {
+        "uuid": "6ed60be69d5edb3e",
+        "title": "P1",
+        "schematic_uuid": "1c6ff4cbae16dba7",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797851544559",
+        "updateTime": 1797851544559
+      },
+      "3bbef264ab8e404e": {
+        "uuid": "3bbef264ab8e404e",
+        "title": "P1",
+        "schematic_uuid": "df2aecd6d3a44485",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797851544099",
+        "updateTime": 1797851544099
+      },
+      "4f850111cfa45e73": {
+        "uuid": "4f850111cfa45e73",
+        "title": "P1",
+        "schematic_uuid": "a71c5f18a2ebfa87",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797851544147",
+        "updateTime": 1797851544147
+      },
+      "4422fb82f73f8d79": {
+        "uuid": "4422fb82f73f8d79",
+        "title": "P1",
+        "schematic_uuid": "c9b64b62a446b967",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797851544194",
+        "updateTime": 1797851544194
+      },
+      "30697b73373dcd19": {
+        "uuid": "30697b73373dcd19",
+        "title": "P1",
+        "schematic_uuid": "fd0a6cbc21f92a3d",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797851544281",
+        "updateTime": 1797851544281
+      },
+      "d0072eddb6000c04": {
+        "uuid": "d0072eddb6000c04",
+        "title": "P1",
+        "schematic_uuid": "c4d81c3812389fcf",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797851544374",
+        "updateTime": 1797851544374
+      },
+      "0577f071be77ab0e": {
+        "uuid": "0577f071be77ab0e",
+        "title": "P1",
+        "schematic_uuid": "c7b8c0a154013f04",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797851544439",
+        "updateTime": 1797851544439
+      }
+    },
+    "pcbs": {
+      "e39d98d72a598580": {
+        "uuid": "e39d98d72a598580",
+        "title": "PCB1",
+        "board": "4beb3bc3f069854e",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797851439151",
+        "updateTime": 1797851439151
+      }
+    },
+    "panels": {
+      "eac7c68509a8a788": {
+        "uuid": "eac7c68509a8a788",
+        "title": "Panel1",
+        "zIndex": null
+      }
+    },
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "fa2e5e2fa49342be",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  }
+}

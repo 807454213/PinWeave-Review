@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.esch2 -text
+*.ecfg -text
+*.eprj3 -text
+*.epcb2 -text
+*.epan2 -text
+*.png binary
+net/*.json -text
