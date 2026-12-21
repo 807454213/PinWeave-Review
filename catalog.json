@@ -1,0 +1,27 @@
+{
+  "basis": {
+    "viewA":"J2 针 1 标记已知，按插合面编号",
+    "viewB":"J1 针 1 标记已知，已对齐同一插合基准",
+    "sourceA":"自建主板接口练习 · A1",
+    "sourceB":"假想替换件 · 题设版本 B1",
+    "pullA":[3.1,3.5], "pullB":false,
+    "busA":[3,3.6], "busB":[3,3.6],
+    "logicOut":[3.1,3.5], "logicIn":[3,3.6],
+    "supply":[3.1,3.5], "accept":[3,3.6],
+    "refA":"J2", "refB":"J1"
+  },
+  "roles":{
+    "A":{"GND":"ground","3V3":"supply","5V":"supply","SCL":"clock","SDA":"data","TX":"out","RX":"in"},
+    "B":{"GND":"ground","VCC":"load","SCL":"clock","SDA":"data","TX":"out","RX":"in"}
+  },
+  "cases":{
+    "K7":{"title":"电源脚对调","a":"Host4","b":"Flip4","before":"Panel4","map":[1,2,3,4]},
+    "M8":{"title":"同序直连","a":"Host4","b":"Panel4","before":"Panel4","map":[1,2,3,4]},
+    "V4":{"title":"供电不足","a":"Host4","b":"Panel4","before":"Panel4","map":[1,2,3,4],"settings":{"accept":[4.75,5.25]}},
+    "R2":{"title":"电压待核","a":"Host4","b":"Panel4","before":"Panel4","map":[1,2,3,4],"settings":{"accept":null}},
+    "U6":{"title":"收发脚互换","a":"Host6","b":"Rev6","before":"Node6","map":[1,2,3,4,5,6]},
+    "D6":{"title":"原版直连","a":"Host6","b":"Node6","before":"Node6","map":[1,2,3,4,5,6]},
+    "V6":{"title":"供电过高","a":"High6","b":"Node6","before":"Node6","map":[1,2,3,4,5,6],"settings":{"supply":[4.75,5.25]}},
+    "P6":{"title":"电源线错位","a":"Host6","b":"Node6","before":"Node6","map":[2,1,3,4,5,6]}
+  }
+}
