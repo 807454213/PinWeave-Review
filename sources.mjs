@@ -1,0 +1,104 @@
+import {readFileSync} from 'node:fs';
+import {resolve,dirname,extname} from 'node:path';
+import {capture,decode,digest,netSource} from './capture.mjs';
+import {evaluatePair} from './judge.mjs';
+import {load} from './load.mjs';
+import {scan} from './samples.mjs';
+import {fileURLToPath} from 'node:url';
+
+const local=name=>fileURLToPath(new URL(name,import.meta.url));
+export const json=f=>decode(readFileSync(f));
+function route(text){
+  if(text===undefined)return;
+  if(!text.trim())throw Error('端子表为空');
+  return text.split(',').map(s=>s.trim()==='-'?null:s.trim());
+}
+async function collect(items,opts){
+  const result={},groups=new Map();
+  for(const [key,port] of Object.entries(items)){
+    if(opts.live){
+      if(!port.project)throw Error('--live 缺少工程 '+key+'，不会使用归档网表');
+      if(!groups.has(port.project))groups.set(port.project,[]);
+      groups.get(port.project).push([key,port.schematic]);
+    } else {
+      if(!port.netlist)throw Error('缺少网表 '+key+'。读取工程需显式 --live');
+      result[key]=netSource(port.netlist);
+    }
+  }
+  for(const [path,group] of groups){
+    const results=await capture(path,group.map(([,s])=>s),opts.eda);
+    group.forEach(([k],i)=>{result[k]=results[i]});
+  }
+  return result;
+}
+function verifyCandidate(result,independent,evaluate){
+  if(!result.solution||!independent)return result;
+  if(independent.length!==result.lines.length)throw Error('独立复验表长度不符');
+  const checked=evaluate(independent);
+  result.independent={map:checked.map,code:checked.code,agrees:checked.code===0&&result.solution.every((p,i)=>p===checked.map[i])};
+  return result;
+}
+export async function sample(id,opts){
+  const settings=opts.settings?json(opts.settings):{};
+  const db=opts.live?{...json(local('catalog.json')),retained:json(local('retained.json'))}:load();
+  if(!Object.hasOwn(db.cases,id))throw Error('无此样例。外部输入请用 check');
+  if(!settings||typeof settings!=='object'||Array.isArray(settings)||Object.keys(settings).some(k=>!Object.hasOwn(db.basis,k)))throw Error('无效的练习参数');
+  const c=db.cases[id],keys=[...new Set([c.a,c.b,c.before])];
+  let source={};
+  if(opts.live){
+    const project=local('eda/PinWeave-Bench-1221.eprj3');
+    const captured=await collect(Object.fromEntries(keys.map(k=>[k,{project,schematic:k}])),opts);
+    db.sheets={};
+    for(const k of keys){db.sheets[k]=captured[k].sheet;source[k]=captured[k].evidence}
+  }else for(const k of keys)source[k]={mode:'json',name:k,sha256:db.records[k].netSha256};
+  const evaluate=w=>scan(db,id,settings,w);
+  return {...verifyCandidate(evaluate(route(opts.wire)),db.retained[id],evaluate),config:c,source};
+}
+export async function external(filename,opts){
+  const bytes=filename?readFileSync(filename):null;
+  const spec=bytes?decode(bytes):{},base=filename?dirname(resolve(filename)):process.cwd();
+  if(!spec||typeof spec!=='object'||Array.isArray(spec))throw Error('无效接口清单');
+  const items={};
+  for(const side of (spec.before?['a','b','before']:['a','b'])){
+    const p=spec[side]||{},override=opts[side];
+    const path=k=>p[k]?resolve(base,p[k]):undefined;
+    const record={ref:opts['ref-'+side]??p.ref,view:p.view,contracts:p.contracts,source:p.source,
+      netlist:path('netlist'),project:path('project'),schematic:opts['sheet-'+side]??p.schematic};
+    if(override){
+      const isProject=extname(override).toLowerCase()==='.eprj3';
+      if(isProject!==!!opts.live)throw Error('输入类型不符，.eprj3 仅可配合 --live');
+      record[isProject?'project':'netlist']=resolve(override);
+    }
+    if(!record.ref)throw Error('需要提供位号 ref-'+side);
+    items[side]=record;
+  }
+  const data=await collect(items,opts),source={};
+  for(const [k,d] of Object.entries(data)){
+    items[k].sheet=d.sheet;source[k]=d.evidence;
+    if(!Object.hasOwn(d.sheet,items[k].ref))throw Error('网表找不到位号 '+items[k].ref);
+  }
+  const order=Object.keys(items.a.sheet[items.a.ref]);
+  const suggested=order.map(a=>({id:a,a,b:Object.hasOwn(items.b.sheet[items.b.ref],a)?a:null}));
+  const wires=spec.wires===undefined?suggested:spec.wires;
+  if(!Array.isArray(wires))throw Error('wires 必须是数组');
+  const evaluate=map=>{
+    if(map!==undefined&&(!Array.isArray(map)||map.length!==wires.length))throw Error('端子数不符');
+    const input=map?wires.map((w,i)=>({...w,b:map[i]})):wires;
+    return evaluatePair({...items,id:spec.id,wires:input});
+  };
+  const r=evaluate(route(opts.wire));
+  if(!spec.wires&&!opts.wire){
+    r.code=r.code===1?1:3;r.pending.push('UNCONFIRMED_WIRES');
+    r.solution=null;r.verification=null;r.moves=null;r.impossible=false;
+    r.repair={reason:'UNKNOWN',message:'同号配对未经确认，请提供实际 wires 和两端声明。'};
+  }else verifyCandidate(r,spec.recheck,evaluate);
+  const evidence=Object.fromEntries(Object.entries(items).map(([k,p])=>[k,{ref:p.ref,source:p.source,view:p.view}]));
+  return {...r,source,evidence,manifestSha256:bytes?digest(bytes):null,draft:!spec.wires?suggested:undefined};
+}
+export async function inspect(file,opts){
+  const key=opts.live?'project':'netlist';
+  if(!file||opts.live!==(extname(file).toLowerCase()==='.eprj3'))throw Error('inspect 需要 JSON，或 --live 加 .eprj3');
+  const {port}=await collect({port:{[key]:resolve(file),schematic:opts.sheet}},opts);
+  if(opts.ref&&!Object.hasOwn(port.sheet,opts.ref))throw Error('未找到位号 '+opts.ref);
+  return {source:port.evidence,pins:opts.ref?port.sheet[opts.ref]:port.sheet,raw:port.raw};
+}
