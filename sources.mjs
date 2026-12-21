@@ -1,5 +1,5 @@
-import {readFileSync} from 'node:fs';
-import {resolve,dirname,extname} from 'node:path';
+import {readFileSync,writeFileSync,lstatSync} from 'node:fs';
+import {resolve,dirname,extname,relative,sep} from 'node:path';
 import {capture,decode,digest,netSource} from './capture.mjs';
 import {evaluatePair} from './judge.mjs';
 import {load} from './load.mjs';
@@ -43,8 +43,8 @@ function verifyTable(result,independent,evaluate){
   // Preserve the conflicting table's own evidence. A matching table already
   // has identical rows in verification.lines (or the aligned original).
   if(!result.independent.agrees){
-    const {lines,pending,unconnected}=checked;
-    result.tableDetail={lines,pending,unconnected};
+    const {lines,pending,unconnected,sharedNets}=checked;
+    result.tableDetail={lines,pending,unconnected,sharedNets};
   }
   return result;
 }
@@ -64,7 +64,29 @@ export async function sample(id,opts){
   const evaluate=w=>scan(db,id,settings,w);
   return {...verifyTable(evaluate(route(opts.wire)),db.retained[id],evaluate),config:c,source};
 }
+// Leave facts that cannot be obtained from the selected nets explicitly blank.
+// Keep the observed pins in stdout, not as a second source of truth in the file.
+function writeTemplate(filename,items,source){
+  const spec={},pins={};
+  for(const [k,t] of Object.entries(items)){
+    const ref=t.ref,key=source[k].mode==='live'?'project':'netlist';
+    const path=relative(dirname(resolve(filename)),t[key]).split(sep).join('/');
+    pins[k]=Object.values(t.sheet[ref]);
+    const nets=new Set(pins[k].map(p=>p.net).filter(n=>n.trim()));
+    const contracts=Object.fromEntries([...nets].map(n=>[n,{role:null,signal:null}]));
+    spec[k]={[key]:path,schematic:source[k].schematic,ref,view:null,source:null,contracts};
+  }
+  spec.wireDraft=pins.a.map(p=>({id:null,a:p.pin,b:null}));
+  writeFileSync(filename,JSON.stringify(spec,null,2)+'\n',{flag:'wx'});
+  return {pins,next:'核实两端声明、观察面和实际线表后，填写 wireDraft 并改名为 wires。装配表仅按独立依据另填。'};
+}
 export async function external(filename,opts){
+  if(opts.template!==undefined){
+    if(filename!==undefined||opts.out!==undefined||opts.wire!==undefined||!opts.a||!opts.b)
+      throw Error('--template 只接受两端输入，不能同时提供清单、--out 或 --wire');
+    if(extname(opts.template).toLowerCase()!=='.json')throw Error('--template 需要新的 .json 文件名');
+    if(lstatSync(opts.template,{throwIfNoEntry:false}))throw Error('请指定新的清单文件，不覆盖已有文件');
+  }
   const bytes=filename?readFileSync(filename):null;
   const spec=bytes?decode(bytes):{},base=filename?dirname(resolve(filename)):process.cwd();
   if(!spec||typeof spec!=='object'||Array.isArray(spec))throw Error('无效接口清单');
@@ -99,6 +121,7 @@ export async function external(filename,opts){
     return evaluatePair({...items,id:spec.id,wires:input,draft});
   };
   const r=verifyTable(evaluate(route(opts.wire)),spec.recheck,evaluate);
+  if(opts.template!==undefined)r.template=writeTemplate(opts.template,items,source);
   const evidence=Object.fromEntries(Object.entries(items).map(([k,p])=>[k,{ref:p.ref,source:p.source,view:p.view}]));
   return {...r,source,evidence,scope:spec.scope,manifestSha256:bytes?digest(bytes):null,draft:draft?suggested:undefined};
 }

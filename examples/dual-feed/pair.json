@@ -1,0 +1,89 @@
+{
+  "id": "Dual-feed",
+  "scope": "双电源审图练习，仅演示同网多驱动，未接实物。",
+  "a": {
+    "netlist": "control.json",
+    "ref": "P9",
+    "view": "插合面按 1 脚标记",
+    "source": "练习主控电源接口 A",
+    "contracts": {
+      "RTN": {
+        "role": "ground",
+        "signal": "gnd",
+        "via": [
+          "U9.2"
+        ]
+      },
+      "LDO_OUT": {
+        "role": "supply",
+        "signal": "rail",
+        "drive": [
+          3.2,
+          3.4
+        ],
+        "via": [
+          "U9.1"
+        ]
+      },
+      "USB_OUT": {
+        "role": "supply",
+        "signal": "rail",
+        "drive": [
+          4.75,
+          5.25
+        ],
+        "via": [
+          "F1.1"
+        ]
+      }
+    }
+  },
+  "b": {
+    "netlist": "module.json",
+    "ref": "CN4",
+    "view": "插合面按 1 脚标记",
+    "source": "练习子板接口 B",
+    "contracts": {
+      "GND": {
+        "role": "ground",
+        "signal": "gnd",
+        "via": [
+          "U2.2"
+        ]
+      },
+      "VIN": {
+        "role": "load",
+        "signal": "rail",
+        "accept": [
+          3,
+          5.5
+        ],
+        "via": [
+          "U2.1"
+        ]
+      }
+    }
+  },
+  "wires": [
+    {
+      "id": "return",
+      "a": "1",
+      "b": "1"
+    },
+    {
+      "id": "orange",
+      "a": "2",
+      "b": "2"
+    },
+    {
+      "id": "red",
+      "a": "3",
+      "b": "3"
+    }
+  ],
+  "recheck": [
+    "1",
+    "2",
+    "3"
+  ]
+}

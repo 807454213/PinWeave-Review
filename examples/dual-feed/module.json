@@ -1,0 +1,38 @@
+{
+  "components": {
+    "CN4": {
+      "props": {
+        "Designator": "CN4"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "net": "GND"
+        },
+        "2": {
+          "number": "2",
+          "net": "VIN"
+        },
+        "3": {
+          "number": "3",
+          "net": "VIN"
+        }
+      }
+    },
+    "U2": {
+      "props": {
+        "Designator": "U2"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "net": "VIN"
+        },
+        "2": {
+          "number": "2",
+          "net": "GND"
+        }
+      }
+    }
+  }
+}

@@ -33,6 +33,34 @@ function modified(label,edit,code=1){
 }
 const uart=run('uart',['examples/uart.json'],1,skill);
 const atlas=run('atlas',['examples/atlas16/接线记录.json'],1,skill);
+function dualCase(label,change,code){
+  const base=join(root,'examples/dual-feed');
+  const spec=load(join(base,'pair.json'));
+  const a=load(join(base,spec.a.netlist)),b=load(join(base,spec.b.netlist));
+  change(spec,a.components,b.components);
+  for(const [k,n] of [['a',a],['b',b]]){
+    spec[k].netlist=join(work,label+'-'+k+'.json');
+    fs.writeFileSync(spec[k].netlist,JSON.stringify(n),{flag:'wx'});
+  }
+  const file=join(work,label+'.json');
+  fs.writeFileSync(file,JSON.stringify(spec),{flag:'wx'});
+  return run(label,[file],code,skill);
+}
+const sharedTable=dualCase('shared-table',(s,a,b)=>{
+  a.P9.pinInfoMap[4]={number:'4',net:'LDO_OUT'};
+  b.CN4.pinInfoMap[4]={number:'4',net:'VIN'};
+  b.CN4.pinInfoMap[3].net='VB';
+  b.U2.pinInfoMap[3]={number:'3',net:'VB'};
+  s.b.contracts.VB={...s.b.contracts.VIN,via:['U2.3']};
+  s.wires.push({id:'brown',a:'4',b:'4'});
+  s.recheck=['1','2','4','3'];
+},0);
+const rejected=dualCase('rejected',s=>{
+  s.a.contracts.RTN={role:'in',signal:'sync',accept:[3,3.6]};
+  s.b.contracts.GND={role:'out',signal:'sync',drive:[3.2,3.4]};
+  s.wires[0].b='3';s.wires[2].b='1';
+},1);
+const overlap=dualCase('overlap',s=>{s.a.contracts.USB_OUT.drive=[3.3,3.5]},3);
 const wrong=modified('wrong',s=>{
   s.wires.forEach((w,i)=>{w.b=s.recheck[i]});
   s.recheck=['1','2','3','4','5','6'];
@@ -53,6 +81,9 @@ const labels=modified('labels',s=>{
   }
 });
 const controls=[
+  [run('dual',['examples/dual-feed/pair.json'],1,skill),'并接电源的电压区间无交集','单线相符，但整束复核发现风险'],
+  [rejected,'换位候选未通过整束复核','已拦截的候选'],
+  [overlap,'多个驱动端接入同一网络','并联'],
   [run('voltage',['V6'],1),'仅换端子无解','电压冲突'],
   [run('range',['R2'],3),'证据不足','缺少电压'],
   [run('open',['D6','--wire','1,2,-,4,5,6'],1),'存在未接端子','空脚 3'],
@@ -111,6 +142,14 @@ async function inspect(browser,width,height){
  await click('#sources');await has('#sourcesBody','3 脚 · RX → TX');await has('#sourcesBody','清单 SHA-256');
  await open(wrong);await has('#warnings','装配表不一致');await has('#decision','原接符合声明');
  await click('[data-mode=assembly]');await has('#decision','装配表未通过');await shot('wrong');
+ await open(sharedTable);await has('#decision','原接符合声明');await has('#warnings','装配表不一致');
+ await click('[data-mode=assembly]');await has('#decision','装配表未通过');await has('.joined','电源并接');
+ await has('.joined','orange + red + brown');await has('.joined','CN4.2、CN4.4');
+ await click('[data-mode=trial]');await el('#first').selectOption('2');await el('#second').selectOption('3');
+ await click('#swap');await has('.joined','电源并接');await has('#decision','3 根线冲突');
+ assert.ok((await download('#csv')).includes('RAIL_CONFLICT'));
+ await shot('shared-trial');await click('#reset');assert.equal(await el('.joined').count(),0);
+ await has('#decision','试接符合声明');
  await open(labels);await has('#title','</script><img');assert.equal(await el('img').count(),0);
  assert.equal(await el('.a[data-pin="01"],.a[data-pin="1"]').count(),2);
  assert.deepEqual(await el('.a .pin b').evaluateAll(nodes=>nodes.filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.textContent)),[]);
@@ -137,12 +176,19 @@ async function inspect(browser,width,height){
  for(const [c,hint,detail] of controls){
    await open(c);await has('#decision',hint);await has('main',detail);
    assert.equal(await el('[data-mode=candidate],[data-mode=trial],[data-mode=assembly]').count(),0);
+   if(c.label==='dual'){
+     await has('#decision','仅看单线相符 3 / 3');
+     for(const field of ['orange + red','P9.2','P9.3','CN4.2、CN4.3','LDO_OUT','USB_OUT','VIN','3.2–3.4 V','4.75–5.25 V'])await has('.joined',field);
+     assert.deepEqual(fs.readdirSync(c.out).sort(),['index.html','input.csv','result.json']);
+     await shot('dual-top');
+     assert.ok((await download('#csv')).includes('RAIL_CONFLICT'));
+   }
    await shot(c.label);
  }
  await open(qt);await has('#decision','同进程核对相符');await click('[data-mode=assembly]');
  await has('#decision','未另起进程');await shot('qwiic');
  assert.deepEqual(errors,[]);
- console.log(width+' × '+height+' 通过，12 份离线报告');
+ console.log(width+' × '+height+' 通过，'+(controls.length+6)+' 份离线报告');
  await page.close();
 }
 (async()=>{

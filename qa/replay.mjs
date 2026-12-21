@@ -6,12 +6,14 @@ import {strict as assert} from 'node:assert';
 import {decode,digest} from '../capture.mjs';
 import {saveReport} from '../report/index.mjs';
 import {external} from '../sources.mjs';
+import {runtimeDigests} from './runtime.mjs';
 
 const url=path=>new URL('../'+path,import.meta.url);
 try{
   const [out,...extra]=process.argv.slice(2);
   if(!out||extra.length)throw Error('用法：node qa/replay.mjs <新目录>');
-  const {expected,observed}=decode(readFileSync(url('evidence/codex-model.json')));
+  const {expected,observed,runtimeSha256LF}=decode(readFileSync(url('evidence/codex-model.json')));
+  assert.deepEqual(runtimeDigests(),runtimeSha256LF,'验线程序与模型实跑版本不同');
   const raw=readFileSync(url('evidence/uart-live.json'));
   assert.equal(digest(raw),observed.filesSha256['result.json'],'归档内容与实测记录不一致');
   const record=decode(raw),{original:r,separate:s}=record;

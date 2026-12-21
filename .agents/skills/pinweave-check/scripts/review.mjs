@@ -45,7 +45,7 @@ try{
    const expectedLines=original.verification?.lines??original.lines;
    const second=runAgain(root,file,{live,eda},spec.recheck);
    if(second.manifestSha256!==original.manifestSha256||!isDeepStrictEqual(sourceKey(original),sourceKey(second)))throw Error('两次复验的证据来源已变');
-   separate={code:second.code,map:second.map,source:second.source,lines:second.lines,pending:second.pending,unconnected:second.unconnected,
+   separate={code:second.code,map:second.map,source:second.source,lines:second.lines,pending:second.pending,unconnected:second.unconnected,sharedNets:second.sharedNets,
      agrees:second.code===0&&isDeepStrictEqual(expected,second.map)&&isDeepStrictEqual(expectedLines,second.lines)};
  }
  const record={original,separate};
@@ -57,7 +57,8 @@ try{
   const {code,repair,lines,solution,pending,moves,source}=original;
   console.log(JSON.stringify({report:report??join(out,'result.json'),html:out?join(out,'index.html'):undefined,
     code,repair,pending,moves,source,candidate:original.verification?.code,
-    separate:separate&&{code:separate.code,agrees:separate.agrees,map:separate.map,
+    sharedNets:original.sharedNets,candidateIssues:original.candidateIssues,
+    separate:separate&&{code:separate.code,agrees:separate.agrees,map:separate.map,sharedNets:separate.sharedNets,
       differences:separate.lines.flatMap((l,i)=>l.code||l.b?.pin!==(solution??original.map)[i]
         ?[{wire:l.wire,expected:(solution??original.map)[i],actual:l.b?.pin,reason:l.reason}]:[])},
     lines:lines.map((l,i)=>({wire:l.wire,from:l.a&&[l.a.ref,l.a.pin,l.a.net,l.a.peers],to:l.b&&[l.b.ref,l.b.pin,l.b.net,l.b.peers],reason:l.reason,target:solution?.[i]}))}));

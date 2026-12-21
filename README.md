@@ -30,6 +30,7 @@ node run.mjs check examples/uart.json --wire 1,2,4,3,5,6
 node run.mjs V6
 node run.mjs R2
 node run.mjs check examples/qwiic/pair.json
+node run.mjs check examples/dual-feed/pair.json --out shared-report
 ```
 
 | 场景 | 退出码 | 如何核对 |
@@ -40,6 +41,7 @@ node run.mjs check examples/qwiic/pair.json
 | V6 过压 | 1 | W02 的驱动范围超出受电范围，换线无解 |
 | R2 缺电压资料 | 3 | `pending` 列出缺项，暂缓接线 |
 | QT Py RP2040 → Qwiic Micro OLED | 0 | 在 3.3 V 标称点和指定上拉条件下 4/4 相符，见[原图和工作假设](examples/qwiic/README.md) |
+| [双路供电并接练习](examples/dual-feed/README.md) | 1 | 单看三根线都相符。子板的 CN4.2 和 CN4.3 同属 VIN，orange 和 red 把不同电源接在一起。打开 `shared-report/index.html` 核对两个输出范围 |
 
 ## 读报告与独立复验
 
@@ -147,7 +149,16 @@ node run.mjs inspect eda/PinWeave-Bench-1221.eprj3 --live --sheet Host4 --ref J2
 
 ### 2. 填接口清单
 
-复制 [bench.json](examples/bench.json) 到自己的目录，按实物与资料填写。清单内路径相对清单所在目录，命令行路径相对当前工作目录。不要照抄题设电压和上拉。
+若只有两份网表，可直接生成待填清单。把路径和位号换成自己的。下面两条命令任选一条，分别演示离线网表与实时工程。
+
+```powershell
+node run.mjs check --a net/Host4.json --ref-a J2 --b net/Flip4.json --ref-b J1 --template ports-draft.json
+node run.mjs check --live --a eda/PinWeave-Bench-1221.eprj3 --sheet-a Host4 --ref-a J2 --b eda/PinWeave-Bench-1221.eprj3 --sheet-b Flip4 --ref-b J1 --template ports-draft.json
+```
+
+两种方式都应退出 **3**。`template.pins` 给出两端实际针号、网名和同网端点。新文件按非空网名建好 `contracts`，只填已取到的事实。线号、B 端、观察面、资料来源和电气约定留空。核实后，填写 `wireDraft` 并改名为 `wires`，按下表补充声明。没有独立装配表就不加 `recheck`。完成后用 `node run.mjs check ports-draft.json` 核对，来源为工程时加 `--live`。未填文件不会给出接线结论。
+
+`--template` 仅用于两端直接输入，不能与已有清单、`--wire` 或 `--out` 组合，不覆盖文件。清单中的相对路径以清单所在目录为准，命令行路径以当前工作目录为准。Windows 跨盘时会写绝对路径，分享前核查。可参照已填写的 [bench.json](examples/bench.json)，请勿照抄题设电压和上拉。
 
 | 字段 | 含义 |
 | --- | --- |
@@ -176,11 +187,17 @@ node run.mjs check "D:/Lab/ports.json" --a "D:/Lab/A.eprj3" --ref-a CN7 --sheet-
 
 [判定内核](judge.mjs)按实际端点和声明构造兼容矩阵。保留原 B 端的成本为 0，移动一个端子的成本为 1，不兼容或违反锁定条件的配对禁止使用。匈牙利算法求最小总成本，零约化成本边上的交替环识别同优解。指派阶段时间 O(n³)、空间 O(n²)。`moves` 计移动端子数，`examined` 计构建矩阵时的端点组合数。唯一候选再次逐线验证。
 
+**单线相符也要复核整束。** 程序按板别和实际网名合并同一块板上的端点，再沿线束追踪两板间的连通关系。每个不同的供电或输出网络只计一次。重复引出同一网络不会被当成两个驱动源。已绑定端点后，连通分组按节点和导线数线性遍历。原接、换位候选、装配表、报告内试接执行同一项检查。
+
+供电间没有共同电压区间时记录 `RAIL_CONFLICT`，供电经多根线接地时记录 `SHARED_SHORT`。均为冲突。多个驱动端或多处总线上拉需补充资料，分别记录 `SHARED_DRIVERS`、`SHARED_PULLUPS`。只有待核项时退出 3。可在 `sharedNets` 查看涉及的线号和两侧网络。单线结论被整束结果更新时，`pairReason` 保留原单线判断。算法只追踪已给出的网表与接线，无法推断器件内部导通、选源逻辑或电流分配。
+
 | `repair.reason` | 含义与处理 |
 | --- | --- |
 | ALIGNED / VERIFIED | 原接相符 / 已找到并重算唯一最小候选。后者仍须按独立线表复核 |
 | OPEN / DUPLICATE | 缺线或端子重复占用，先补线或核实压接。`repair.message` 和 `unconnected` 给出原因和空端，不自动换线 |
 | UNKNOWN / TIED | 补证据或人工选择同优方案，不自动换线 |
+| SHARED_NET | 多根线形成共网风险。复核电源隔离、驱动或上拉条件，暂停自动换位 |
+| UNSAFE_CANDIDATE | 唯一逐线最优候选未通过整束复核。`candidateIssues` 只保留风险依据，不输出该方案，也不推断其他接法都无解 |
 | LOCKED / INCOMPATIBLE | 现有锁定条件阻断方案，或声明下根本没有完整兼容匹配。过压不能靠换线消除 |
 
 ## 复验与回归

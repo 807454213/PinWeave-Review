@@ -20,7 +20,14 @@ const tone=c=>({0:'ok',1:'bad',3:'maybe'})[c]??'maybe';
 const roleName={ground:'地',supply:'供电',load:'受电',out:'输出',in:'输入',bus:'总线'};
 const reasonNames={OK:'相符',OPEN:'缺线',DUPLICATE:'重复占脚',DIRECTION:'方向冲突',SIGNAL:'信号冲突',
   POWER_GND:'电源接地',VOLTAGE:'电压超限',NO_RANGE:'缺少电压',NO_EVIDENCE:'证据缺失',
+  SHARED_SHORT:'共网接地',RAIL_CONFLICT:'电源并接',SHARED_DRIVERS:'多驱动待核',SHARED_PULLUPS:'多上拉待核',
   PULL_UNKNOWN:'上拉待核',NO_PULLUP:'缺少上拉',MULTI_PULLUP:'多处上拉'};
+const netTitles={SHARED_SHORT:'供电经线束接地',RAIL_CONFLICT:'并接电源的电压区间无交集',
+  SHARED_DRIVERS:'多个驱动端接入同一网络',SHARED_PULLUPS:'多处上拉接入同一网络'};
+const netNotes={SHARED_SHORT:'板内连通使供电与地相连，不能按此接线。',
+  RAIL_CONFLICT:'两路或更多电源经板内网络相连，输出范围没有共同区间。请先隔离电源并核对供电路径。',
+  SHARED_DRIVERS:'请核对各输出端能否并联，电压范围有交集也不代表可并联。',
+  SHARED_PULLUPS:'请核对各处上拉的电源、电阻和总线负载。'};
 const reasonName=l=>reasonNames[l.reason]??l.reason;
 const endpoint=p=>p?p.ref+'.'+p.pin:'未连接';
 const volts=v=>v?(v[0]===v[1]?String(v[0]):v.join('–'))+' V':'待核';
@@ -44,6 +51,7 @@ function domain(p){
 }
 function explain(l){
   const {a,b}=l;
+  if(Object.hasOwn(netNotes,l.reason))return (l.pairReason==='OK'?'单线相符，但整束复核发现风险。':'')+netNotes[l.reason];
   switch(l.reason){
     case 'OPEN':return '有端子未连接，先复核通断和线表。';
     case 'DUPLICATE':return '多根线占用同一端子，须核实压接位置。';
@@ -56,7 +64,8 @@ function explain(l){
     case 'NO_PULLUP':return '两端均未声明有效上拉，需检查外部上拉。';
     case 'PULL_UNKNOWN':return '请确认两端上拉是否存在及其电压范围。';
     case 'MULTI_PULLUP':return '两端均有上拉，请复核上拉电源与等效阻值。';
-    default:return '本线符合当前声明。整束判断还取决于其余端子和证据。';
+    case 'OK':return '本线符合当前声明。整束判断还取决于其余端子和证据。';
+    default:return '请核对本线的原始判定记录。';
   }
 }
 const diffs=table?table.map.flatMap((pin,i)=>pin===expected[i]?[]:[i]):[];
@@ -98,14 +107,31 @@ function renderHeader(){
   }
 }
 
+function renderNetIssues(box,groups,rejected=false){
+  for(const g of groups??[]){
+    const panel=node('section','joined '+tone(g.code));
+    const label=(rejected?'已拦截的候选':'整束连通')+' · '+reasonNames[g.reason];
+    panel.setAttribute('aria-label',label);
+    panel.append(node('strong','',label),node('div','',g.wires.join(' + ')));
+    for(const n of g.nets){
+      const voltage=n.drive?volts(n.drive):n.pull?'上拉 '+volts(n.pull):'';
+      const row=node('div','netRow');
+      row.append(node('code','',n.side+' · '+n.net),node('span','',[n.pins.join('、'),voltage].filter(Boolean).join('  ')));
+      panel.append(row);
+    }
+    box.append(panel);
+  }
+}
 function renderDecision(){
   const r=stage(), original=mode==='original';
-  const faults=r.lines.filter(l=>l.code===1).length,ok=r.lines.filter(l=>l.code===0).length;
-  const titleFault={OPEN:'存在未接端子',DUPLICATE:'端子重复占用',LOCKED:'锁定端子阻止换位',INCOMPATIBLE:'仅换端子无解',TIED:'存在同优解'};
+  const faults=r.lines.filter(l=>l.code===1).length,ok=r.lines.filter(l=>(l.pairReason??l.reason)==='OK').length;
+  const issue=r.sharedNets?.find(g=>g.code===1)??r.sharedNets?.[0];
+  const titleFault={OPEN:'存在未接端子',DUPLICATE:'端子重复占用',LOCKED:'锁定端子阻止换位',INCOMPATIBLE:'仅换端子无解',TIED:'存在同优解',
+    SHARED_NET:netTitles[issue?.reason],UNSAFE_CANDIDATE:'换位候选未通过整束复核'};
   const label=node('div','stageLabel');
   const kind={original:'原接线',candidate:'计算候选',assembly:table?.independentProcess?'另进程复验':'同进程核表',trial:'试接模拟'}[mode];
   label.append(showFlag(kind+' · '+(mode==='trial'?'仅本页':'码 '+r.code),mismatch()?1:r.code));
-  if(r.lines.length)label.append(node('small','','逐线相符 '+ok+' / '+r.lines.length));
+  if(r.lines.length)label.append(node('small','',(issue?'仅看单线相符 ':'逐线相符 ')+ok+' / '+r.lines.length));
   let title=r.code===3?'证据不足，暂缓接线':r.code===0?'原接符合声明':faults+' 根线冲突';
   let note=orig.repair.message;
   const moves=[];
@@ -136,6 +162,8 @@ function renderDecision(){
   }
   const box=$('decision');
   box.replaceChildren(label,node('h2','',title),node('p','',note));
+  renderNetIssues(box,r.sharedNets);
+  if(original)renderNetIssues(box,orig.candidateIssues,true);
   if(moves.length){
     const list=node('ul','moves');
     for(const [i,change] of moves){

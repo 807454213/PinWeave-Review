@@ -66,6 +66,10 @@ aside{display:flex;flex-direction:column;gap:12px;min-width:0}
 #decision h2{font-size:24px}
 #decision p,.explain{font-size:14px}
 .stageLabel{justify-content:space-between;gap:5px;flex-wrap:wrap}
+.joined{display:grid;gap:3px;padding:10px 12px;font-size:13px;border-radius:8px;background:var(--pale)}
+.joined strong{color:var(--tone)}
+.netRow{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 8px}
+.netRow span{font-variant-numeric:tabular-nums;white-space:pre-wrap}
 .actions{flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
 .action{padding:9px 16px;color:white;background:var(--jade)}
 .action:not(:disabled):hover{background:#005448}
@@ -233,7 +237,7 @@ footer span{flex-shrink:0}
   :root{background:white;font-size:11pt}
   .wrap{width:100%}
   .mast button,#sources,#stages,#trial,.toolbar button,.toolbar label,.actions,footer span{display:none!important}
-  .board,.flag,.alert,.lineRow{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .board,.flag,.alert,.lineRow,.joined{print-color-adjust:exact;-webkit-print-color-adjust:exact}
   .workbench{display:flex;flex-direction:column}
   .board{order:2;break-inside:avoid;--row:43px}
   .board.long{display:none}

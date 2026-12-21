@@ -8,6 +8,8 @@ out/
 /uart-replay/
 /atlas-report/
 /export-host/
+/ports-draft.json
+/shared-report/
 .venv/
 *.log
 .ruff_cache/

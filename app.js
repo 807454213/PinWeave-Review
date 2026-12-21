@@ -3,7 +3,8 @@ const html=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const volt=r=>r?r.join('–')+' V':'未知';
 const colors={0:'#55ddbd',1:'#ff856e',3:'#ffcd68'};
 const cls={0:'ok',1:'bad',3:'maybe'};
-const names={OK:'相符',POWER_GND:'电源接地',DIRECTION:'方向冲突',NO_RANGE:'缺电压',VOLTAGE:'电压超限',PULL_UNKNOWN:'上拉待核',OPEN:'断线',DUPLICATE:'重复占脚',SIGNAL:'信号冲突',NO_EVIDENCE:'缺证据',NO_PULLUP:'缺上拉',MULTI_PULLUP:'多处上拉'};
+const names={OK:'相符',POWER_GND:'电源接地',DIRECTION:'方向冲突',NO_RANGE:'缺电压',VOLTAGE:'电压超限',PULL_UNKNOWN:'上拉待核',OPEN:'断线',DUPLICATE:'重复占脚',SIGNAL:'信号冲突',NO_EVIDENCE:'缺证据',NO_PULLUP:'缺上拉',MULTI_PULLUP:'多处上拉',
+  SHARED_SHORT:'共网接地',RAIL_CONFLICT:'电源并接',SHARED_DRIVERS:'多驱动待核',SHARED_PULLUPS:'多上拉待核'};
 let id='K7',adapted=false,acceptOverride,record,after;
 const flags=['noView','noDocs','noPull'];
 const on=(key,fn)=>{if($(key))$(key).onclick=fn};

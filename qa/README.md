@@ -14,7 +14,7 @@ Start-Process ./uart-replay/index.html
 
 ## 2. 在外部目录重新提问
 
-**实测环境**　2026-12-21，Windows，Node.js 24.16.0，嘉立创 EDA 专业版 4.1.128.eafc08c8 半离线模式，Codex CLI 0.179.0。启动信息为 `provider: openai` 和 `model: gpt-6.3-astra`。本次用该账号的默认模型，只记录宿主披露的标识。代码基准为 `8a12660`，见[实测摘要](../evidence/codex-model.json)。只有 OpenAI 这一家模型供应商有此轮证据。
+**实测环境**　2026-12-21，Windows，Node.js 24.16.0，嘉立创 EDA 专业版 4.1.128.eafc08c8 半离线模式，Codex CLI 0.179.0。启动信息为 `provider: openai` 和 `model: gpt-6.3-astra`。本次用该账号的默认模型，只记录宿主披露的标识。重放程序还核对 CLI、判定内核、采集、报告与技能的 18 份源文件摘要，源代码只将 CRLF 统一成 LF，输出按原始字节比较，见[实测摘要](../evidence/codex-model.json)。只有 OpenAI 这一家模型供应商有此轮证据。
 
 准备一个新的本地项目。命令只复制 17 个自建工程文件，生成一个接线记录并接入本仓库的技能。清单去掉离线网表路径，工程路径改成相对新目录。连接器约定、原线和独立装配表与六针样例一致。请确认本机已登录 Codex，可使用所选模型，并能从当前终端执行 Git、Node.js 和专业版 CLI。模型调用受账号可用权限和计费规则约束。
 
@@ -73,4 +73,4 @@ $env:NODE_PATH = Join-Path $tools "node_modules"
 node qa/report-browser.cjs "$tools/验收"
 ```
 
-可将 `PINWEAVE_BROWSER` 设为 `chromium` 使用 Playwright 自带的已安装 Chromium。本次未在该替代浏览器跑回归。脚本在 1440、390、360、768、1024 像素页面宽度各打开 12 份单独复制的断网报告，覆盖切换、试接、装配表出错、缺证、锁定、长线束定位、非连续脚号、搜索、下载与打印。预期退出 0。截图、测试输入和打印文件只写入指定的新目录。
+可将 `PINWEAVE_BROWSER` 设为 `chromium` 使用 Playwright 自带的已安装 Chromium。本次未在该替代浏览器跑回归。脚本在 1440、390、360、768、1024 像素页面宽度各打开 16 份单独复制的断网报告，覆盖切换、试接、装配表出错、试接引入共网冲突、并联待核、拦下危险候选、缺证、锁定、长线束定位、非连续脚号、搜索、下载与打印。预期退出 0。截图、测试输入和打印文件只写入指定的新目录。

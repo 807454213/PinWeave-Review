@@ -77,7 +77,7 @@ export function minimumChange(cost){
 const isbus=x=>x==='bus';
 const power=x=>x==='load'||x==='supply';
 const within=(a,b)=>a[0]>=b[0]&&a[1]<=b[1];
-const fatal=new Set(['POWER_GND','DIRECTION','SIGNAL','VOLTAGE','OPEN','DUPLICATE']);
+const fatal=new Set(['POWER_GND','DIRECTION','SIGNAL','VOLTAGE','OPEN','DUPLICATE','SHARED_SHORT','RAIL_CONFLICT']);
 const codeOf=reason=>reason==='OK'?0:fatal.has(reason)?1:3;
 function range(value){
   if(value==null)return;
@@ -132,6 +132,72 @@ function compare(a,b){
   return limits.every(r=>within(source,r))?'OK':'VOLTAGE';
 }
 function indexOfPins(ps){return new Map(ps.map((p,i)=>[pinKey(p.pin),i]))}
+// Same terminal count does not imply electrically separate wires. Merge only
+// networks on the same board, then walk across the actual harness. Each distinct
+// source net counts once even if it is routed through several pins.
+function inspectJoinedNets(lines){
+  const boards={A:new Map(),B:new Map()},edges=[];
+  function vertex(side,p){
+    const nets=boards[side];
+    if(!nets.has(p.net))nets.set(p.net,{side,p,pins:new Set(),near:[],group:null});
+    const v=nets.get(p.net);
+    v.pins.add(p.ref+'.'+p.pin);
+    return v;
+  }
+  for(const line of lines){
+    if(!nonempty(line.a?.net)||!nonempty(line.b?.net))continue;
+    const a=vertex('A',line.a),b=vertex('B',line.b);
+    a.near.push(b);b.near.push(a);edges.push({a,b,line});
+  }
+  const groups=[];
+  // Build components first, then preserve input order in their evidence.
+  for(const {a} of edges)if(!a.group){
+    const g={nodes:[],lines:[]},queue=[a];
+    groups.push(g);a.group=g;
+    for(let i=0;i<queue.length;i++)for(const other of queue[i].near){
+      if(!other.group){other.group=g;queue.push(other)}
+    }
+  }
+  for(const {a,b,line} of edges){
+    for(const v of [a,b])if(!v.listed){v.group.nodes.push(v);v.listed=true}
+    a.group.lines.push(line);
+  }
+  const issues=[];
+  for(const g of groups){
+    // One A net connected to one B net is fully covered by compare().
+    if(g.nodes.length<3)continue;
+    const ps=g.nodes.map(n=>n.p);
+    const sources=ps.filter(p=>p.role==='supply'||p.role==='out');
+    const rails=sources.filter(p=>p.role==='supply'&&p.drive);
+    let lo=-Infinity,hi=Infinity;
+    for(const p of rails){lo=Math.max(lo,p.drive[0]);hi=Math.min(hi,p.drive[1])}
+    let reason;
+    if(ps.some(p=>p.role==='supply')&&ps.some(p=>p.role==='ground'))reason='SHARED_SHORT';
+    else if(lo>hi)reason='RAIL_CONFLICT';
+    else if(sources.length>1)reason='SHARED_DRIVERS';
+    else if(ps.filter(p=>isbus(p.role)&&p.pull).length>1)reason='SHARED_PULLUPS';
+    else continue;
+    const code=codeOf(reason);
+    const nets=g.nodes.map(({side,p,pins})=>{
+      const fact={side,net:p.net,pins:[...pins],role:p.role??null};
+      if(p.drive)fact.drive=p.drive;
+      if(p.pull!==undefined)fact.pull=p.pull;
+      return fact;
+    });
+    issues.push({reason,code,nets,wires:g.lines.map(l=>l.wire)});
+    for(const l of g.lines){
+      if(l.code===0||(code===1&&l.code===3)){
+        l.pairReason=l.reason;l.reason=reason;l.code=code;
+      }
+    }
+  }
+  return issues;
+}
+function recordJoinedNets(report,lines,pending){
+  const issues=inspectJoinedNets(lines);
+  if(issues.length)report.sharedNets=issues;
+  for(const issue of issues)if(issue.code===3)pending.add(issue.reason);
+}
 // An offline trial can only permute the complete, already bound B endpoints.
 // Never fabricate declarations from the wire labels, or turn a trial into proof.
 export function replayTerminals(record,map){
@@ -147,10 +213,14 @@ export function replayTerminals(record,map){
     const reason=compare(line.a,b);
     return {...line,b,reason,code:codeOf(reason)};
   });
-  const pending=[...new Set(tested.filter(l=>l.code===3).map(l=>l.reason))];
-  return {lines:tested,map:map.slice(),pending,code:tested.some(l=>l.code===1)?1:pending.length?3:0};
+  const pending=new Set(tested.filter(l=>l.code===3).map(l=>l.reason));
+  const trial={lines:tested,map:map.slice()};
+  recordJoinedNets(trial,tested,pending);
+  return {...trial,pending:[...pending],code:tested.some(l=>l.code===1)?1:pending.size?3:0};
 }
 const noRepair={
+  SHARED_NET:'多根线在板内相连，需先复核整组网络。已暂停自动换位。',
+  UNSAFE_CANDIDATE:'逐线匹配得到的候选在整束复核时发现共网风险。已撤回候选，尚不能判定有无其他可行接法。',
   OPEN:'存在缺线或未连接端，先补齐并核对通断。换位无法补出导线。',
   DUPLICATE:'端子重复占用，线束不是一一对应关系。请先纠正线表或压接。',
   UNKNOWN:'证据不足，不能确认换位方案。请先核对待核项。',
@@ -211,8 +281,10 @@ export function evaluatePair(input){
   r.map=joins.map(w=>B[bi.get(w.b)]?.pin??null);
   r.lines=joins.map(w=>line(w,B[bi.get(w.b)]??null,true));
   for(const l of r.lines)if(l.code===3)pending.add(l.reason);
+  recordJoinedNets(r,r.lines,pending);
   r.code=duplicates||open||r.lines.some(l=>l.code===1)?1:pending.size?3:0;
   if(duplicates||open)return finish(duplicates?'DUPLICATE':'OPEN');
+  if(r.sharedNets)return finish('SHARED_NET');
   if(pending.size)return finish('UNKNOWN');
   if(r.code===0){r.moves=0;return finish('ALIGNED')}
   const matrix=joins.map(w=>B.map(q=>compare(A[ai.get(w.a)],q)));
@@ -234,8 +306,16 @@ export function evaluatePair(input){
   if(maybe.cost<result.cost||(maybe.cost===result.cost&&maybe.tied)){
     pending.add('UNKNOWN_ROUTE');r.moves=null;return finish('UNKNOWN');
   }
-  r.solution=result.assignment.map(j=>B[j].pin);
   const lines=joins.map((w,i)=>line(w,B[result.assignment[i]],false));
+  // Global net constraints are not costs on independent assignment edges.
+  // Reject a risky optimum without claiming all other routings are impossible.
+  const issues=inspectJoinedNets(lines);
+  if(issues.length){
+    r.moves=null;r.candidateIssues=issues;
+    for(const issue of issues)if(issue.code===3)pending.add(issue.reason);
+    return finish('UNSAFE_CANDIDATE');
+  }
+  r.solution=result.assignment.map(j=>B[j].pin);
   requireFact(new Set(r.solution).size===A.length&&lines.every(l=>l.code===0),'候选复验失败');
   r.verification={lines,code:0};
   return finish('VERIFIED');
