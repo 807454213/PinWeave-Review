@@ -54,6 +54,10 @@ node run.mjs check examples/dual-feed/pair.json --out shared-report
 | `input.csv`、`candidate.csv` | 有逐线证据时提供原接表，有唯一候选时另给换位表 |
 | `assembly.csv` | 仅在项目技能确实另起进程复验后写出，仍需核对 `separate.code` 和 `separate.agrees` |
 
+**交付前核对文件。** 在同一个程序版本下运行 `node run.mjs verify-report uart-cli`。该命令只读报告，在内存中按 `result.json` 重建页面和接线表。文件一致时退出 0，输出 `consistent=true` 和各文件的 SHA-256。文件缺失、多出文件、内容有变化或输入无效时退出 2，保留现场。可与技能初次导出时打印的 `filesSha256` 对照。不要把截图、个人备注或额外模拟写回原报告目录。
+
+一致性校验不启动 EDA，不重复验线。它不能证明来源真实性，不能检测整套材料连同原始记录一起被重新生成的情况，也不表明接线通过。不同版本的页面代码可能不同。长期存档请保留对应程序版本和初次输出摘要。只检查验线报告，不用于 `inspect` 的端点导出。
+
 普通 `run.mjs check` 在同一进程内核对另给的装配表。需要重读来源时可直接运行以下入口，仍不需要模型。预期原接 1、独立表 0，`agrees=true`。若只想复核[已记录的实时工程验收](evidence/uart-live.json)，第二条命令离线重建五个文件并比对摘要，成功退出 0。
 
 ```powershell
@@ -100,6 +104,7 @@ node link-skill.mjs "D:/Lab/相机接口"
 | `original.verification` | 唯一换位候选的计算结果。原接已符合声明时为空 |
 | `original.independent` | 主进程按另给装配表的计算结果。单独使用 `run.mjs check` 时字段名为 `independent` |
 | `separate` | 另进程复验的状态、端子表和逐线证据。为空时没有完成独立复验 |
+| `original.recheckSkipped` | 已给表但无可复验接法。查看 `reason` 与 `message`。技能摘要中的 `tableProvided=false` 则表示没有另给装配表 |
 
 技能的 `--report` 只写一个新的 JSON 文件，`--out` 写完整报告目录，二选一。命令行摘要的 `separate.differences` 列出线号、预期脚号、表中脚号和原因。发现差异应先核对装配资料。无表、缺资料、断线、端子重复或换线无解时不能报复验通过。
 
@@ -122,6 +127,8 @@ Windows PowerShell 可能把外部程序非零状态统一显示为 1，应用�
 两次采集的源工程与网表内容摘要均相同。各隔离副本的原始导出摘要不同。桌面端本次没有权限拦截，权限重试仅在上方三次 CLI 测试中观察到。该例只验证声明范围内的原理图和线序，没有实物换线或上电。
 
 ### 反例验收
+
+**电源并接且装配表不可复验。** [三线案例的自然语言实跑](evidence/codex-dual.json)使用去掉练习说明的两份网表与清单。第一次模型额外改写了页面。补上停止原因、报告一致性检查和技能约束后，同题新目录复测保留原始三份文件。原接 1，已给表但未执行复验。详见[复跑条件和前后结果](qa/README.md)。
 
 修复前，原接正确时会漏查装配表，输入里出现 `EPERM` 也可能误触发权限提示。现在原接与装配表分别核对，权限判断依据操作系统错误码或复验进程的权限标记。
 

@@ -39,6 +39,28 @@ function fixture(t,aligned=false){
  }
  return {spec,run};
 }
+test('a supplied table without an eligible target is explicitly stopped in the CLI and Skill summary',t=>{
+ for(const [cause,code,edit] of [
+   ['UNKNOWN',3,s=>delete s.b.view],
+   ['OPEN',1,s=>{s.wires[1].b=null}],
+   ['DUPLICATE',1,s=>{s.wires[1].b=s.wires[2].b}],
+   ['INCOMPATIBLE',1,s=>{s.a.contracts['3V3'].drive=[4.9,5.1]}]
+ ]){
+   const {spec,run}=fixture(t,true);edit(spec);
+   const {summary,original,separate}=run(code,{restricted:true});
+   assert.equal(separate,null);assert.equal(original.independent,undefined);
+   assert.equal(original.recheckSkipped.reason,cause);
+   assert.match(original.recheckSkipped.message,/装配表.*未执行/);
+   assert.deepEqual(summary.recheckSkipped,original.recheckSkipped);
+   assert.deepEqual(run(code,{cli:true}).recheckSkipped,original.recheckSkipped);
+ }
+});
+test('an absent table is distinct from a blocked table',t=>{
+ const {spec,run}=fixture(t,true);delete spec.recheck;
+ const {summary,original,separate}=run(0,{restricted:true});
+ assert.equal(original.recheckSkipped,undefined);assert.equal(separate,null);
+ assert.equal(summary.recheckSkipped,undefined);assert.equal(summary.tableProvided,false);
+});
 test('aligned original does not hide a conflicting assembly table',t=>{
  const {spec,run}=fixture(t,true);
  spec.recheck=['2','1','4','3'];

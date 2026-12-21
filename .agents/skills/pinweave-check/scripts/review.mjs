@@ -49,15 +49,17 @@ try{
      agrees:second.code===0&&isDeepStrictEqual(expected,second.map)&&isDeepStrictEqual(expectedLines,second.lines)};
  }
  const record={original,separate};
+ let filesSha256;
  if(out){
    const {saveReport}=await import(pathToFileURL(join(root,'report/index.mjs')).href);
-   saveReport(out,record);
+   filesSha256=saveReport(out,record);
  }else if(report)writeFileSync(report,JSON.stringify(record,null,2)+'\n',{flag:'wx'});
  if(report||out){
   const {code,repair,lines,solution,pending,moves,source}=original;
   console.log(JSON.stringify({report:report??join(out,'result.json'),html:out?join(out,'index.html'):undefined,
-    code,repair,pending,moves,source,candidate:original.verification?.code,
+    code,repair,pending,moves,source,filesSha256,candidate:original.verification?.code,
     sharedNets:original.sharedNets,candidateIssues:original.candidateIssues,
+    tableProvided:spec.recheck!==undefined,recheckSkipped:original.recheckSkipped,
     separate:separate&&{code:separate.code,agrees:separate.agrees,map:separate.map,sharedNets:separate.sharedNets,
       differences:separate.lines.flatMap((l,i)=>l.code||l.b?.pin!==(solution??original.map)[i]
         ?[{wire:l.wire,expected:(solution??original.map)[i],actual:l.b?.pin,reason:l.reason}]:[])},

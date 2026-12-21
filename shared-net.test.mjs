@@ -25,6 +25,8 @@ test('different rails shorted through two distinct receiver pins cannot pass the
   const file=local('examples/dual-feed/pair.json');
   const r=await external(file,{});
   assert.equal(r.code,1);assert.equal(r.repair.reason,'SHARED_NET');
+  assert.equal(r.recheckSkipped.reason,'SHARED_NET');
+  assert.match(r.recheckSkipped.message,/未执行/);
   assert.equal(r.independent,undefined);assert.equal(r.solution,null);assert.equal(r.impossible,false);
   assert.deepEqual(r.lines.map(l=>l.reason),['OK','RAIL_CONFLICT','RAIL_CONFLICT']);
   assert.deepEqual(r.sharedNets[0].wires,['orange','red']);

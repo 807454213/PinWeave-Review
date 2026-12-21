@@ -33,7 +33,12 @@ async function collect(items,opts){
 }
 function verifyTable(result,independent,evaluate){
   const expected=result.solution??(result.code===0?result.map:null);
-  if(!expected||independent===undefined)return result;
+  if(independent===undefined)return result;
+  if(!expected){
+    result.recheckSkipped={reason:result.repair.reason,
+      message:'已提供装配表，但原接未通过且没有可确认的唯一候选，未执行复验。请先解决原接问题。'};
+    return result;
+  }
   if(!Array.isArray(independent)||independent.some(p=>!Number.isSafeInteger(p)&&
     (typeof p!=='string'||!p.trim()||p!==p.trim()||p==='-'||p.includes(','))))
     throw Error('独立复验表必须为无分隔符的端子编号数组');

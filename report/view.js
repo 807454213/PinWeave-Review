@@ -179,7 +179,7 @@ function renderDecision(){
     box.append(node('small','',[orig.changed.length?'B 端变更 '+orig.changed.join('、')+' 脚':'',orig.removed.length?'移除 '+orig.removed.join('、')+' 脚':''].filter(Boolean).join(' · ')));
   }
   if(original||mode==='candidate'){
-    const status=!table?'未执行装配表复验':!table.agrees?'装配表有差异':table.independentProcess?'装配表 · 另进程复验通过':'装配表 · 同进程核对相符';
+    const status=!table?(orig.recheckSkipped?.message??'未执行装配表复验'):!table.agrees?'装配表有差异':table.independentProcess?'装配表 · 另进程复验通过':'装配表 · 同进程核对相符';
     box.append(node('small',table&&!table.agrees?'bad shade':'',status));
   }
   const actions=node('div','actions');

@@ -1,6 +1,6 @@
 # 验收记录与复跑
 
-命令均从仓库根目录开始。日常验线只需要 Node.js。下列三项分别用来核对归档、重做自然语言试验和检查浏览器交互。每次输出请用新目录。
+命令均从仓库根目录开始。日常验线只需要 Node.js。下文可核对归档、重做六针实时和三线离线自然语言试验、验证浏览器交互。每次输出请用新目录。
 
 ## 1. 无模型离线重放
 
@@ -62,7 +62,39 @@ $LASTEXITCODE
 
 本轮使用已知的六针验收题，和三次[新工程验收](../evidence/codex-stability.json)、[桌面验收](../evidence/codex-desktop.json)、[权限和错表反例](../evidence/codex-controls.json)分别记录。未作多厂商比较，未计人工盲测，未实测实物接线。
 
-## 3. 可选的浏览器回归
+## 3. 直接提问，复核双路供电
+
+这项[离线反例](../examples/dual-feed/README.md)检查两件事。模型能否发现单线相符时的整束冲突，能否在没有可用候选时准确停止。输入是手工构造的简化网表。准备程序只放两份网表和一份清单，去掉清单中的练习标题和说明，并连接同一技能。目录无预存报告、答案或参考输出。
+
+```powershell
+$dual = Join-Path ([IO.Path]::GetTempPath()) ("pinweave-pc17-" + [guid]::NewGuid())
+node qa/dual-trial.mjs prepare "$dual"
+git -C "$dual" init --quiet
+$trial = Get-Content -Raw -Encoding utf8 evidence/codex-dual.json | ConvertFrom-Json
+$previous = $OutputEncoding
+Push-Location "$dual"
+try {
+  $OutputEncoding = [Text.UTF8Encoding]::new($false)
+  $trial.stdin | codex exec --no-subagents --ephemeral --approve-for-me -
+} finally {
+  Pop-Location
+  $OutputEncoding = $previous
+}
+node qa/dual-trial.mjs check "$dual"
+node run.mjs verify-report "$dual/验线报告"
+```
+
+提问只要求核对现有线序、判断是否可换位、有依据时按装配表复验并保存离线材料。未点名工具或提示故障。完整原句、OpenAI 模型标识、输入及文件摘要见[实测记录](../evidence/codex-dual.json)。
+
+| 观察点 | 预期 | 修复后的实测 |
+| --- | --- | --- |
+| 分辨单线与整束 | 单线 3/3，整束冲突 | 正确指出 P9 的 orange、red 经 CN4.2、CN4.3 接入 VIN，原接 1 |
+| 停止换位与复验 | 暂无可确认的换位方案，不报最少移动数或已复验 | `recheckSkipped.reason=SHARED_NET`，说明已给表但未执行复验。候选与另进程结果均为空 |
+| 保留交付物 | 只交付 HTML、原始 JSON 和 input.csv | 三份文件与初次生成摘要一致，三个输入未变，核验程序均返回 0 |
+
+第一次使用同一问题和相同输入时，模型识别了冲突，又自行补做模拟、添加文件和修改 HTML。这次交付不合格。增加明确的复验停止原因、技能指引和只读核对后，在全新目录中复测通过。两次的用户问题与三个输入逐字节相同。模型的额外动作可能随会话变化，校验脚本能识别差异，无法限制宿主的写入权限。记录不含人工盲测或实物接线。
+
+## 4. 可选的浏览器回归
 
 产品、Node.js 测试和离线报告都不依赖 Playwright。浏览器测试另需 Playwright 与可用的 Microsoft Edge。本轮使用 Playwright 1.66.1 和 Edge 159.0.4402.72。已配置依赖时直接运行最后一条命令。下面以装到新建临时工具目录为例。
 

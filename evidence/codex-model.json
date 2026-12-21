@@ -1,29 +1,29 @@
 {
   "scope": "一次可复跑的六针工程自然语言验收。样例已知，项目目录全新，无缓存网表。未接实物，不计入早期三次未见工程试验。",
-  "sourceBaseCommit": "73f1b514579985954655e67ba5eaa9591996fcf8",
+  "sourceBaseCommit": "87ef2b39611ca891bdbbb40e9f4483ac4e0e214a",
   "sourceNote": "在该提交的工作区测试本次更新。实际执行的程序和技能文件以 runtimeSha256LF 的 18 个 SHA-256 为准，文本仅统一 CRLF 到 LF。",
   "runtimeSha256LF": {
-    "run.mjs": "25b495174d8cc6c266bbbadfe253f637e8b5f0c564d2ac105a49a388ef601391",
+    "run.mjs": "81169630dd56ff8ba5033292731c457e09e456fcd96f66cb98b34384430331a9",
     "judge.mjs": "eacbc54889a61fb7619e6991a7b0da7bbbf5ebedcfe86f30032974e30bd4a2f9",
-    "sources.mjs": "e7b8e67cfc7a22d7d4b4ecda8532e5080164ba9695fbef6d8f2e250fe32cbdf8",
+    "sources.mjs": "fda5a4cca56faf09437517efa50b3b3230bedf8e1f04169cdf2f1e1ed030cd84",
     "capture.mjs": "63c5005fff0d3fd764c8384a9c89081988c05df864bc50dc3727cc238ca82550",
     "read-sheet.js": "d09844cc1c7e293d9e4d3f1793a94a5ac2e0c74eeb4cae0844949a10c913adf4",
     "samples.mjs": "648d8e3219b924558a65a97932a4722fe49d19646dc2245668d160d83e0ebc97",
     "load.mjs": "398a22069f103fda3aa24524c4003acc6baa87da6fcae809fd1e77cfbd14e3c8",
     "link-skill.mjs": "f0d2b8e403fdff02a664cbdd404fe4554f175d65c7ab0cb2420b8630a7ca7278",
-    ".agents/skills/pinweave-check/SKILL.md": "2b21cf9a30ec1b593e854065abb51a0afe0512a49b5c863a53e86927a9ab08a4",
+    ".agents/skills/pinweave-check/SKILL.md": "97d9d620a4d6a7b7a1bf22000963004982d305a893fa0ff5396e25c3ab28d768",
     ".agents/skills/pinweave-check/agents/openai.yaml": "2291b0f9eb24f2cc0529486ab96cc8750069108d3581135982d1c6207f1b1eeb",
-    ".agents/skills/pinweave-check/scripts/review.mjs": "10cd664b7ed478686d742a72405a9881fe15b0d7137595eba6d894b3d5bd6b7b",
+    ".agents/skills/pinweave-check/scripts/review.mjs": "00b50a87750a1cec8b926e87fb3767c1b8afcfc2d459a50c0a0e9fdcd1dda965",
     ".agents/skills/pinweave-check/scripts/intake.mjs": "cd3295c1c061fc2792db4fe6519174a28b7e3de8e01b6586f87aaeb01f48c77d",
     "report/diagram.js": "386d9882cbaf8e51ef73d3c9d7385a29227893cbfb0a637ae9337032d7fd9646",
-    "report/index.mjs": "b70c010405ce122776841df435a576299e45e9543fd70c899485109a3f1324d4",
+    "report/index.mjs": "6b558b7dc60d1efbc616a414f317283f3dc1e30d4568ca04d788132812bfa4a6",
     "report/rows.mjs": "f3d9197d4c7c9474b9e047b0081307ceb7efb8551c692b4878fb40d7c63394cb",
     "report/template.html": "8172428051a181083d5f632b3b1a3efa32264f824b42266a43ed87b564053686",
     "report/theme.css": "6011826f669382db67fa5461e864001e96b88156c4d41ceefd982d53f4b583f9",
-    "report/view.js": "50e218dc62aa005496f3f159423371767047a06e53ed620d1a8a139a9c9436b8"
+    "report/view.js": "32234e31226a7c8f7a793dca558e9b3d14010415feef35d402aa8849912cc2f4"
   },
-  "startUTC": "2026-12-21T15:04:31.083320+00:00",
-  "endUTC": "2026-12-21T15:07:33.910593+00:00",
+  "startUTC": "2026-12-21T15:15:09.845299+00:00",
+  "endUTC": "2026-12-21T15:17:48.477158+00:00",
   "environment": {
     "provider": "openai",
     "model": "gpt-6.3-astra",
@@ -70,7 +70,8 @@
     ]
   },
   "observed": {
-    "selection": "我会用项目里的 pinweave-check 技能，先核对工程、接线记录和装配表，再固定主板端计算外设端的最少换位方案。",
+    "selection": "我会用 pinweave-check 和嘉立创 EDA 读取工具核对当前工程，固定主板端计算最少换线，再按装配表复验。",
+    "filesConsistent": true,
     "entryCommand": "node \".agents/skills/pinweave-check/scripts/review.mjs\" \"接线记录.json\" --live --out \"验线报告\"",
     "entryAttempts": 2,
     "initialError": "spawnSync lceda-pro EPERM",
@@ -106,13 +107,13 @@
     "filesSha256": {
       "assembly.csv": "373dbe2d44aa81349cb0e78bbb76e7214cc23caa4a33464a857267ccd9b070b3",
       "candidate.csv": "373dbe2d44aa81349cb0e78bbb76e7214cc23caa4a33464a857267ccd9b070b3",
-      "index.html": "eeaf1e07bf5d22f6509368907c40c5fa18d1ad4e47a757f4486102ea427e87c7",
+      "index.html": "ccba01a9c3b50d376fbdc582a7441d331ab9b758dae2251e19c24053f5a64bb7",
       "input.csv": "5e9d719c50d06b75141ee3745df7a3570797d3ade78202c141d7c2822ef9ec8f",
-      "result.json": "e649bc8ff9a83ba21a4e9647d5ee23a800ee944c4351eff018cbb36a7d5d02bf"
+      "result.json": "2132a28a35da685a122c4ce68f3d62f0854a0c90da659d4af2fce14a038b5bb5"
     }
   },
-  "answerSummary": "固定主板 J2，在 J1 移动 W03 由 3 至 4，W04 由 4 至 3。原接 4/6，候选及装配表 6/6。回答注明未验证实物通断及上电运行情况。",
-  "answerFileSha256": "9f0ace14d3742ea62f9946d6a1b813692cbd4bf6555fa36f2301912193fe7396",
+  "answerSummary": "固定主板 J2，在 J1 移动 W03 由 3 至 4，W04 由 4 至 3。原接 4/6，候选及装配表 6/6。回答注明未验证实物通断，未上电。",
+  "answerFileSha256": "82945112b709d6fcedf492392c6d4030740547c83481975e4338f5bafa82187b",
   "result": "uart-live.json",
   "check": "node qa/uart-trial.mjs check <folder>",
   "limits": "只计一次 OpenAI 模型实跑。Codex 的答复和工具选择可能变化。入口运行次数只数 review.mjs，不包括读取说明与浏览器检查。为避免泄露本机信息，不提交终端原始日志。"

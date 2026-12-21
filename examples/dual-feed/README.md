@@ -20,4 +20,6 @@ Start-Process ./shared-report/index.html
 
 在报告里点 orange 或 red 查看端点。打开 `result.json`，两条线分别保留 `pairReason=OK`，整束判定为 `RAIL_CONFLICT`。在 `original.sharedNets` 中可以核对线号、两侧网名、端子和输出区间。此时 `repair.reason=SHARED_NET`，不发布候选，不自动试接。清单即使附了参考装配表，也没有可供确认的接法，`separate` 为 null。目录只有原始 JSON、HTML 和 input.csv。
 
+可以用 `node run.mjs verify-report shared-report` 检查三份文件。预期文件一致，核对命令退出 0。原接冲突仍为 1。`original.recheckSkipped` 明确指出已提供装配表但未执行复验。
+
 **处置边界**　先检查电源隔离和选源电路。即使两个范围有交集，也需要依据资料确认能否并联。程序只沿所选连接器的同名网络和线束追踪连通性，无法推断开关状态、器件内部拓扑、实际电流或故障保护，不得据此直接上电。相关回归见[整束与候选测试](../../shared-net.test.mjs)。

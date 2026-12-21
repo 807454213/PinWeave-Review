@@ -37,12 +37,73 @@ function workspace(t){
    assert.doesNotMatch(html,/<script\s+src=|<link\s|<iframe\s|<img\s/i);
    assert.doesNotThrow(()=>new Function(js));
    const stdout=JSON.parse(p.stdout);
-   if(fromSkill){assert.equal(stdout.html,join(dest,'index.html'));assert.equal(stdout.code,data.original.code)}
+   if(fromSkill){
+     assert.equal(stdout.html,join(dest,'index.html'));assert.equal(stdout.code,data.original.code);
+     for(const name of readdirSync(dest))assert.equal(stdout.filesSha256[name],createHash('sha256').update(readFileSync(join(dest,name))).digest('hex'));
+   }
    else assert.deepEqual(stdout,data);
    return {data,html,dest,files:readdirSync(dest).sort()};
  }};
 }
 
+test('read-only report inspection identifies edited HTML, missing CSV and unrequested files together',t=>{
+ const {run}=workspace(t),{dest}=run(1);
+ const check=(exit,...args)=>{
+   const p=spawnSync(process.execPath,[local('run.mjs'),'verify-report',dest,...args],{encoding:'utf8',windowsHide:true});
+   assert.equal(p.status,exit,p.stderr);
+   if(exit===0)return JSON.parse(p.stdout);
+   assert.equal(p.stdout,'');return p.stderr;
+ };
+ const proof=check(0);
+ assert.equal(proof.consistent,true);assert.equal(Object.keys(proof.filesSha256).length,4);
+ assert.equal(proof.filesSha256['index.html'],createHash('sha256').update(readFileSync(join(dest,'index.html'))).digest('hex'));
+ const other=join(dest,'不应创建');check(2,'--out',other);assert.ok(!existsSync(other));
+ writeFileSync(join(dest,'index.html'),'edited');
+ writeFileSync(join(dest,'装配表核对.json'),'extra');
+ rmSync(join(dest,'candidate.csv'));
+ const err=check(2);
+ for(const name of ['index.html','candidate.csv','装配表核对.json'])assert.ok(err.includes(name));
+ assert.equal(readFileSync(join(dest,'index.html'),'utf8'),'edited');
+ assert.equal(readFileSync(join(dest,'装配表核对.json'),'utf8'),'extra');
+ assert.ok(!existsSync(join(dest,'candidate.csv')));
+});
+test('read-only inspection accepts a verified Skill report but rejects malformed inputs or non-report records',t=>{
+ const {run,file,work}=workspace(t),{dest}=run(1,'五份',[file],true);
+ const check=(dir,exit)=>{
+   const p=spawnSync(process.execPath,[local('run.mjs'),'verify-report',dir],{encoding:'utf8',windowsHide:true});
+   assert.equal(p.status,exit,p.stderr);
+   if(exit===0)return JSON.parse(p.stdout);
+   assert.equal(p.stdout,'');assert.ok(p.stderr.trim());
+ };
+ assert.equal(Object.keys(check(dest,0).filesSha256).length,5);
+ check(work,2);
+ for(const raw of ['{}','{','{"lines":[]}','{"original":null}']){
+   writeFileSync(join(dest,'result.json'),raw);check(dest,2);
+ }
+});
+test('the offline dual-supply response can be reproduced byte for byte and extra model files are detected',t=>{
+ const {work}=workspace(t),dir=join(work,'外部 目录'),out=join(dir,'验线报告');
+ const evidence=JSON.parse(readFileSync(local('evidence/codex-dual.json'),'utf8'));
+ const trial=local('qa/dual-trial.mjs');
+ const call=(cmd,status,cwd=work)=>{
+   const p=spawnSync(process.execPath,cmd,{cwd,encoding:'utf8',windowsHide:true});
+   assert.equal(p.status,status,p.stderr);
+   if(status!==2)return JSON.parse(p.stdout);
+   return p.stderr;
+ };
+ const init=call([trial,'prepare',dir],0);
+ assert.deepEqual(init.inputs,evidence.observed.inputs);assert.ok(!existsSync(out));
+ assert.equal(init.entryLinked,true);
+ const summary=call(['.agents/skills/pinweave-check/scripts/review.mjs','接线记录.json','--out','验线报告'],1,dir);
+ assert.deepEqual(summary.filesSha256,evidence.observed.filesSha256);
+ assert.equal(summary.recheckSkipped.reason,'SHARED_NET');
+ const proof=call([trial,'check',dir],0);
+ for(const [k,v] of Object.entries(evidence.expected))assert.deepEqual(proof[k],v);
+ assert.deepEqual(proof.filesSha256,evidence.observed.filesSha256);
+ writeFileSync(join(out,'额外模拟.json'),'{}',{flag:'wx'});
+ assert.match(call([trial,'check',dir],2),/额外模拟/);
+ assert.match(call([local('run.mjs'),'verify-report',out],2),/额外模拟/);
+});
 test('external six-pin report is a standalone snapshot and never replaces a previous report',t=>{
  const {run}=workspace(t);
  const {data,files,html,dest}=run(1);

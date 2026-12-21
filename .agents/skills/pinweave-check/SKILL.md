@@ -14,6 +14,14 @@ node ".agents/skills/pinweave-check/scripts/review.mjs" "接线记录.json" --li
 
 如果用户需要交互线序图、可离线打开的报告或整套结果，将上面的 `--report "核对.json"` 换为 `--out "核对"`，按其指定的新目录命名。两个选项不能同时用。交付目录里的 `index.html` 可独立打开，`result.json` 保留原始记录，CSV 按实际存在的阶段生成。报告内的手动试接只用于对比，不能代替独立复验。
 
+**复验由 review.mjs 一次完成。** 如果出现 `recheckSkipped`，表示虽有装配表，原接未通过且没有可用于对照的唯一候选。说明具体原因和“未执行复验”，到此停止换线计算。即使表中脚号与原接相同，也不另行用 `--wire`、自写脚本或第二条命令补做装配表复验。未经另行要求，只交付入口实际生成的文件，不在报告目录追加文件。若 `tableProvided=false`，说明未提供独立表。
+
+生成后的 HTML、JSON 和 CSV 是原始验收记录，保持字节不变。解释与建议写在答复里，不要把说明写回文件或修改原始页面。交付前用下面的只读命令核对 `--out` 目录，并与本次 `filesSha256` 比较。若提示内容或文件集不一致，报告差异，保留现场。核对成功只代表文件一致，与接线结论无关。
+
+```powershell
+node ".agents/skills/pinweave-check/scripts/intake.mjs" verify-report "核对"
+```
+
 从子目录运行时用技能文件旁的完整脚本路径。直接执行单条命令，无需管道、重定向或预先创建结果文件。报告只写新文件。
 
 ## 只有工程或网表，尚无清单
@@ -32,5 +40,5 @@ node ".agents/skills/pinweave-check/scripts/intake.mjs" check --a "主控.json" 
 - 2 是输入或采集失败，查明原因后报告。禁止回退旧网表、直接解析图纸或另写程序替代验线。CLI 未执行时不能声称得到退出码。
 - 1 表示原接冲突，属于有效报告，即使宿主将命令标为失败也应读取报告。0 表示符合声明，3 为待核。权限处理不适用于这些有效结果。
 - 报告原接与候选各自的退出码、线号、两端针脚、网络、同网证据、理由和待核项。OPEN、DUPLICATE 不自动换位。TIED 须人工选择。
-- 有 `sharedNets` 时说明哪些线通过哪个板内网络把不同驱动端相连。RAIL_CONFLICT、SHARED_SHORT 是整束冲突，SHARED_DRIVERS、SHARED_PULLUPS 须先补充并联或上拉条件。`candidateIssues` 只描述已撤回的逐线候选，不能作为换位指令或据此断言所有接法都无解。
+- 有 `sharedNets` 时说明哪些线通过哪个板内网络把不同驱动端相连。RAIL_CONFLICT、SHARED_SHORT 是整束冲突，SHARED_DRIVERS、SHARED_PULLUPS 须先补充并联或上拉条件。`candidateIssues` 只描述已撤回的逐线候选。SHARED_NET 和 UNSAFE_CANDIDATE 都表示暂停自动换位，不给出换位指令或最少移动数，不能据此断言所有接法都无解。
 - 原接和装配表分别报告。即使原接为 0，也要检查 separate。只有 separate.code 为 0 且 separate.agrees 为 true，才可报告装配表复验通过。表与原接或候选不符时，指出差异线号、预期脚号与表上脚号，暂不按该表装配。separate 为空表示没有另进程复验。只描述原理图及声明内的结果，不能据此保证实物通断、供电或时序。

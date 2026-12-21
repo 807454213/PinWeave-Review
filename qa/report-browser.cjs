@@ -178,6 +178,7 @@ async function inspect(browser,width,height){
    assert.equal(await el('[data-mode=candidate],[data-mode=trial],[data-mode=assembly]').count(),0);
    if(c.label==='dual'){
      await has('#decision','仅看单线相符 3 / 3');
+     await has('#decision','已提供装配表');await has('#decision','未执行复验');
      for(const field of ['orange + red','P9.2','P9.3','CN4.2、CN4.3','LDO_OUT','USB_OUT','VIN','3.2–3.4 V','4.75–5.25 V'])await has('.joined',field);
      assert.deepEqual(fs.readdirSync(c.out).sort(),['index.html','input.csv','result.json']);
      await shot('dual-top');
