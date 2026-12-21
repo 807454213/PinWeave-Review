@@ -1,0 +1,1104 @@
+{
+  "original": {
+    "id": "UART · Rev B",
+    "code": 1,
+    "pending": [],
+    "lines": [
+      {
+        "wire": "W01",
+        "i": "1",
+        "a": {
+          "ref": "J2",
+          "pin": "1",
+          "net": "GND",
+          "peers": [
+            "H1.1"
+          ],
+          "role": "ground",
+          "signal": "GND",
+          "via": [
+            "H1.1"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "b": {
+          "ref": "J1",
+          "pin": "1",
+          "net": "GND",
+          "peers": [
+            "H2.1"
+          ],
+          "role": "ground",
+          "signal": "GND",
+          "via": [
+            "H2.1"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "locked": false,
+        "reason": "OK",
+        "code": 0
+      },
+      {
+        "wire": "W02",
+        "i": "2",
+        "a": {
+          "ref": "J2",
+          "pin": "2",
+          "net": "3V3",
+          "peers": [
+            "H1.2",
+            "R1.1",
+            "R2.1"
+          ],
+          "role": "supply",
+          "signal": "PWR",
+          "drive": [
+            3.1,
+            3.5
+          ],
+          "via": [
+            "H1.2"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "b": {
+          "ref": "J1",
+          "pin": "2",
+          "net": "VCC",
+          "peers": [
+            "H2.2"
+          ],
+          "role": "load",
+          "signal": "PWR",
+          "accept": [
+            3,
+            3.6
+          ],
+          "via": [
+            "H2.2"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "locked": false,
+        "reason": "OK",
+        "code": 0
+      },
+      {
+        "wire": "W03",
+        "i": "3",
+        "a": {
+          "ref": "J2",
+          "pin": "3",
+          "net": "TX",
+          "peers": [
+            "H1.3"
+          ],
+          "role": "out",
+          "signal": "UART",
+          "drive": [
+            3.1,
+            3.5
+          ],
+          "via": [
+            "H1.3"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "b": {
+          "ref": "J1",
+          "pin": "3",
+          "net": "TX",
+          "peers": [
+            "H2.4"
+          ],
+          "role": "out",
+          "signal": "UART",
+          "drive": [
+            3.1,
+            3.5
+          ],
+          "via": [
+            "H2.4"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "locked": false,
+        "reason": "DIRECTION",
+        "code": 1
+      },
+      {
+        "wire": "W04",
+        "i": "4",
+        "a": {
+          "ref": "J2",
+          "pin": "4",
+          "net": "RX",
+          "peers": [
+            "H1.4"
+          ],
+          "role": "in",
+          "signal": "UART",
+          "accept": [
+            3,
+            3.6
+          ],
+          "via": [
+            "H1.4"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "b": {
+          "ref": "J1",
+          "pin": "4",
+          "net": "RX",
+          "peers": [
+            "H2.3"
+          ],
+          "role": "in",
+          "signal": "UART",
+          "accept": [
+            3,
+            3.6
+          ],
+          "via": [
+            "H2.3"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "locked": false,
+        "reason": "DIRECTION",
+        "code": 1
+      },
+      {
+        "wire": "W05",
+        "i": "5",
+        "a": {
+          "ref": "J2",
+          "pin": "5",
+          "net": "SCL",
+          "peers": [
+            "H1.5",
+            "R1.2"
+          ],
+          "role": "bus",
+          "signal": "SCL",
+          "accept": [
+            3,
+            3.6
+          ],
+          "pull": [
+            3.1,
+            3.5
+          ],
+          "via": [
+            "H1.5",
+            "R1.2"
+          ],
+          "proof": [
+            {
+              "ref": "R1",
+              "pin": "1",
+              "net": "3V3"
+            }
+          ],
+          "absent": []
+        },
+        "b": {
+          "ref": "J1",
+          "pin": "5",
+          "net": "SCL",
+          "peers": [
+            "H2.5"
+          ],
+          "role": "bus",
+          "signal": "SCL",
+          "accept": [
+            3,
+            3.6
+          ],
+          "pull": false,
+          "via": [
+            "H2.5"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "locked": false,
+        "reason": "OK",
+        "code": 0
+      },
+      {
+        "wire": "W06",
+        "i": "6",
+        "a": {
+          "ref": "J2",
+          "pin": "6",
+          "net": "SDA",
+          "peers": [
+            "H1.6",
+            "R2.2"
+          ],
+          "role": "bus",
+          "signal": "SDA",
+          "accept": [
+            3,
+            3.6
+          ],
+          "pull": [
+            3.1,
+            3.5
+          ],
+          "via": [
+            "H1.6",
+            "R2.2"
+          ],
+          "proof": [
+            {
+              "ref": "R2",
+              "pin": "1",
+              "net": "3V3"
+            }
+          ],
+          "absent": []
+        },
+        "b": {
+          "ref": "J1",
+          "pin": "6",
+          "net": "SDA",
+          "peers": [
+            "H2.6"
+          ],
+          "role": "bus",
+          "signal": "SDA",
+          "accept": [
+            3,
+            3.6
+          ],
+          "pull": false,
+          "via": [
+            "H2.6"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "locked": false,
+        "reason": "OK",
+        "code": 0
+      }
+    ],
+    "solution": [
+      "1",
+      "2",
+      "4",
+      "3",
+      "5",
+      "6"
+    ],
+    "verification": {
+      "lines": [
+        {
+          "wire": "W01",
+          "i": "1",
+          "a": {
+            "ref": "J2",
+            "pin": "1",
+            "net": "GND",
+            "peers": [
+              "H1.1"
+            ],
+            "role": "ground",
+            "signal": "GND",
+            "via": [
+              "H1.1"
+            ],
+            "proof": [],
+            "absent": []
+          },
+          "b": {
+            "ref": "J1",
+            "pin": "1",
+            "net": "GND",
+            "peers": [
+              "H2.1"
+            ],
+            "role": "ground",
+            "signal": "GND",
+            "via": [
+              "H2.1"
+            ],
+            "proof": [],
+            "absent": []
+          },
+          "locked": false,
+          "reason": "OK",
+          "code": 0
+        },
+        {
+          "wire": "W02",
+          "i": "2",
+          "a": {
+            "ref": "J2",
+            "pin": "2",
+            "net": "3V3",
+            "peers": [
+              "H1.2",
+              "R1.1",
+              "R2.1"
+            ],
+            "role": "supply",
+            "signal": "PWR",
+            "drive": [
+              3.1,
+              3.5
+            ],
+            "via": [
+              "H1.2"
+            ],
+            "proof": [],
+            "absent": []
+          },
+          "b": {
+            "ref": "J1",
+            "pin": "2",
+            "net": "VCC",
+            "peers": [
+              "H2.2"
+            ],
+            "role": "load",
+            "signal": "PWR",
+            "accept": [
+              3,
+              3.6
+            ],
+            "via": [
+              "H2.2"
+            ],
+            "proof": [],
+            "absent": []
+          },
+          "locked": false,
+          "reason": "OK",
+          "code": 0
+        },
+        {
+          "wire": "W03",
+          "i": "3",
+          "a": {
+            "ref": "J2",
+            "pin": "3",
+            "net": "TX",
+            "peers": [
+              "H1.3"
+            ],
+            "role": "out",
+            "signal": "UART",
+            "drive": [
+              3.1,
+              3.5
+            ],
+            "via": [
+              "H1.3"
+            ],
+            "proof": [],
+            "absent": []
+          },
+          "b": {
+            "ref": "J1",
+            "pin": "4",
+            "net": "RX",
+            "peers": [
+              "H2.3"
+            ],
+            "role": "in",
+            "signal": "UART",
+            "accept": [
+              3,
+              3.6
+            ],
+            "via": [
+              "H2.3"
+            ],
+            "proof": [],
+            "absent": []
+          },
+          "locked": false,
+          "reason": "OK",
+          "code": 0
+        },
+        {
+          "wire": "W04",
+          "i": "4",
+          "a": {
+            "ref": "J2",
+            "pin": "4",
+            "net": "RX",
+            "peers": [
+              "H1.4"
+            ],
+            "role": "in",
+            "signal": "UART",
+            "accept": [
+              3,
+              3.6
+            ],
+            "via": [
+              "H1.4"
+            ],
+            "proof": [],
+            "absent": []
+          },
+          "b": {
+            "ref": "J1",
+            "pin": "3",
+            "net": "TX",
+            "peers": [
+              "H2.4"
+            ],
+            "role": "out",
+            "signal": "UART",
+            "drive": [
+              3.1,
+              3.5
+            ],
+            "via": [
+              "H2.4"
+            ],
+            "proof": [],
+            "absent": []
+          },
+          "locked": false,
+          "reason": "OK",
+          "code": 0
+        },
+        {
+          "wire": "W05",
+          "i": "5",
+          "a": {
+            "ref": "J2",
+            "pin": "5",
+            "net": "SCL",
+            "peers": [
+              "H1.5",
+              "R1.2"
+            ],
+            "role": "bus",
+            "signal": "SCL",
+            "accept": [
+              3,
+              3.6
+            ],
+            "pull": [
+              3.1,
+              3.5
+            ],
+            "via": [
+              "H1.5",
+              "R1.2"
+            ],
+            "proof": [
+              {
+                "ref": "R1",
+                "pin": "1",
+                "net": "3V3"
+              }
+            ],
+            "absent": []
+          },
+          "b": {
+            "ref": "J1",
+            "pin": "5",
+            "net": "SCL",
+            "peers": [
+              "H2.5"
+            ],
+            "role": "bus",
+            "signal": "SCL",
+            "accept": [
+              3,
+              3.6
+            ],
+            "pull": false,
+            "via": [
+              "H2.5"
+            ],
+            "proof": [],
+            "absent": []
+          },
+          "locked": false,
+          "reason": "OK",
+          "code": 0
+        },
+        {
+          "wire": "W06",
+          "i": "6",
+          "a": {
+            "ref": "J2",
+            "pin": "6",
+            "net": "SDA",
+            "peers": [
+              "H1.6",
+              "R2.2"
+            ],
+            "role": "bus",
+            "signal": "SDA",
+            "accept": [
+              3,
+              3.6
+            ],
+            "pull": [
+              3.1,
+              3.5
+            ],
+            "via": [
+              "H1.6",
+              "R2.2"
+            ],
+            "proof": [
+              {
+                "ref": "R2",
+                "pin": "1",
+                "net": "3V3"
+              }
+            ],
+            "absent": []
+          },
+          "b": {
+            "ref": "J1",
+            "pin": "6",
+            "net": "SDA",
+            "peers": [
+              "H2.6"
+            ],
+            "role": "bus",
+            "signal": "SDA",
+            "accept": [
+              3,
+              3.6
+            ],
+            "pull": false,
+            "via": [
+              "H2.6"
+            ],
+            "proof": [],
+            "absent": []
+          },
+          "locked": false,
+          "reason": "OK",
+          "code": 0
+        }
+      ],
+      "code": 0
+    },
+    "impossible": false,
+    "moves": 2,
+    "changed": [
+      "3",
+      "4"
+    ],
+    "examined": 36,
+    "method": "hungarian",
+    "map": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "before": [
+      {
+        "ref": "J1",
+        "pin": "1",
+        "net": "GND",
+        "peers": [
+          "H2.1"
+        ]
+      },
+      {
+        "ref": "J1",
+        "pin": "2",
+        "net": "VCC",
+        "peers": [
+          "H2.2"
+        ]
+      },
+      {
+        "ref": "J1",
+        "pin": "3",
+        "net": "RX",
+        "peers": [
+          "H2.3"
+        ]
+      },
+      {
+        "ref": "J1",
+        "pin": "4",
+        "net": "TX",
+        "peers": [
+          "H2.4"
+        ]
+      },
+      {
+        "ref": "J1",
+        "pin": "5",
+        "net": "SCL",
+        "peers": [
+          "H2.5"
+        ]
+      },
+      {
+        "ref": "J1",
+        "pin": "6",
+        "net": "SDA",
+        "peers": [
+          "H2.6"
+        ]
+      }
+    ],
+    "removed": [],
+    "unconnected": {
+      "a": [],
+      "b": []
+    },
+    "repair": {
+      "reason": "VERIFIED",
+      "message": "唯一最小候选已逐线复验。"
+    },
+    "independent": {
+      "map": [
+        "1",
+        "2",
+        "4",
+        "3",
+        "5",
+        "6"
+      ],
+      "code": 0,
+      "agrees": true
+    },
+    "source": {
+      "a": {
+        "mode": "live",
+        "editor": "4.1.128.eafc08c8",
+        "runMode": "HALF_OFFLINE",
+        "name": "PinWeave-Bench-1221.eprj3",
+        "schematic": "Host6",
+        "pages": [
+          "P1"
+        ],
+        "projectHash": "bbebbc9b2d5f81f3b9f396c9f7c57d87332010bbb398e1b6496e3638194014ae",
+        "sha256": "3e57914a33463ca2b237d07f9187b485223be57533fcdbf32a4b0f2ccccabab8",
+        "contentSha256": "cfa9deac5fe3e276679735757d5a03ac0787b1442d86e1742fecdeed9ccfd01a",
+        "reads": 2
+      },
+      "b": {
+        "mode": "live",
+        "editor": "4.1.128.eafc08c8",
+        "runMode": "HALF_OFFLINE",
+        "name": "PinWeave-Bench-1221.eprj3",
+        "schematic": "Rev6",
+        "pages": [
+          "P1"
+        ],
+        "projectHash": "bbebbc9b2d5f81f3b9f396c9f7c57d87332010bbb398e1b6496e3638194014ae",
+        "sha256": "6285ccde4a2cdd13654caa2adf4e5fabfec9831ddf415a06cd39d69e666f941b",
+        "contentSha256": "07ddac22209f9d88e00ed8fd8cc9e56879f8e2d2d1ed6c3c9871867517174c41",
+        "reads": 2
+      },
+      "before": {
+        "mode": "live",
+        "editor": "4.1.128.eafc08c8",
+        "runMode": "HALF_OFFLINE",
+        "name": "PinWeave-Bench-1221.eprj3",
+        "schematic": "Node6",
+        "pages": [
+          "P1"
+        ],
+        "projectHash": "bbebbc9b2d5f81f3b9f396c9f7c57d87332010bbb398e1b6496e3638194014ae",
+        "sha256": "79f377b117b000f93a871c82e58bb5a7e2297fa022dd64aaf9ec3d3f08eb742d",
+        "contentSha256": "5651ecf7ca5f0ad0d7e6d377a9a4d73caed58ab1508fc2e5e851a358f5859c99",
+        "reads": 2
+      }
+    },
+    "evidence": {
+      "a": {
+        "ref": "J2",
+        "source": "Host6 练习接口声明 A1",
+        "view": "主板插合面，按 J2 针 1 标记和图纸编号。"
+      },
+      "b": {
+        "ref": "J1",
+        "source": "Rev6 练习接口声明 B1",
+        "view": "外设插合面，J1 针 1 标记与主板基准对齐。"
+      },
+      "before": {
+        "ref": "J1",
+        "source": "Node6 改版前原理图"
+      }
+    },
+    "scope": "自建六针接口练习。固定 J2，沿用原线束核对 J1 的改版。按图纸与接口声明检查，未接实物。",
+    "manifestSha256": "998aab8921cc18ee9c25e7fee8cdcf6be963d1aa0646edf904449d165357695d"
+  },
+  "separate": {
+    "code": 0,
+    "map": [
+      "1",
+      "2",
+      "4",
+      "3",
+      "5",
+      "6"
+    ],
+    "source": {
+      "a": {
+        "mode": "live",
+        "editor": "4.1.128.eafc08c8",
+        "runMode": "HALF_OFFLINE",
+        "name": "PinWeave-Bench-1221.eprj3",
+        "schematic": "Host6",
+        "pages": [
+          "P1"
+        ],
+        "projectHash": "bbebbc9b2d5f81f3b9f396c9f7c57d87332010bbb398e1b6496e3638194014ae",
+        "sha256": "40b0fc2e1c68e8ae563c0bbb9f38f2d4a1ffe117ce52442aa415294cbe232661",
+        "contentSha256": "cfa9deac5fe3e276679735757d5a03ac0787b1442d86e1742fecdeed9ccfd01a",
+        "reads": 2
+      },
+      "b": {
+        "mode": "live",
+        "editor": "4.1.128.eafc08c8",
+        "runMode": "HALF_OFFLINE",
+        "name": "PinWeave-Bench-1221.eprj3",
+        "schematic": "Rev6",
+        "pages": [
+          "P1"
+        ],
+        "projectHash": "bbebbc9b2d5f81f3b9f396c9f7c57d87332010bbb398e1b6496e3638194014ae",
+        "sha256": "c23ae45f2cf0e110840606366e9ab2381c2a63bd2be704535ad22ca26c8afb0b",
+        "contentSha256": "07ddac22209f9d88e00ed8fd8cc9e56879f8e2d2d1ed6c3c9871867517174c41",
+        "reads": 2
+      },
+      "before": {
+        "mode": "live",
+        "editor": "4.1.128.eafc08c8",
+        "runMode": "HALF_OFFLINE",
+        "name": "PinWeave-Bench-1221.eprj3",
+        "schematic": "Node6",
+        "pages": [
+          "P1"
+        ],
+        "projectHash": "bbebbc9b2d5f81f3b9f396c9f7c57d87332010bbb398e1b6496e3638194014ae",
+        "sha256": "4b998d3896ed35077135e0fe88c245427b242c3e4d2c57603376e0e18703132c",
+        "contentSha256": "5651ecf7ca5f0ad0d7e6d377a9a4d73caed58ab1508fc2e5e851a358f5859c99",
+        "reads": 2
+      }
+    },
+    "lines": [
+      {
+        "wire": "W01",
+        "i": "1",
+        "a": {
+          "ref": "J2",
+          "pin": "1",
+          "net": "GND",
+          "peers": [
+            "H1.1"
+          ],
+          "role": "ground",
+          "signal": "GND",
+          "via": [
+            "H1.1"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "b": {
+          "ref": "J1",
+          "pin": "1",
+          "net": "GND",
+          "peers": [
+            "H2.1"
+          ],
+          "role": "ground",
+          "signal": "GND",
+          "via": [
+            "H2.1"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "locked": false,
+        "reason": "OK",
+        "code": 0
+      },
+      {
+        "wire": "W02",
+        "i": "2",
+        "a": {
+          "ref": "J2",
+          "pin": "2",
+          "net": "3V3",
+          "peers": [
+            "H1.2",
+            "R1.1",
+            "R2.1"
+          ],
+          "role": "supply",
+          "signal": "PWR",
+          "drive": [
+            3.1,
+            3.5
+          ],
+          "via": [
+            "H1.2"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "b": {
+          "ref": "J1",
+          "pin": "2",
+          "net": "VCC",
+          "peers": [
+            "H2.2"
+          ],
+          "role": "load",
+          "signal": "PWR",
+          "accept": [
+            3,
+            3.6
+          ],
+          "via": [
+            "H2.2"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "locked": false,
+        "reason": "OK",
+        "code": 0
+      },
+      {
+        "wire": "W03",
+        "i": "3",
+        "a": {
+          "ref": "J2",
+          "pin": "3",
+          "net": "TX",
+          "peers": [
+            "H1.3"
+          ],
+          "role": "out",
+          "signal": "UART",
+          "drive": [
+            3.1,
+            3.5
+          ],
+          "via": [
+            "H1.3"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "b": {
+          "ref": "J1",
+          "pin": "4",
+          "net": "RX",
+          "peers": [
+            "H2.3"
+          ],
+          "role": "in",
+          "signal": "UART",
+          "accept": [
+            3,
+            3.6
+          ],
+          "via": [
+            "H2.3"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "locked": false,
+        "reason": "OK",
+        "code": 0
+      },
+      {
+        "wire": "W04",
+        "i": "4",
+        "a": {
+          "ref": "J2",
+          "pin": "4",
+          "net": "RX",
+          "peers": [
+            "H1.4"
+          ],
+          "role": "in",
+          "signal": "UART",
+          "accept": [
+            3,
+            3.6
+          ],
+          "via": [
+            "H1.4"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "b": {
+          "ref": "J1",
+          "pin": "3",
+          "net": "TX",
+          "peers": [
+            "H2.4"
+          ],
+          "role": "out",
+          "signal": "UART",
+          "drive": [
+            3.1,
+            3.5
+          ],
+          "via": [
+            "H2.4"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "locked": false,
+        "reason": "OK",
+        "code": 0
+      },
+      {
+        "wire": "W05",
+        "i": "5",
+        "a": {
+          "ref": "J2",
+          "pin": "5",
+          "net": "SCL",
+          "peers": [
+            "H1.5",
+            "R1.2"
+          ],
+          "role": "bus",
+          "signal": "SCL",
+          "accept": [
+            3,
+            3.6
+          ],
+          "pull": [
+            3.1,
+            3.5
+          ],
+          "via": [
+            "H1.5",
+            "R1.2"
+          ],
+          "proof": [
+            {
+              "ref": "R1",
+              "pin": "1",
+              "net": "3V3"
+            }
+          ],
+          "absent": []
+        },
+        "b": {
+          "ref": "J1",
+          "pin": "5",
+          "net": "SCL",
+          "peers": [
+            "H2.5"
+          ],
+          "role": "bus",
+          "signal": "SCL",
+          "accept": [
+            3,
+            3.6
+          ],
+          "pull": false,
+          "via": [
+            "H2.5"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "locked": false,
+        "reason": "OK",
+        "code": 0
+      },
+      {
+        "wire": "W06",
+        "i": "6",
+        "a": {
+          "ref": "J2",
+          "pin": "6",
+          "net": "SDA",
+          "peers": [
+            "H1.6",
+            "R2.2"
+          ],
+          "role": "bus",
+          "signal": "SDA",
+          "accept": [
+            3,
+            3.6
+          ],
+          "pull": [
+            3.1,
+            3.5
+          ],
+          "via": [
+            "H1.6",
+            "R2.2"
+          ],
+          "proof": [
+            {
+              "ref": "R2",
+              "pin": "1",
+              "net": "3V3"
+            }
+          ],
+          "absent": []
+        },
+        "b": {
+          "ref": "J1",
+          "pin": "6",
+          "net": "SDA",
+          "peers": [
+            "H2.6"
+          ],
+          "role": "bus",
+          "signal": "SDA",
+          "accept": [
+            3,
+            3.6
+          ],
+          "pull": false,
+          "via": [
+            "H2.6"
+          ],
+          "proof": [],
+          "absent": []
+        },
+        "locked": false,
+        "reason": "OK",
+        "code": 0
+      }
+    ],
+    "pending": [],
+    "unconnected": {
+      "a": [],
+      "b": []
+    },
+    "agrees": true
+  }
+}

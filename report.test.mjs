@@ -133,3 +133,37 @@ test('the Atlas16 offline projection preserves all five moves and 16 independent
  assert.ok(s.lines.every(l=>l.code===0));
  assert.deepEqual(core.replayTerminals(r,r.solution).lines,s.lines);
 });
+test('offline replay reproduces all five files and refuses an existing output',t=>{
+ const {work}=workspace(t),out=join(work,'原始记录');
+ const replay=()=>spawnSync(process.execPath,[local('qa/replay.mjs'),out],{cwd:work,encoding:'utf8',windowsHide:true});
+ const done=replay();
+ assert.equal(done.status,0,done.stderr);
+ assert.equal(JSON.parse(done.stdout).matchedFiles,5);
+ assert.equal(JSON.parse(done.stdout).liveRun,false);
+ const actual=readFileSync(join(out,'result.json'));
+ assert.deepEqual(actual,readFileSync(local('evidence/uart-live.json')));
+ assert.equal(replay().status,2);
+ assert.deepEqual(readFileSync(join(out,'result.json')),actual);
+});
+test('trial setup has no cached netlist or answer and detects changed input',t=>{
+ const {work}=workspace(t),out=join(work,'试用工程');
+ const invoke=mode=>spawnSync(process.execPath,[local('qa/uart-trial.mjs'),mode,out],{cwd:work,encoding:'utf8',windowsHide:true});
+ const done=invoke('prepare');assert.equal(done.status,0,done.stderr);
+ assert.deepEqual(readdirSync(out).sort(),['.agents','eda','接线记录.json'].sort());
+ const file=join(out,'接线记录.json'),spec=JSON.parse(readFileSync(file,'utf8'));
+ for(const side of ['a','b','before']){
+   assert.equal(spec[side].netlist,undefined);
+   assert.ok(existsSync(join(out,spec[side].project)));
+ }
+ assert.equal(JSON.parse(done.stdout).manifestSha256,JSON.parse(readFileSync(local('evidence/uart-live.json'),'utf8')).original.manifestSha256);
+ assert.equal(invoke('prepare').status,2);
+ assert.equal(invoke('check').status,2);
+ // Only place the archived report here to exercise the file validator.
+ // This is not an automatic selection or live acquisition test.
+ const replay=spawnSync(process.execPath,[local('qa/replay.mjs'),join(out,'验线报告')],{cwd:work,encoding:'utf8',windowsHide:true});
+ assert.equal(replay.status,0,replay.stderr);
+ const valid=invoke('check');assert.equal(valid.status,0,valid.stderr);
+ writeFileSync(file,JSON.stringify({...spec,id:'changed'}));
+ const invalid=invoke('check');
+ assert.equal(invalid.status,2);assert.match(invalid.stderr,/接线记录有变化/);
+});

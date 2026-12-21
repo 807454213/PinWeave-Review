@@ -1,0 +1,98 @@
+{
+  "scope": "一次可复跑的六针工程自然语言验收。样例已知，项目目录全新，无缓存网表。未接实物，不计入早期三次未见工程试验。",
+  "codeCommit": "8a12660ff7559c17a88949eed3b794cc06f34805",
+  "startUTC": "2026-12-21T14:24:16.767385+00:00",
+  "endUTC": "2026-12-21T14:27:48.327136+00:00",
+  "environment": {
+    "provider": "openai",
+    "model": "gpt-6.3-astra",
+    "modelSelection": "Codex CLI 默认模型，名称取自本次启动输出。未取得更细的服务端构建号。",
+    "cli": "0.179.0",
+    "node": "v24.16.0",
+    "os": "Windows",
+    "eda": "4.1.128.eafc08c8",
+    "edaMode": "HALF_OFFLINE"
+  },
+  "setup": "node qa/uart-trial.mjs prepare <new-folder>，随后在新目录 git init --quiet。只连接本项目技能入口。没有复制归档网表。",
+  "command": [
+    "codex",
+    "exec",
+    "--no-subagents",
+    "--ephemeral",
+    "--approve-for-me",
+    "-"
+  ],
+  "stdin": "外设改版了，旧线束还能直接用吗？请实时读取这里的嘉立创 EDA 工程，按接线记录.json 看哪些脚变了。主板端不动，外设端最少要改哪几根线？再按装配表复验，把能离线打开的交互线序图、原始核对记录和接线表一起保存到新目录“验线报告”。不要改动工程和记录，不上电、不发布。",
+  "expected": {
+    "changed": [
+      "3",
+      "4"
+    ],
+    "original": 1,
+    "originalMatches": 4,
+    "issues": [
+      "W03",
+      "W04"
+    ],
+    "moves": 2,
+    "candidate": 0,
+    "separate": 0,
+    "agrees": true,
+    "matching": 6,
+    "map": [
+      "1",
+      "2",
+      "4",
+      "3",
+      "5",
+      "6"
+    ]
+  },
+  "observed": {
+    "selection": "我会用项目里的 pinweave-check 技能核对实时工程和接线记录，固定主板端求最少改线方案，再按装配表复验。",
+    "entryCommand": "node \".agents/skills/pinweave-check/scripts/review.mjs\" \"接线记录.json\" --live --out \"验线报告\"",
+    "entryAttempts": 2,
+    "initialError": "spawnSync lceda-pro EPERM",
+    "retry": "按宿主单次审批流程重试同一条验线命令，未配置永久权限。",
+    "codexExit": 0,
+    "inputsUnchanged": true,
+    "originalMatches": 4,
+    "changed": [
+      "3",
+      "4"
+    ],
+    "issues": [
+      "W03",
+      "W04"
+    ],
+    "map": [
+      "1",
+      "2",
+      "4",
+      "3",
+      "5",
+      "6"
+    ],
+    "inputs": 18,
+    "manifestSha256": "998aab8921cc18ee9c25e7fee8cdcf6be963d1aa0646edf904449d165357695d",
+    "entryLinked": true,
+    "original": 1,
+    "moves": 2,
+    "candidate": 0,
+    "separate": 0,
+    "agrees": true,
+    "matching": 6,
+    "filesSha256": {
+      "assembly.csv": "373dbe2d44aa81349cb0e78bbb76e7214cc23caa4a33464a857267ccd9b070b3",
+      "candidate.csv": "373dbe2d44aa81349cb0e78bbb76e7214cc23caa4a33464a857267ccd9b070b3",
+      "index.html": "6ccbf3fea143c89e42e6fe987cd81040482771df0a1aad07797481345957f412",
+      "input.csv": "5e9d719c50d06b75141ee3745df7a3570797d3ade78202c141d7c2822ef9ec8f",
+      "result.json": "9eb156432d598d2c6515c39767ddf9e723a6302a2fdd046d7c410fb41ef6ccda"
+    }
+  },
+  "answerSummary": "固定主板 J2，在 J1 移动 W03 由 3 至 4，W04 由 4 至 3。原接 4/6，候选及装配表 6/6。回答注明未实测通断、供电或时序。",
+  "answerFileSha256": "5cc9382ce7194f93c926fff70c7de9865a45ed9f0b6407af6a0bc1cbcd282f76",
+  "result": "uart-live.json",
+  "check": "node qa/uart-trial.mjs check <folder>",
+  "limits": "只计一次 OpenAI 模型实跑。Codex 的答复和工具选择可能变化。入口运行次数只数 review.mjs，不包括读取说明与浏览器检查。为避免泄露本机信息，不提交终端原始日志。"
+}
