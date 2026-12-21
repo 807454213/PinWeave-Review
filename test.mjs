@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {scan, check, parseNet} from './judge.mjs';
 import {load} from './load.mjs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 const db=load(),run=(id,settings={},map,source=db)=>scan(source,id,settings,map);
 for(const [id,code,issue,lines] of [
  ['K7',1,'POWER_GND',[1,2]], ['M8',0,'OK',[1,2,3,4]], ['R2',3,'NO_RANGE',[2]],
@@ -69,5 +71,33 @@ test('wire evaluation is not keyed by case ID',()=>{
 });
 test('supply and ground conflicts use actual circuit facts',()=>{
  const r=run('K7');assert.equal(r.lines[0].b.net,'VCC');assert.equal(r.lines[1].a.net,'3V3');
- assert.equal(r.lines[1].b.net,'GND');assert.ok(check);
+ assert.equal(r.lines[1].b.net,'GND');
+});
+test('explicit pull states must correspond to the declared topology',()=>{
+ const d=structuredClone(db);d.sheets.Host4.R1[2].net='SDA';
+ const v=run('M8',{},undefined,d);assert.equal(v.code,3);assert.ok(v.pending.includes('PULL_EVIDENCE_R1'));
+ assert.equal(run('M8',{pullA:false}).lines[2].reason,'NO_PULLUP');
+ assert.equal(run('M8',{pullB:[3,3.3]}).lines[3].reason,'MULTI_PULLUP');
+});
+test('all four-wire input permutations agree with the frozen independent wiring',()=>{
+ for(const id of ['M8','K7','V4','R2']){
+   let count=0;
+   const ideal=db.retained[id]||[1,2,3,4];
+   for(let i=0;i<256;i++){
+     const map=[0,2,4,6].map(s=>1+((i>>s)&3));
+     if(new Set(map).size!==4)continue;
+     count++;const r=run(id,{},map);
+     if(id==='V4'){assert.equal(r.code,1);assert.equal(r.impossible,true)}
+     else if(id==='R2'){assert.notEqual(r.code,0);assert.equal(r.solution,null)}
+     else if(String(map)===String(ideal))assert.equal(r.code,0);
+     else {assert.deepEqual(r.solution,ideal);assert.equal(r.moves,map.filter((p,i)=>p!==ideal[i]).length)}
+   }
+   assert.equal(count,24);
+ }
+});
+test('CLI returns distinct statuses including malformed input',()=>{
+ for(const [arg,expected] of [['K7',1],['K7 --wire 2,1,3,4',0],['R2',3],['M8 --wire 1,2,3,9',2]]){
+   const proc=spawnSync(process.execPath,[fileURLToPath(new URL('run.mjs',import.meta.url)),...arg.split(' ')],{encoding:'utf8'});
+   assert.equal(proc.status,expected);if(expected!==2)assert.equal(JSON.parse(proc.stdout).code,expected);
+ }
 });

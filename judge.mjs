@@ -27,8 +27,9 @@ const within=(a,b)=>a[0]>=b[0]&&a[1]<=b[1];
 const codeOf=rows=>rows.some(l=>l.code===1)?1:rows.some(l=>l.code===3)?3:0;
 function compare(a,b,v){
  const x=a.role,y=b.role;
- if(!x || !y || !a.peers.length || !b.peers.length)return 'NO_EVIDENCE';
+ if(!x || !y)return 'NO_EVIDENCE';
  if((x==='ground'&&power(y))||(y==='ground'&&power(x)))return 'POWER_GND';
+ if(!a.peers.length || !b.peers.length)return 'NO_EVIDENCE';
  if(x==='ground'&&y==='ground')return 'OK';
  let source,limits;
  if(x==='supply'&&y==='load'){source=v.supply;limits=[v.accept]}
@@ -85,6 +86,12 @@ export function scan(db,id,changes={},wiring){
  };
  const a=get(c.a,'A'),b=get(c.b,'B'),old=get(c.before,'B');
  requireFact(a.length===b.length&&b.length===old.length,'针数不同');
+ // For these fixtures, verify both resistor endpoints in the actual exported circuit.
+ if(v.pullA)for(const [ref,role] of [['R1','clock'],['R2','data']]){
+   const resistor=db.sheets[c.a][ref], p=a.find(pin=>pin.role===role);
+   if(!resistor||resistor[1]?.net!=='3V3'||!p||resistor[2]?.net!==p.net||
+       !p.peers.includes(ref+'.2'))pending.push('PULL_EVIDENCE_'+ref);
+ }
  r.before=old;
  r.changed=b.filter((p,i)=>p.net!==old[i].net).map(p=>p.pin);
  const ctx={a,b,v},first=check(ctx,map);
@@ -92,8 +99,9 @@ export function scan(db,id,changes={},wiring){
  for(const l of first.lines)if(l.code===3)pending.push(l.reason);
  if([...a,...b].some(p=>!p.role||!p.peers.length))pending.push('NO_EVIDENCE');
  if(pending.length&&r.code===0)r.code=3;
+ if(pending.length)return {...r,pending:[...new Set(pending)]};
  if(r.code===0){r.moves=0;return r}
- if(pending.length || first.lines.some(l=>['OPEN','DUPLICATE'].includes(l.reason)))return r;
+ if(first.lines.some(l=>['OPEN','DUPLICATE'].includes(l.reason)))return r;
  let min=Infinity, options=[],unknown=false;
  for(const route of permutations(b.map(p=>p.pin))){
     r.examined++;

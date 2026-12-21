@@ -23,7 +23,7 @@
    <article aria-live="polite" id="result"></article>
   </section>
   <section class="lower">
-   <div class="caption"><h2>逐线证据</h2><span id="source"></span><button id="csv">接线表 CSV ↓</button></div>
+   <div class="caption"><h2>逐线证据</h2><span id="source"></span><button id="viewSheet">查看原理图</button><button id="csv">接线表 CSV ↓</button></div>
    <div id="rows"></div>
    <details id="conditions">
     <summary>输入依据与缺项测试</summary><div id="facts"></div>
@@ -36,5 +36,16 @@
   </section>
   <footer>根据嘉立创 EDA 网表和题设接口声明判定。接线前仍需核实模组规格、针 1、线束通断、上拉阻值及供电能力。<span>PinWeave　/　本地预览</span></footer>
 </main>
+<dialog id="modal" aria-labelledby="docTitle">
+ <div class="caption"><h2 id="docTitle">原理图取证</h2><button id="closeDoc">关闭 ×</button></div>
+ <div id="sheetNav"></div>
+ <div id="sheetInfo"></div>
+ <div class="crop" id="pageFrame">
+  <div><img id="sheetImg" alt=""></div>
+  <div><img id="peerImg" alt="同网端点"></div>
+ </div>
+ <div class="bar"><small id="sheetCaption"></small><button id="fit">查看整页</button></div>
+ <p id="digest"></p>
+</dialog>
 <script>/*APP*/</script>
 </body></html>

@@ -22,7 +22,7 @@ function choose(key){
 }
 function chart(r){
  if(r.blocked)return '<div class="blank">未建立针号映射<br>需要确认外设插合面与针 1 标记。</div>';
- const slim=matchMedia('(max-width:600px)').matches;
+ const slim=$('drawing').clientWidth<510;
  const w=slim?340:660, mid=w/2, step=slim?39:46;
  const y=n=>(slim?61:73)+(n-1)*step, h=y(r.lines.length)+(slim?28:35);
  const start=slim?84:145,end=w-start, f=slim?13:17;
@@ -47,7 +47,6 @@ function chart(r){
      text(at+sg*(slim?37:55),y(i)+5,pin?.net||'—','#fff',f,side?'start':'end');
    }
  }
- const bad=r.lines.filter(l=>l.code!==0);
  const order=[...r.lines].sort((a,b)=>a.code-b.code);
  for(const l of order){
    if(!l.b)continue;
@@ -63,8 +62,10 @@ function chart(r){
    rect(tagX-(slim?18:23),Y-11,slim?36:46,22,'#142b3b',color,6);
    text(tagX,Y+4,l.wire,color,slim?11:13);
    if(l.code){
-     s+='<circle cx="'+mid+'" cy="'+Y+'" r="12" fill="'+color+'" stroke="#112434" stroke-width="2"/>';
-     text(mid,Y+5,l.code===1?'×':'?','#1a2630',17);
+     const markX=l.b.pin===l.i?mid:end-(slim?23:37);
+     const markY=Y+(y(l.b.pin)-Y)*(l.b.pin===l.i?0:.965);
+     s+='<circle cx="'+markX+'" cy="'+markY+'" r="12" fill="'+color+'" stroke="#112434" stroke-width="2"/>';
+     text(markX,markY+5,l.code===1?'×':'?','#1a2630',17);
    }
  }
  return s+'</svg>';
@@ -95,7 +96,7 @@ function renderDetail(r,orig){
    data=adapted?pair:'主板 '+volt(v.supply)+'　外设 '+volt(v.accept);
    if(adapted)action='<button class="cta" id="back">对照原接线</button>';
  }else if(issue==='VOLTAGE'){
-   tag='仅换线无解';title=low?'供电不足，换线无解':'供电过高，换线无解';
+   tag='电压冲突 · 禁止直插';title=low?'供电不足，换线无解':'供电过高，换线无解';
    note=low?'主板最高 '+v.supply[1]+' V，低于外设下限 '+v.accept[0]+' V。更换兼容模块或重新设计供电。':'主板最低 '+v.supply[0]+' V，超过外设上限 '+v.accept[1]+' V。不要直接接入。';
    why='主板 '+volt(v.supply)+' → 外设 '+volt(v.accept);
    data='已检查 '+r.examined+' 种排列。无可复验的接法。';
@@ -103,7 +104,7 @@ function renderDetail(r,orig){
    tag=errors.length+' 根冲突 · 禁止直插';
    const powerFault=issue==='POWER_GND';
    title=powerFault?'电源与地接反':'UART 收发脚错位';
-   note=errors.map(l=>l.wire+' 把 '+l.a.net+' 接到 '+l.b.net).join('，')+'。'+(powerFault?'请用转接线，切勿翻转插头。':'输出对输出，另一根线缺少驱动。');
+   note=errors.map(l=>l.wire+' 把 '+l.a.net+' 接到 '+l.b.net).join('，')+'。'+(powerFault?(orig.map[0]===1?'须用转接线，切勿翻转插头。':'请检查转接线的端子顺序。'):'输出对输出，另一根线缺少驱动。');
    if(orig.solution){
      why='外设端对调 '+changes+' 脚';data=pair;
      action='<button id="apply" class="cta">换位并复验 →</button><small>已比较 '+orig.examined+' 种排列，最少移动 '+orig.moves+' 个端子。</small>';
@@ -114,6 +115,7 @@ function renderDetail(r,orig){
  if(missingSource&&!r.blocked){
    why='待补证据';data=[!v.sourceB?'准确型号及资料版本':'',v.pullB==null?'外设板载上拉情况':''].filter(Boolean).join('、')+'。未给出转接结论。';
    if(issue==='VOLTAGE'){tag='电压冲突';title=low?'主板供电不足':'主板供电过高'}
+   if(issue==='POWER_GND')note='供电与地存在已知错配。资料补齐前，不能确认转接方案。';
  }
  if(!r.blocked && c.settings?.accept===null && !missingSource){
    action='<select aria-label="更换假定受电范围" id="volts">'+['缺少受电范围','假设 3.0–3.6 V','假设 4.75–5.25 V'].map((t,i)=>'<option value="'+i+'" '+(i===(v.accept?(v.accept[0]===3?1:2):0)?'selected':'')+'>'+t+'</option>').join('')+'</select>';
@@ -145,7 +147,7 @@ function render(){
  $('state').textContent=(r.blocked?'映射待核':adapted?'转接后 · 独立复验':'原接线')+(acceptOverride?'　/　假设对照':'')+'　'+id;
  $('restore').disabled=!adapted;
  $('drawing').innerHTML=chart(r);
- $('legend').innerHTML=[1,3,0].filter(j=>r.lines.some(l=>l.code===j)).map(j=>'<span><i style="background:'+colors[j]+'"></i>'+['相符','冲突','','待核'][j]+' '+r.lines.filter(l=>l.code===j).length+'</span>').join('');
+ $('legend').innerHTML=!vetted(r)?'<span>资料未齐 · 不放行</span>':[1,3,0].filter(j=>r.lines.some(l=>l.code===j)).map(j=>'<span><i style="background:'+colors[j]+'"></i>'+['相符','冲突','','待核'][j]+' '+r.lines.filter(l=>l.code===j).length+'</span>').join('');
  $('delta').textContent=r.blocked?'视角未知':r.changed.length?'外设变更针号 '+r.changed.join('、'):'外设针序无变化';
  renderDetail(r,orig);
  $('source').textContent=c.a+' → '+c.b;
@@ -168,7 +170,23 @@ function download(ext,type,s){
 }
 on('four',()=>choose('K7'));on('six',()=>choose('U6'));on('restore',restore);on('clear',()=>choose(id));
 on('save',()=>download('json','application/json',JSON.stringify(record,null,2)));
-on('csv',()=>download('csv','text/csv','\uFEFF线号,主板,网络A,外设,网络B,判定\r\n'+after.lines.map(l=>[l.wire,l.a.ref+'.'+l.i,l.a.net,l.b.ref+'.'+l.b.pin,l.b.net,names[l.reason]].join(',')).join('\r\n')));
+on('csv',()=>download('csv','text/csv','\uFEFF线号,主板,网络A,外设,网络B,逐线判定,整束,待核项,受电范围,题号,接法,假设对照\r\n'+after.lines.map(l=>[l.wire,l.a.ref+'.'+l.i,l.a.net,l.b.ref+'.'+l.b.pin,l.b.net,names[l.reason],['符合题设','冲突','','待核'][after.code],after.pending.join('|'),volt(after.v.accept),id,adapted?'转接复验':'原接',acceptOverride?'是':'否'].join(',')).join('\r\n')));
 for(const k of flags)$(k).onchange=()=>{adapted=false;render()};
-matchMedia('(max-width:600px)').addEventListener('change',()=>{$('drawing').innerHTML=chart(after)});
+function vetted(r){return !r.blocked && !!r.v.sourceB}
+function showSheet(pos){
+ const c=db.cases[id], names=[c.a,c.before,c.b], k=names[pos];
+ $('sheetNav').innerHTML=['主板','原外设','候选外设'].map((t,i)=>'<button aria-pressed="'+(i===pos)+'">'+t+' · '+names[i]+'</button>').join('');
+ Array.from($('sheetNav').children).forEach((b,i)=>b.onclick=()=>showSheet(i));
+ $('peerImg').src=$('sheetImg').src='data:image/png;base64,'+images[k];
+ $('sheetImg').alt=k+' 原理图 P1，接口和同网端点';
+ const pairs=Object.values(db.sheets[k][pos===0?'J2':'J1']);
+ $('sheetInfo').textContent=pairs.map(p=>p.ref+'.'+p.pin+' '+p.net).join('　');
+ $('sheetCaption').textContent=k+' / P1　嘉立创 EDA 原图';
+ $('digest').textContent='网表 SHA-256　'+db.records[k].netSha256;
+ $('pageFrame').className='crop';$('fit').textContent='查看整页';
+}
+on('viewSheet',()=>{showSheet(2);$('modal').showModal()});
+on('closeDoc',()=>$('modal').close());
+on('fit',()=>{$('fit').textContent=$('pageFrame').classList.toggle('crop')?'查看整页':'放大针脚'});
+new ResizeObserver(()=>{if(after)$('drawing').innerHTML=chart(after)}).observe($('drawing'));
 render();
