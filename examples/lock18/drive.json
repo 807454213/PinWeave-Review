@@ -1,0 +1,158 @@
+{
+  "components": {
+    "X41": {
+      "props": {
+        "Designator": "X41"
+      },
+      "pinInfoMap": {
+        "D20": {
+          "number": "D20",
+          "net": "VDD_IN"
+        },
+        "B01": {
+          "number": "B01",
+          "net": "RTN"
+        },
+        "D22": {
+          "number": "D22",
+          "net": "SIG_2"
+        },
+        "D23": {
+          "number": "D23",
+          "net": "SIG_3"
+        },
+        "D24": {
+          "number": "D24",
+          "net": "SIG_4"
+        },
+        "D25": {
+          "number": "D25",
+          "net": "SIG_5"
+        },
+        "D26": {
+          "number": "D26",
+          "net": "SIG_6"
+        },
+        "D27": {
+          "number": "D27",
+          "net": "SIG_7"
+        },
+        "D28": {
+          "number": "D28",
+          "net": "SIG_8"
+        },
+        "D29": {
+          "number": "D29",
+          "net": "SIG_9"
+        },
+        "D30": {
+          "number": "D30",
+          "net": "SIG_10"
+        },
+        "D31": {
+          "number": "D31",
+          "net": "SIG_11"
+        },
+        "D32": {
+          "number": "D32",
+          "net": "SIG_12"
+        },
+        "D33": {
+          "number": "D33",
+          "net": "SIG_13"
+        },
+        "D34": {
+          "number": "D34",
+          "net": "SIG_14"
+        },
+        "D35": {
+          "number": "D35",
+          "net": "SIG_15"
+        },
+        "B1": {
+          "number": "B1",
+          "net": "RTN"
+        },
+        "D37": {
+          "number": "D37",
+          "net": "SIG_17"
+        }
+      }
+    },
+    "U2": {
+      "props": {
+        "Designator": "U2"
+      },
+      "pinInfoMap": {
+        "C9": {
+          "number": "C9",
+          "net": "VDD_IN"
+        },
+        "X7": {
+          "number": "X7",
+          "net": "RTN"
+        },
+        "M9": {
+          "number": "M9",
+          "net": "SIG_2"
+        },
+        "M10": {
+          "number": "M10",
+          "net": "SIG_3"
+        },
+        "M11": {
+          "number": "M11",
+          "net": "SIG_4"
+        },
+        "M12": {
+          "number": "M12",
+          "net": "SIG_5"
+        },
+        "M13": {
+          "number": "M13",
+          "net": "SIG_6"
+        },
+        "M14": {
+          "number": "M14",
+          "net": "SIG_7"
+        },
+        "M15": {
+          "number": "M15",
+          "net": "SIG_8"
+        },
+        "M16": {
+          "number": "M16",
+          "net": "SIG_9"
+        },
+        "M17": {
+          "number": "M17",
+          "net": "SIG_10"
+        },
+        "M18": {
+          "number": "M18",
+          "net": "SIG_11"
+        },
+        "M19": {
+          "number": "M19",
+          "net": "SIG_12"
+        },
+        "M20": {
+          "number": "M20",
+          "net": "SIG_13"
+        },
+        "M21": {
+          "number": "M21",
+          "net": "SIG_14"
+        },
+        "M22": {
+          "number": "M22",
+          "net": "SIG_15"
+        },
+        "M24": {
+          "number": "M24",
+          "net": "SIG_17"
+        }
+      }
+    }
+  }
+}

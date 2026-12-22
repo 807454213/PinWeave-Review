@@ -1,0 +1,158 @@
+{
+  "components": {
+    "J8": {
+      "props": {
+        "Designator": "J8"
+      },
+      "pinInfoMap": {
+        "A1": {
+          "number": "A1",
+          "net": "AUX_3V3"
+        },
+        "A02": {
+          "number": "A02",
+          "net": "GND"
+        },
+        "A3": {
+          "number": "A3",
+          "net": "IO_2"
+        },
+        "A4": {
+          "number": "A4",
+          "net": "IO_3"
+        },
+        "A5": {
+          "number": "A5",
+          "net": "IO_4"
+        },
+        "A6": {
+          "number": "A6",
+          "net": "IO_5"
+        },
+        "A7": {
+          "number": "A7",
+          "net": "IO_6"
+        },
+        "A8": {
+          "number": "A8",
+          "net": "IO_7"
+        },
+        "A9": {
+          "number": "A9",
+          "net": "IO_8"
+        },
+        "A10": {
+          "number": "A10",
+          "net": "IO_9"
+        },
+        "A11": {
+          "number": "A11",
+          "net": "IO_10"
+        },
+        "A12": {
+          "number": "A12",
+          "net": "IO_11"
+        },
+        "A13": {
+          "number": "A13",
+          "net": "IO_12"
+        },
+        "A14": {
+          "number": "A14",
+          "net": "IO_13"
+        },
+        "A15": {
+          "number": "A15",
+          "net": "IO_14"
+        },
+        "A16": {
+          "number": "A16",
+          "net": "IO_15"
+        },
+        "A17": {
+          "number": "A17",
+          "net": "GND"
+        },
+        "A18": {
+          "number": "A18",
+          "net": "IO_17"
+        }
+      }
+    },
+    "U8": {
+      "props": {
+        "Designator": "U8"
+      },
+      "pinInfoMap": {
+        "C9": {
+          "number": "C9",
+          "net": "AUX_3V3"
+        },
+        "X7": {
+          "number": "X7",
+          "net": "GND"
+        },
+        "M9": {
+          "number": "M9",
+          "net": "IO_2"
+        },
+        "M10": {
+          "number": "M10",
+          "net": "IO_3"
+        },
+        "M11": {
+          "number": "M11",
+          "net": "IO_4"
+        },
+        "M12": {
+          "number": "M12",
+          "net": "IO_5"
+        },
+        "M13": {
+          "number": "M13",
+          "net": "IO_6"
+        },
+        "M14": {
+          "number": "M14",
+          "net": "IO_7"
+        },
+        "M15": {
+          "number": "M15",
+          "net": "IO_8"
+        },
+        "M16": {
+          "number": "M16",
+          "net": "IO_9"
+        },
+        "M17": {
+          "number": "M17",
+          "net": "IO_10"
+        },
+        "M18": {
+          "number": "M18",
+          "net": "IO_11"
+        },
+        "M19": {
+          "number": "M19",
+          "net": "IO_12"
+        },
+        "M20": {
+          "number": "M20",
+          "net": "IO_13"
+        },
+        "M21": {
+          "number": "M21",
+          "net": "IO_14"
+        },
+        "M22": {
+          "number": "M22",
+          "net": "IO_15"
+        },
+        "M24": {
+          "number": "M24",
+          "net": "IO_17"
+        }
+      }
+    }
+  }
+}

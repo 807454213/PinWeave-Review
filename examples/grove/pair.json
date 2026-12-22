@@ -1,0 +1,37 @@
+{
+  "id": "QT Py RP2040 → Grove SHT31",
+  "scope": "公开板图的转接线审图练习。两端插座机械规格不同，初始同号线表为故意设置的错误假设。仅核对 3.3 V 标称点，假定主板未额外启用上拉。复验表取自两份 PCB 焊盘记录和功能对应关系，未测量成品线缆。",
+  "a": {
+    "netlist": "../qwiic/qt.json",
+    "ref": "CONN1",
+    "view": "QT Py RP2040 的 JST_SH4_SKINNY 封装焊盘号，不含 MT1/MT2。按 1 脚标记核对。",
+    "source": "Adafruit QT Py RP2040 PCB 5b6ebd1，STEMMA QT 的 I2C1",
+    "contracts": {
+      "GND": {"role":"ground","signal":"common","via":["U1.2"]},
+      "+3V3": {"role":"supply","signal":"QT_POWER","drive":[3.3,3.3],"via":["U1.5"]},
+      "SDA1": {"role":"bus","signal":"I2C.DATA","accept":[3.3,3.3],"pull":false,"via":["IC2.34"]},
+      "SCL1": {"role":"bus","signal":"I2C.CLOCK","accept":[3.3,3.3],"pull":false,"via":["IC2.35"]}
+    }
+  },
+  "b": {
+    "netlist": "sht31.json",
+    "ref": "J1",
+    "view": "Grove 2.0 mm 插座 J1 封装焊盘号，不含 SS1/SS2。按 1 脚标记核对。",
+    "source": "Seeed Studio Grove Temp & Humi Sensor (SHT31) v1.0，Eagle 原理图第 1 页，R3/R4 为 10 kΩ",
+    "contracts": {
+      "GND": {"role":"ground","signal":"common","via":["U1.8"]},
+      "VCC": {"role":"load","signal":"QT_POWER","accept":[3.3,3.3],"via":["U1.5","R3.1","R4.2"]},
+      "SDA": {"role":"bus","signal":"I2C.DATA","accept":[3.3,3.3],"pull":[3.3,3.3],"via":["U1.1","R4.1"],
+        "proof":[{"ref":"R4","pin":"2","net":"VCC"}]},
+      "SCL": {"role":"bus","signal":"I2C.CLOCK","accept":[3.3,3.3],"pull":[3.3,3.3],"via":["U1.4","R3.2"],
+        "proof":[{"ref":"R3","pin":"1","net":"VCC"}]}
+    }
+  },
+  "wires": [
+    {"id":"A-01","a":"1","b":"1"},
+    {"id":"A-02","a":"2","b":"2"},
+    {"id":"A-03","a":"3","b":"3"},
+    {"id":"A-04","a":"4","b":"4"}
+  ],
+  "recheck":["4","3","2","1"]
+}

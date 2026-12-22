@@ -1,0 +1,76 @@
+{
+  "a": {
+    "url": "https://raw.githubusercontent.com/adafruit/Adafruit-QT-Py-RP2040-PCB/5b6ebd1661fd5250b4f60bdba14d5c475259b7f4/Adafruit%20QT%20Py%20RP2040.brd",
+    "sha256": "37043a6cc669c9ba29413a4c00e33724d1de67b6b3cc9f2759a8b3d5101437e2",
+    "ref": "CONN1",
+    "checkedPads": 8,
+    "port": [
+      {
+        "pad": "1",
+        "net": "GND",
+        "function": "ground"
+      },
+      {
+        "pad": "2",
+        "net": "+3V3",
+        "function": "power"
+      },
+      {
+        "pad": "3",
+        "net": "SDA1",
+        "function": "data"
+      },
+      {
+        "pad": "4",
+        "net": "SCL1",
+        "function": "clock"
+      }
+    ]
+  },
+  "b": {
+    "url": "https://files.seeedstudio.com/wiki/Grove-TempAndHumi_Sensor-SHT31/res/Grove-TempAndHumi_Sensor-SHT31-v1.0_Schematics.zip",
+    "sha256": "4b6a878428ddab4c43e75869b51ab2c794fce2e46d19815530a794ac7fe1fc34",
+    "ref": "J1",
+    "checkedPads": 12,
+    "port": [
+      {
+        "pad": "1",
+        "net": "SCL",
+        "function": "clock"
+      },
+      {
+        "pad": "2",
+        "net": "SDA",
+        "function": "data"
+      },
+      {
+        "pad": "3",
+        "net": "VCC",
+        "function": "power"
+      },
+      {
+        "pad": "4",
+        "net": "GND",
+        "function": "ground"
+      }
+    ]
+  },
+  "pins": [
+    {
+      "a": "1",
+      "b": "4"
+    },
+    {
+      "a": "2",
+      "b": "3"
+    },
+    {
+      "a": "3",
+      "b": "2"
+    },
+    {
+      "a": "4",
+      "b": "1"
+    }
+  ]
+}

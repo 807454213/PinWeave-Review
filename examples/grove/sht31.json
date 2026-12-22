@@ -1,0 +1,105 @@
+{
+  "origin": {
+    "format": "EAGLE XML / selected pad projection",
+    "url": "https://files.seeedstudio.com/wiki/Grove-TempAndHumi_Sensor-SHT31/res/Grove-TempAndHumi_Sensor-SHT31-v1.0_Schematics.zip",
+    "sha256": "f27cd9c0b1129e8dae33849f6729d21d16477955fbe45501648c42076ed11c99"
+  },
+  "components": {
+    "J1": {
+      "props": {
+        "Designator": "J1",
+        "device": "GROVE-CONNECTOR-SMD",
+        "value": "SMD Grove;4P-2.0-90D;320110032"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "1",
+          "net": "SCL"
+        },
+        "2": {
+          "number": "2",
+          "name": "2",
+          "net": "SDA"
+        },
+        "3": {
+          "number": "3",
+          "name": "3",
+          "net": "VCC"
+        },
+        "4": {
+          "number": "4",
+          "name": "4",
+          "net": "GND"
+        }
+      }
+    },
+    "U1": {
+      "props": {
+        "Designator": "U1",
+        "device": "SENSOR-SHT3X-DIS",
+        "value": "SHT31"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "SDA",
+          "net": "SDA"
+        },
+        "4": {
+          "number": "4",
+          "name": "SCL",
+          "net": "SCL"
+        },
+        "5": {
+          "number": "5",
+          "name": "VDD",
+          "net": "VCC"
+        },
+        "8": {
+          "number": "8",
+          "name": "VSS",
+          "net": "GND"
+        }
+      }
+    },
+    "R3": {
+      "props": {
+        "Designator": "R3",
+        "device": "RES",
+        "value": "10k"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "1",
+          "net": "VCC"
+        },
+        "2": {
+          "number": "2",
+          "name": "2",
+          "net": "SCL"
+        }
+      }
+    },
+    "R4": {
+      "props": {
+        "Designator": "R4",
+        "device": "RES",
+        "value": "10k"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "1",
+          "net": "SDA"
+        },
+        "2": {
+          "number": "2",
+          "name": "2",
+          "net": "VCC"
+        }
+      }
+    }
+  }
+}

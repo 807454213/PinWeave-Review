@@ -33,6 +33,7 @@ function modified(label,edit,code=1){
 }
 const uart=run('uart',['examples/uart.json'],1,skill);
 const atlas=run('atlas',['examples/atlas16/接线记录.json'],1,skill);
+const grove=run('grove',['examples/grove/pair.json'],1,skill);
 function dualCase(label,change,code){
   const base=join(root,'examples/dual-feed');
   const spec=load(join(base,'pair.json'));
@@ -61,6 +62,13 @@ const rejected=dualCase('rejected',s=>{
   s.wires[0].b='3';s.wires[2].b='1';
 },1);
 const overlap=dualCase('overlap',s=>{s.a.contracts.USB_OUT.drive=[3.3,3.5]},3);
+const lockedTable=dualCase('locked-table',(s,a)=>{
+  // Two pads on one rail. Swapping them is electrically equivalent but
+  // violates the specified fixed terminal on the orange wire.
+  s.id='固定脚位校核';s.scope='同一电源重复引出，橙线固定在 2 脚。';
+  a.P9.pinInfoMap[3].net='LDO_OUT';
+  s.wires[1].locked=true;s.recheck=['1','3','2'];
+},0);
 const wrong=modified('wrong',s=>{
   s.wires.forEach((w,i)=>{w.b=s.recheck[i]});
   s.recheck=['1','2','3','4','5','6'];
@@ -90,7 +98,8 @@ const controls=[
   [run('duplicate',['D6','--wire','1,2,3,4,5,5'],1),'端子重复占用','重占 2'],
   [modified('view',s=>{delete s.b.view},3),'针号基准不足','未绘制线序图'],
   [modified('draft',s=>{delete s.wires},3),'尚未确认实际线序','未绘制线序图'],
-  [modified('locked',s=>{s.wires[2].locked=true}),'锁定端子阻止换位','已锁定']
+  [modified('locked',s=>{s.wires[2].locked=true}),'锁定端子阻止换位','已锁定'],
+  [run('lock-move',['check',join(work,'locked.json'),'--wire','1,2,4,3,5,6'],1),'锁定脚位与清单不符','锁定在 J1.3，本次为 J1.4']
 ];
 const qt=run('qt',['check','examples/qwiic/pair.json'],0);
 const errors=[];
@@ -106,7 +115,7 @@ async function inspect(browser,width,height){
  const shot=async(name,full=false)=>{
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'横向溢出 '+width+' '+name);
    assert.deepEqual(errors,[]);
-   if([1440,390].includes(width)||['uart','labels','atlas'].includes(name))await page.screenshot({path:join(work,width+'-'+name+'.png'),fullPage:full});
+   if([1440,390].includes(width)||['uart','labels','atlas','grove','grove-assembly','lock-move','locked-table-top'].includes(name))await page.screenshot({path:join(work,width+'-'+name+'.png'),fullPage:full});
  };
  async function download(selector,file){
    const wait=page.waitForEvent('download');
@@ -142,6 +151,20 @@ async function inspect(browser,width,height){
  await click('#sources');await has('#sourcesBody','3 脚 · RX → TX');await has('#sourcesBody','清单 SHA-256');
  await open(wrong);await has('#warnings','装配表不一致');await has('#decision','原接符合声明');
  await click('[data-mode=assembly]');await has('#decision','装配表未通过');await shot('wrong');
+ await open(lockedTable);await has('#warnings','装配表不一致');await has('#decision','原接符合声明');
+ await click('[data-mode=assembly]');await has('#decision','装配表未通过');await has('#decision','仅看单线相符 3 / 3');
+ await has('.joined','锁定冲突 · orange');await has('#focus','锁定在 CN4.2，本次为 CN4.3');
+ await shot('locked-table-top');
+ await click('#issues');await has('#total','2 / 3');await click('[data-line="1"]');await has('.expand','锁定在 CN4.2');
+ assert.ok((await download('#csv')).includes('LOCK_VIOLATION'));
+ await shot('locked-table');
+ await open(grove);await has('#decision','4 根线冲突');await has('#decision','最少移动 4 个端子');
+ await has('#focus','CONN1.1');await has('#focus','J1.1');await shot('grove');
+ await click('#decision .action');await has('#decision','候选接法符合声明');await has('#decision','4 / 4');
+ await has('#focus','J1.4');await shot('grove-candidate');
+ await click('#decision .action');await has('#decision','独立复验通过');await has('#decision','4 / 4');
+ await shot('grove-assembly');
+ assert.equal(await download('#csv'),read(join(grove.out,'assembly.csv')));
  await open(sharedTable);await has('#decision','原接符合声明');await has('#warnings','装配表不一致');
  await click('[data-mode=assembly]');await has('#decision','装配表未通过');await has('.joined','电源并接');
  await has('.joined','orange + red + brown');await has('.joined','CN4.2、CN4.4');
@@ -176,6 +199,11 @@ async function inspect(browser,width,height){
  for(const [c,hint,detail] of controls){
    await open(c);await has('#decision',hint);await has('main',detail);
    assert.equal(await el('[data-mode=candidate],[data-mode=trial],[data-mode=assembly]').count(),0);
+   if(c.label==='lock-move'){
+     await has('#warnings','--wire');await has('#context','指定线序退出码 1');
+     await has('.b.bad .info','锁定冲突');
+     assert.ok(await el('.b.bad .info .name').evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+   }
    if(c.label==='dual'){
      await has('#decision','仅看单线相符 3 / 3');
      await has('#decision','已提供装配表');await has('#decision','未执行复验');
@@ -189,7 +217,7 @@ async function inspect(browser,width,height){
  await open(qt);await has('#decision','同进程核对相符');await click('[data-mode=assembly]');
  await has('#decision','未另起进程');await shot('qwiic');
  assert.deepEqual(errors,[]);
- console.log(width+' × '+height+' 通过，'+(controls.length+6)+' 份离线报告');
+ console.log(width+' × '+height+' 通过，'+(controls.length+8)+' 份离线报告');
  await page.close();
 }
 (async()=>{

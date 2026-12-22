@@ -10,6 +10,8 @@ out/
 /export-host/
 /ports-draft.json
 /shared-report/
+/grove-report/
+/lock18-report/
 .venv/
 *.log
 .ruff_cache/

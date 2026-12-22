@@ -2,13 +2,13 @@
 
 换了外设，原线束还能用吗？线序镜读取两端的嘉立创 EDA 网表，用工程师提供的针号基准、接口约定和实际线序逐线核对。它标出冲突线号、同网端点和电压，计算固定主板端时最少要移动几个外设端子。资料不足时保留待核项。
 
-[目标验收表](目标验收表.md) · [六针清单](examples/uart.json) · [Atlas16](examples/atlas16/README.md) · [公开板图与手册](examples/qwiic/README.md) · [项目内技能](.agents/skills/pinweave-check/SKILL.md) · [模型实测与重放](qa/README.md)
+[目标验收表](目标验收表.md) · [六针清单](examples/uart.json) · [Atlas16](examples/atlas16/README.md) · [Qwiic OLED](examples/qwiic/README.md) · [Grove 转接](examples/grove/README.md) · [项目内技能](.agents/skills/pinweave-check/SKILL.md) · [模型实测与重放](qa/README.md)
 
 ## 先看六针 UART 改版
 
 **固定主板 J2，外设 J1 的 3、4 脚在改版后互换。** 同号直连使 W03 两端都是 TX、W04 两端都是 RX。线序镜给出最少移动两个 B 端端子的方案，保留原接冲突和复验结果。无需模型密钥或 npm 依赖。
 
-1. 安装 [Node.js](https://nodejs.org/zh-cn/download) 和 [Git](https://git-scm.com/downloads)。以下命令在 Windows、Node.js 24.16.0 和 PowerShell 下验证。已有源码时直接进入含 `run.mjs` 的目录。
+1. 安装 [Node.js](https://nodejs.org/zh-cn/download) 和 [Git](https://git-scm.com/downloads)。下文使用 Windows、Node.js 24.16.0 和 PowerShell。已有源码时直接进入含 `run.mjs` 的目录。
 2. 取得仓库并运行离线案例。私有开发期间需要仓库访问权限。首次运行不需要专业版编辑器。每次导出使用一个**尚不存在**的新目录。
 
 ```powershell
@@ -30,7 +30,9 @@ node run.mjs check examples/uart.json --wire 1,2,4,3,5,6
 node run.mjs V6
 node run.mjs R2
 node run.mjs check examples/qwiic/pair.json
+node run.mjs check examples/grove/pair.json
 node run.mjs check examples/dual-feed/pair.json --out shared-report
+node .agents/skills/pinweave-check/scripts/review.mjs examples/lock18/接线记录.json --out lock18-report
 ```
 
 | 场景 | 退出码 | 如何核对 |
@@ -41,7 +43,9 @@ node run.mjs check examples/dual-feed/pair.json --out shared-report
 | V6 过压 | 1 | W02 的驱动范围超出受电范围，换线无解 |
 | R2 缺电压资料 | 3 | `pending` 列出缺项，暂缓接线 |
 | QT Py RP2040 → Qwiic Micro OLED | 0 | 在 3.3 V 标称点和指定上拉条件下 4/4 相符，见[原图和工作假设](examples/qwiic/README.md) |
+| QT Py RP2040 → Grove SHT31 | 1 | 假设同号转接，四线全错。固定 CONN1，J1 依次改接 4、3、2、1，复验 0。见[两份 PCB 与原理图的 20 个焊盘对照](examples/grove/README.md) |
 | [双路供电并接练习](examples/dual-feed/README.md) | 1 | 单看三根线都相符。子板的 CN4.2 和 CN4.3 同属 VIN，orange 和 red 把不同电源接在一起。打开 `shared-report/index.html` 核对两个输出范围 |
+| 18 针，原接正确但装配表移动了锁定端子 | 0 | 原接 18/18。装配表调换 X41 的 B01 和 B1，另进程退出 1，`agrees=false`。见[锁定实测](evidence/codex-lock.json) |
 
 ## 读报告与独立复验
 
@@ -84,6 +88,8 @@ node .agents/skills/pinweave-check/scripts/review.mjs examples/uart.json --live 
 
 在[六针实测记录](evidence/codex-model.json)中，OpenAI `gpt-6.3-astra` 通过 Codex CLI 0.179.0 自动选择了这项技能。验线命令在 Windows 首次遇到进程限制，按宿主单次审批重试后完成。原接 4/6，另进程复验 6/6，18 个输入文件未变化。该次使用已知工程，详见[新目录复跑步骤和证据范围](qa/README.md)。
 
+[另一组自然语言实测](evidence/codex-grove.json)使用两份公开板图的接口摘录。原接冲突 4 处，模型选用项目技能算出四个 B 端的新位置。按事先从两份 PCB 网络整理的装配表另起进程复验，4/4 相符。这次没有启动 EDA，实际线缆和上拉状态未测量。
+
 主干的 [.agents/skills/pinweave-check](.agents/skills/pinweave-check/SKILL.md) 是唯一技能入口。在本仓库打开 Codex，或从主干给**已有的外部项目目录**接入一次。外部项目可以包含本地 EDA 工程、接线记录和其它文件。
 
 ```powershell
@@ -124,15 +130,17 @@ Windows PowerShell 可能把外部程序非零状态统一显示为 1，应用�
 
 [Atlas16 的桌面实测记录](evidence/codex-desktop.json)来自一个单独的 Codex 侧栏会话。先确认空目录，再将这个工作目录接入主干，放入两张全新原理图和接线记录。验线只问一次，未点名技能、命令或权限。Codex 自动选中 `pinweave-check`，实时读取 MotionControl 和 SensorHead。固定 CN48 后，P27 有 5 根错线，原接返回 1。候选和预先给定的独立装配表均为 16/16，返回 0。
 
-两次采集的源工程与网表内容摘要均相同。各隔离副本的原始导出摘要不同。桌面端本次没有权限拦截，权限重试仅在上方三次 CLI 测试中观察到。该例只验证声明范围内的原理图和线序，没有实物换线或上电。
+两次采集的源工程与网表内容摘要均相同。各隔离副本的原始导出摘要不同。桌面端本次没有权限拦截，仅在 CLI 自动验收中观察到权限重试。该例只验证声明范围内的原理图和线序，没有实物换线或上电。
 
 ### 反例验收
+
+**原接合格也要查装配表。** 打开 `lock18-report/index.html`，切到“装配表”。K17 必须接 X41.B01，表中列为 B1。K28 的脚位也不同。虽然两脚同属 RTN，K17 的锁定条件仍然被违反。保留当前接线，先更正装配记录再复验。[测试程序](lock18.test.mjs)在临时副本内修订这两项，并确认复验恢复为 0。
 
 **电源并接且装配表不可复验。** [三线案例的自然语言实跑](evidence/codex-dual.json)使用去掉练习说明的两份网表与清单。第一次模型额外改写了页面。补上停止原因、报告一致性检查和技能约束后，同题新目录复测保留原始三份文件。原接 1，已给表但未执行复验。详见[复跑条件和前后结果](qa/README.md)。
 
 修复前，原接正确时会漏查装配表，输入里出现 `EPERM` 也可能误触发权限提示。现在原接与装配表分别核对，权限判断依据操作系统错误码或复验进程的权限标记。
 
-[本轮 Codex 记录](evidence/codex-controls.json)使用同一个 Atlas16 练习工程的三个隔离副本，按顺序各问一次。三次均自动选中项目技能。提示未指定命令、技能名或权限处理。上方三项新工程测试和桌面测试保留各自运行时的源码摘要。
+[此前的 Codex 反例记录](evidence/codex-controls.json)使用同一个 Atlas16 练习工程的三个隔离副本，按顺序各问一次。三次均自动选中项目技能。提示未指定命令、技能名或权限处理。上方三项新工程测试和桌面测试保留各自运行时的源码摘要。
 
 | 输入或环境 | 原接 | 独立装配表 | 结论 |
 | --- | --- | --- | --- |
@@ -153,6 +161,8 @@ node run.mjs inspect eda/PinWeave-Bench-1221.eprj3 --live --sheet Host4 --ref J2
 ```
 
 路径和位号都可替换。`inspect` 省略 `--ref` 会列出全部位号。JSON 需为专业版 JLCEDA 网表结构，包含 `components`、`props.Designator` 和 `pinInfoMap` 下的 `number`、`net`。保留原始字符串脚号，如 `01`、`1`、`A12`。两份网表本身不含实际线束和电气约定，第二条只输出 `draft` 和缺项，退出 3。第三条从本机工程实时导出，还会保存原始 netlist.json。再次运行请换新目录。
+
+**大网表优先指定 `--ref`。** 程序为每个网络建立一份索引，访问某个端子时才展开它的同网端点。选定连接器仍保留全部同网证据。省略位号会导出每个端子的完整列表，大面积共地时文件可能很大。可运行 `node qa/large-net.mjs 2400` 做[本机对照](qa/README.md)。
 
 ### 2. 填接口清单
 
@@ -175,8 +185,10 @@ node run.mjs check --live --a eda/PinWeave-Bench-1221.eprj3 --sheet-a Host4 --re
 | `contracts` | 用各自网表中的**完整网名**作键。同一用途填同一 `signal`。`role` 按 ground↔ground、supply↔load、out↔in、bus↔bus 配对 |
 | `drive`、`accept`、`pull` | 电压单位 V，填闭区间 [最小值, 最大值]。输出与电源给 drive，输入、受电及总线给 accept。bus 两侧各声明 pull 为区间或明确无上拉的 false。未知、双侧或两端都无上拉须核实 |
 | `via`、`proof` | 可列出必需的同网端点如 `["U7.12"]`，以及其它须核实的 `{ref,pin,net}` 记录。程序核对实际网络。每个被验端子至少要有一个同网端点 |
-| `wires` | 实际线表，每条含唯一文本 `id`、`a`、`b` 针号和可选的 `locked:true`。A 固定。B 端空接填 null。`--wire` 按此数组顺序覆盖 B 端，用英文逗号分隔，缺线写 `-` |
+| `wires` | 实际线表，每条含唯一文本 `id`、`a`、`b` 针号。A 固定。`locked:true` 还固定该线在清单中的 B 端。空接填 null。`--wire` 按数组顺序给出本次检查的 B 端，英文逗号分隔，缺线写 `-` |
 | `recheck` | 可选。按 wires 顺序填写另有依据的 B 端针号数组。每项为整数或非空字符串，不含逗号，不用 `-`、null 或空白占位。无表时省略字段。不要把程序输出再抄回当作独立证据 |
+
+**锁定跟随清单。** 指定 `--wire` 时报告标注“指定线序”，保留 `wireSource`。手工指定线序、自动求解、报告内试接和装配表都须遵守原清单的锁定。即使两个端子在同一网络，调换固定端子也会失败。例如清单锁定 W03 在 J1.3，另给线表接到 J1.4，会列出 `expected="3"` 和 `actual="4"`。若只有装配表违反锁定，原接仍可能为 0，务必查看 `separate.code` 和 `separate.agrees`。
 
 ### 3. 运行自己的清单
 
@@ -206,6 +218,7 @@ node run.mjs check "D:/Lab/ports.json" --a "D:/Lab/A.eprj3" --ref-a CN7 --sheet-
 | SHARED_NET | 多根线形成共网风险。复核电源隔离、驱动或上拉条件，暂停自动换位 |
 | UNSAFE_CANDIDATE | 唯一逐线最优候选未通过整束复核。`candidateIssues` 只保留风险依据，不输出该方案，也不推断其他接法都无解 |
 | LOCKED / INCOMPATIBLE | 现有锁定条件阻断方案，或声明下根本没有完整兼容匹配。过压不能靠换线消除 |
+| LOCK_VIOLATION | 所给线序移动了锁定端子，退出 1。`lockViolations` 列出线号、规定脚位和实际脚位。兼有断线、重复占用等冲突时保留原原因，CSV 在该行追加 `+LOCK_VIOLATION` |
 
 ## 复验与回归
 
@@ -228,6 +241,6 @@ node skill-smoke.mjs ffd899abeb564616a5b56247
 
 本工具检查等规模、一对一的跨板线束。四针 OLED 换型是审图练习。真实板例另列了资料来源和工作假设。未验证实物通断、极性、负载能力、上拉等效值或 I²C 时序。不能据此直接上电。未开展独立人工盲测。
 
-原创程序依 [MIT](LICENSE) 授权，第三方板图及摘录适用[各自许可](examples/qwiic/README.md)。本仓库为立项通过后独立开发的 Node.js 版本，见[版本与立项说明](核对说明.md)。
+原创程序依 [MIT](LICENSE) 授权，第三方板图及摘录适用各自许可，见 [Adafruit、SparkFun](examples/qwiic/README.md) 和 [Seeed Studio](examples/grove/README.md) 的来源说明。本仓库为立项通过后独立开发的 Node.js 版本，见[版本与立项说明](核对说明.md)。
 
 #嘉立创EDA AI生态热身赛

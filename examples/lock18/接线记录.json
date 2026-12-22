@@ -1,0 +1,499 @@
+{
+  "id": "转接板 C7",
+  "scope": "自建的工艺审图练习，以给定接线记录为准。未连接实物或测量电压。",
+  "a": {
+    "ref": "J8",
+    "netlist": "host.json",
+    "source": "自建端口声明 Rev C7 / J8",
+    "view": "插合面，按图纸针号及防呆缺口标记",
+    "contracts": {
+      "AUX_3V3": {
+        "role": "supply",
+        "signal": "board",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U8.C9"
+        ]
+      },
+      "GND": {
+        "role": "ground",
+        "signal": "return",
+        "via": [
+          "U8.X7"
+        ]
+      },
+      "IO_2": {
+        "role": "out",
+        "signal": "lane2",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U8.M9"
+        ]
+      },
+      "IO_3": {
+        "role": "in",
+        "signal": "lane3",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U8.M10"
+        ]
+      },
+      "IO_4": {
+        "role": "out",
+        "signal": "lane4",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U8.M11"
+        ]
+      },
+      "IO_5": {
+        "role": "in",
+        "signal": "lane5",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U8.M12"
+        ]
+      },
+      "IO_6": {
+        "role": "out",
+        "signal": "lane6",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U8.M13"
+        ]
+      },
+      "IO_7": {
+        "role": "in",
+        "signal": "lane7",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U8.M14"
+        ]
+      },
+      "IO_8": {
+        "role": "out",
+        "signal": "lane8",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U8.M15"
+        ]
+      },
+      "IO_9": {
+        "role": "in",
+        "signal": "lane9",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U8.M16"
+        ]
+      },
+      "IO_10": {
+        "role": "out",
+        "signal": "lane10",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U8.M17"
+        ]
+      },
+      "IO_11": {
+        "role": "in",
+        "signal": "lane11",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U8.M18"
+        ]
+      },
+      "IO_12": {
+        "role": "out",
+        "signal": "lane12",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U8.M19"
+        ]
+      },
+      "IO_13": {
+        "role": "in",
+        "signal": "lane13",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U8.M20"
+        ]
+      },
+      "IO_14": {
+        "role": "out",
+        "signal": "lane14",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U8.M21"
+        ]
+      },
+      "IO_15": {
+        "role": "in",
+        "signal": "lane15",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U8.M22"
+        ]
+      },
+      "IO_17": {
+        "role": "in",
+        "signal": "lane17",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U8.M24"
+        ]
+      }
+    }
+  },
+  "b": {
+    "ref": "X41",
+    "netlist": "drive.json",
+    "source": "自建端口声明 Rev C7 / X41",
+    "view": "插合面，按图纸针号及防呆缺口标记",
+    "contracts": {
+      "VDD_IN": {
+        "role": "load",
+        "signal": "board",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U2.C9"
+        ]
+      },
+      "RTN": {
+        "role": "ground",
+        "signal": "return",
+        "via": [
+          "U2.X7"
+        ]
+      },
+      "SIG_2": {
+        "role": "in",
+        "signal": "lane2",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U2.M9"
+        ]
+      },
+      "SIG_3": {
+        "role": "out",
+        "signal": "lane3",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U2.M10"
+        ]
+      },
+      "SIG_4": {
+        "role": "in",
+        "signal": "lane4",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U2.M11"
+        ]
+      },
+      "SIG_5": {
+        "role": "out",
+        "signal": "lane5",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U2.M12"
+        ]
+      },
+      "SIG_6": {
+        "role": "in",
+        "signal": "lane6",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U2.M13"
+        ]
+      },
+      "SIG_7": {
+        "role": "out",
+        "signal": "lane7",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U2.M14"
+        ]
+      },
+      "SIG_8": {
+        "role": "in",
+        "signal": "lane8",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U2.M15"
+        ]
+      },
+      "SIG_9": {
+        "role": "out",
+        "signal": "lane9",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U2.M16"
+        ]
+      },
+      "SIG_10": {
+        "role": "in",
+        "signal": "lane10",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U2.M17"
+        ]
+      },
+      "SIG_11": {
+        "role": "out",
+        "signal": "lane11",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U2.M18"
+        ]
+      },
+      "SIG_12": {
+        "role": "in",
+        "signal": "lane12",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U2.M19"
+        ]
+      },
+      "SIG_13": {
+        "role": "out",
+        "signal": "lane13",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U2.M20"
+        ]
+      },
+      "SIG_14": {
+        "role": "in",
+        "signal": "lane14",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U2.M21"
+        ]
+      },
+      "SIG_15": {
+        "role": "out",
+        "signal": "lane15",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U2.M22"
+        ]
+      },
+      "SIG_17": {
+        "role": "out",
+        "signal": "lane17",
+        "drive": [
+          3.25,
+          3.35
+        ],
+        "via": [
+          "U2.M24"
+        ]
+      }
+    }
+  },
+  "wires": [
+    {
+      "id": "C10",
+      "a": "A1",
+      "b": "D20"
+    },
+    {
+      "id": "K17",
+      "a": "A02",
+      "b": "B01",
+      "locked": true
+    },
+    {
+      "id": "C12",
+      "a": "A3",
+      "b": "D22"
+    },
+    {
+      "id": "C13",
+      "a": "A4",
+      "b": "D23"
+    },
+    {
+      "id": "C14",
+      "a": "A5",
+      "b": "D24"
+    },
+    {
+      "id": "C15",
+      "a": "A6",
+      "b": "D25"
+    },
+    {
+      "id": "C16",
+      "a": "A7",
+      "b": "D26"
+    },
+    {
+      "id": "C17",
+      "a": "A8",
+      "b": "D27"
+    },
+    {
+      "id": "C18",
+      "a": "A9",
+      "b": "D28"
+    },
+    {
+      "id": "C19",
+      "a": "A10",
+      "b": "D29"
+    },
+    {
+      "id": "C20",
+      "a": "A11",
+      "b": "D30"
+    },
+    {
+      "id": "C21",
+      "a": "A12",
+      "b": "D31"
+    },
+    {
+      "id": "C22",
+      "a": "A13",
+      "b": "D32"
+    },
+    {
+      "id": "C23",
+      "a": "A14",
+      "b": "D33"
+    },
+    {
+      "id": "C24",
+      "a": "A15",
+      "b": "D34"
+    },
+    {
+      "id": "C25",
+      "a": "A16",
+      "b": "D35"
+    },
+    {
+      "id": "K28",
+      "a": "A17",
+      "b": "B1"
+    },
+    {
+      "id": "C27",
+      "a": "A18",
+      "b": "D37"
+    }
+  ],
+  "recheck": [
+    "D20",
+    "B1",
+    "D22",
+    "D23",
+    "D24",
+    "D25",
+    "D26",
+    "D27",
+    "D28",
+    "D29",
+    "D30",
+    "D31",
+    "D32",
+    "D33",
+    "D34",
+    "D35",
+    "B01",
+    "D37"
+  ]
+}

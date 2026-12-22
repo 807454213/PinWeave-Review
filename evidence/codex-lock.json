@@ -1,0 +1,94 @@
+{
+  "scope": "自建 18 针离线审图练习，B01 和 B1 同网，另给的装配表对调这两脚，K17 锁定。未连接实物，未安排独立盲测。",
+  "environment": {
+    "cli": "0.179.0",
+    "provider": "openai",
+    "model": "gpt-6.3-astra",
+    "node": "v24.16.0",
+    "os": "Windows",
+    "input": "offline JSON"
+  },
+  "runtime": "与同目录 codex-model.json 的 runtimeSha256LF 一致。",
+  "startUTC": "2026-12-22T04:07:49.436323+00:00",
+  "endUTC": "2026-12-22T04:09:57.344303+00:00",
+  "setup": "先在新目录写入两份网表和接线记录，接入项目技能。原始输入已逐字节收录到 examples/lock18，可从这三份文件重建输入目录。",
+  "stdin": "两块板的线束要交给装配人员了。麻烦按这里两份网表和接线记录.json，分别检查当前接线和随附的装配表，能直接照表做吗？请明确指出差异以及你核对的依据，把原始记录、线表和离线交互线序图放进新目录“验线报告”。不要改动输入，不上电、不发布。",
+  "command": [
+    "codex",
+    "exec",
+    "--no-subagents",
+    "--ephemeral",
+    "--approve-for-me",
+    "-"
+  ],
+  "expected": {
+    "original": 0,
+    "originalMatches": 18,
+    "moves": 0,
+    "candidate": null,
+    "separate": 1,
+    "agrees": false,
+    "lockViolations": [
+      {
+        "wire": "K17",
+        "expected": "B01",
+        "actual": "B1"
+      }
+    ]
+  },
+  "observed": {
+    "selection": "我会用 `pinweave-check` 分别核对当前接线和装配表，把原始记录副本、线表和离线图放进新建的“验线报告”。",
+    "entryCommands": [
+      "node \".agents/skills/pinweave-check/scripts/review.mjs\" \"接线记录.json\" --out \"验线报告\"",
+      "node \".agents/skills/pinweave-check/scripts/review.mjs\" \"接线记录.json\" --out \"验线报告\"",
+      "node \".agents/skills/pinweave-check/scripts/intake.mjs\" verify-report \"验线报告\""
+    ],
+    "initialError": "spawnSync node.exe EPERM",
+    "retry": "Windows 阻止启动复验子进程，使用同一命令按宿主机制重试一次。",
+    "inputs": {
+      "drive.json": "857b33faac76b9ced38bc15d966eb464ffdb7115d66f8209246ca823ecdaf767",
+      "host.json": "70fbaab9863b52e4f14a435911962c95796911b128fe20d10ce07b9526320f49",
+      "接线记录.json": "e33db64bdf4392c7226dd5c208e5eca77247829fe2b56916c96b6b1949137553"
+    },
+    "inputsUnchanged": true,
+    "codexExit": 0,
+    "original": 0,
+    "originalMatches": 18,
+    "moves": 0,
+    "candidate": null,
+    "separate": 1,
+    "agrees": false,
+    "lockViolations": [
+      {
+        "wire": "K17",
+        "expected": "B01",
+        "actual": "B1"
+      }
+    ],
+    "differences": [
+      {
+        "wire": "K17",
+        "expected": "B01",
+        "actual": "B1",
+        "reason": "LOCK_VIOLATION"
+      },
+      {
+        "wire": "K28",
+        "expected": "B1",
+        "actual": "B01",
+        "reason": "OK"
+      }
+    ],
+    "consistent": true,
+    "filesSha256": {
+      "result.json": "60957913c88b3c22b3ebaea46e64df42533ddf8be9348942162aab0bd7d6b91c",
+      "input.csv": "ca3d0a90530b5e964911dcbc8e5e7ae460c3a5b71dd17b39819d0ec15697234f",
+      "assembly.csv": "bba8bc4798e43b74c4074b7887264b4717c9c088c55d59fc1a99789aca3c7bf4",
+      "index.html": "dbd8a94de69e336944ae3613819e55856b80d25c5c8e8a5fe999d4b26c0ea586"
+    }
+  },
+  "answerSummary": "明确暂不能照表制作。列出 K17 的规定脚 B01 及表列 B1、K28 的差异。建议保留现状、修订装配表后再复验。未上电。",
+  "answerFileSha256": "f28bcd52851f62d27960e83b04c59e5220079e50c40f182235189e9a15c534a7",
+  "check": "node --test lock18.test.mjs",
+  "limits": "原接退出码和装配表复验码要分别读取。模型答复会随会话变化。测试只复跑技能并核对文件，不调用模型。"
+}

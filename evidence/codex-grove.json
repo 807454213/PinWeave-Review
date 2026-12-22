@@ -1,0 +1,82 @@
+{
+  "scope": "公开板级设计的四线转接审图。预先核对过板图，非独立盲测。初始同号线表是假设，复验表按 PCB 网络功能事先建立。仅在 3.3 V 标称条件下验证软件。",
+  "startUTC": "2026-12-22T04:05:07.110315+00:00",
+  "endUTC": "2026-12-22T04:07:37.748028+00:00",
+  "environment": {
+    "provider": "openai",
+    "model": "gpt-6.3-astra",
+    "cli": "0.179.0",
+    "node": "v24.16.0",
+    "os": "Windows",
+    "input": "two offline Eagle projections"
+  },
+  "runtime": "与同目录 codex-model.json 的 runtimeSha256LF 一致。",
+  "setup": "node qa/grove-trial.mjs prepare <new-folder>，随后在新目录 git init --quiet。项目中只有两份接口投影、接线记录和技能入口，无工具输出或案例解说。",
+  "command": [
+    "codex",
+    "exec",
+    "--no-subagents",
+    "--ephemeral",
+    "--approve-for-me",
+    "-"
+  ],
+  "stdin": "这份接线记录里，主控和温湿度板之间的转接线能按现在的线序做吗？请用目录里的两份网表核对。主控端不动，模块端最少要挪哪几根、各挪到几号脚？再按随附的装配表复验，说明还有哪些条件没验证。请把离线交互线序图、核对记录和接线表放在新目录“验线报告”。不要改输入，不上电、不发布。",
+  "expected": {
+    "original": 1,
+    "moves": 4,
+    "map": [
+      "4",
+      "3",
+      "2",
+      "1"
+    ],
+    "candidate": 0,
+    "separate": 0,
+    "agrees": true,
+    "matching": 4,
+    "consistent": true
+  },
+  "observed": {
+    "selection": "会用 pinweave-check 核验接线，并用 astra-design-brief 和 astra-watch-own-work 设计、实测交互图。",
+    "entryCommands": [
+      "node \".agents/skills/pinweave-check/scripts/review.mjs\" \"接线记录.json\" --out \"验线报告\"",
+      "node \".agents/skills/pinweave-check/scripts/review.mjs\" \"接线记录.json\" --out \"验线报告\"",
+      "node \".agents/skills/pinweave-check/scripts/intake.mjs\" verify-report \"验线报告\""
+    ],
+    "entryAttempts": 2,
+    "initialError": "spawnSync node.exe EPERM",
+    "retry": "启动另进程复验受限。按宿主单次审批重试同一条命令后完成。",
+    "inputsUnchanged": true,
+    "codexExit": 0,
+    "inputs": {
+      "control.json": "a4b8f0c16a30bbb43843b29c70787356f6ced7d7b760967c0b6ab6b52d7a2949",
+      "module.json": "5692110d1e8c7c47016375d6c3457fa60d8f2ea38a96619d59340e4ebde40bd2",
+      "接线记录.json": "6cf6a827724dc470212491344b0b2791d666494c83a694cf050132fecf07df17"
+    },
+    "entryLinked": true,
+    "original": 1,
+    "moves": 4,
+    "map": [
+      "4",
+      "3",
+      "2",
+      "1"
+    ],
+    "candidate": 0,
+    "separate": 0,
+    "agrees": true,
+    "matching": 4,
+    "consistent": true,
+    "filesSha256": {
+      "result.json": "2b0240e55a3edec17a2a8185b7587c91c383e7535d542cbdabb1b8e1a00c4b0e",
+      "input.csv": "28838741120744893cbdcfd650b2613a7ee2b1e0d01a5f6d9431dd7828eb9891",
+      "candidate.csv": "01498523cf1aeba36d87bd6f2a58f676f502fde67c833a4a172464c752a2c7c4",
+      "assembly.csv": "01498523cf1aeba36d87bd6f2a58f676f502fde67c833a4a172464c752a2c7c4",
+      "index.html": "b39bdc31bf5fa15fad3dd331f45cca26ffa4b589ea9c47b90c28545aecd1cca7"
+    }
+  },
+  "answerSummary": "主控端不动，模块 J1 对调 1 与 4、2 与 3。四线分别接 GND、VCC、SDA、SCL，装配表复验相符。回答指出 3.3 V 标称条件、上拉假设、方向、通断与时序未实测。",
+  "answerFileSha256": "5078f80f4db45eae8438573ae9cd782f87dd7040142637006969cf4f19419afd",
+  "check": "node qa/grove-trial.mjs check <folder>",
+  "limits": "只计一次 OpenAI 实跑。输入的二次加工、上游来源和许可见 examples/grove/README.md。模型使用与表述可能变化。终端日志含本机路径，未收入仓库。"
+}
