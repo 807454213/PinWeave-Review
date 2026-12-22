@@ -7,6 +7,18 @@ const pinKey=p=>{
   return String(p);
 };
 const own=(o,k)=>o!=null&&Object.hasOwn(o,k)?o[k]:undefined;
+// One sorted index per net. Keep the on-demand closure outside parseNet so
+// returning one connector cannot retain the entire original components object.
+function terminal(ref,pin,net,group){
+  let peers;
+  return {ref,pin,net,get peers(){
+    if(!peers){
+      const id=ref+'.'+pin;
+      peers=group?group.filter(other=>other!==id):[];
+    }
+    return peers;
+  }};
+}
 export function parseNet(data){
   const refs=Object.create(null),points=new Map();
   requireFact(data?.components&&typeof data.components==='object','需要 JLCEDA components');
@@ -21,15 +33,14 @@ export function parseNet(data){
       requireFact(!own(pins,n),'重复针号 '+ref+'.'+n);
       const net=p.net??'';
       requireFact(typeof net==='string','无效网络名');
-      pins[n]={ref,pin:n,net,peers:[]};
       if(nonempty(net)){
         if(!points.has(net))points.set(net,[]);
         points.get(net).push(ref+'.'+n);
       }
+      pins[n]=terminal(ref,n,net,points.get(net));
     }
   }
-  for(const pins of Object.values(refs))for(const p of Object.values(pins))
-    p.peers=(points.get(p.net)||[]).filter(x=>x!==p.ref+'.'+p.pin).sort();
+  for(const group of points.values())group.sort();
   return refs;
 }
 
@@ -77,7 +88,7 @@ export function minimumChange(cost){
 const isbus=x=>x==='bus';
 const power=x=>x==='load'||x==='supply';
 const within=(a,b)=>a[0]>=b[0]&&a[1]<=b[1];
-const fatal=new Set(['POWER_GND','DIRECTION','SIGNAL','VOLTAGE','OPEN','DUPLICATE','SHARED_SHORT','RAIL_CONFLICT']);
+const fatal=new Set(['POWER_GND','DIRECTION','SIGNAL','VOLTAGE','OPEN','DUPLICATE','LOCK_VIOLATION','SHARED_SHORT','RAIL_CONFLICT']);
 const codeOf=reason=>reason==='OK'?0:fatal.has(reason)?1:3;
 function range(value){
   if(value==null)return;
@@ -226,6 +237,7 @@ const noRepair={
   UNKNOWN:'证据不足，不能确认换位方案。请先核对待核项。',
   TIED:'存在等价最少改动方案，需人工选择，不自动换线。',
   LOCKED:'锁定端子阻止可行换位。未解除锁定。',
+  LOCK_VIOLATION:'所给接法移动了清单中锁定的 B 端。请核对线号与固定脚位，未执行自动换位。',
   INCOMPATIBLE:'声明的接口没有完整兼容匹配，仅调整端子无解。',
   ALIGNED:'原接已符合已知声明，无需移动端子。',
   VERIFIED:'唯一最小候选已逐线复验。'
@@ -256,19 +268,26 @@ export function evaluatePair(input){
     r.changed=B.filter(p=>own(old,p.pin)?.net!==p.net).map(p=>p.pin);
     r.removed=r.before.filter(p=>!bi.has(pinKey(p.pin))).map(p=>p.pin);
   }
-  const wires=input.wires;
+  const {wires,override}=input;
   requireFact(Array.isArray(wires),'需要明确提供 wires');
+  requireFact(override===undefined||(Array.isArray(override)&&override.length===wires.length),'端子数不符');
   const seen=new Set(),countsA=new Map(),countsB=new Map();
-  const find=(pin,index,counts)=>{
+  const find=(pin,index)=>{
     if(pin===null)return null;
     const key=pinKey(pin);requireFact(index.has(key),'找不到针号 '+key);
-    counts.set(key,(counts.get(key)||0)+1);return key;
+    return key;
   };
-  const joins=wires.map(w=>{
+  // A manual or independent table describes the observed B pins. A lock
+  // always refers to the original manifest, including an explicitly open end.
+  const joins=wires.map((w,i)=>{
     requireFact(nonempty(w.id)&&!seen.has(w.id),'线号缺失或重复');
     seen.add(w.id);
     requireFact(w.locked===undefined||typeof w.locked==='boolean','locked 应为布尔值');
-    return {id:w.id,a:find(w.a,ai,countsA),b:find(w.b,bi,countsB),locked:!!w.locked};
+    const a=find(w.a,ai),anchor=find(w.b,bi);
+    const b=override===undefined?anchor:find(override[i],bi);
+    if(a!==null)countsA.set(a,(countsA.get(a)||0)+1);
+    if(b!==null)countsB.set(b,(countsB.get(b)||0)+1);
+    return {id:w.id,a,b,locked:!!w.locked,anchor};
   });
   const duplicates=joins.some(w=>countsA.get(w.a)>1||countsB.get(w.b)>1);
   const open=joins.some(w=>w.a===null||w.b===null)||countsA.size!==A.length||countsB.size!==B.length;
@@ -282,8 +301,17 @@ export function evaluatePair(input){
   r.lines=joins.map(w=>line(w,B[bi.get(w.b)]??null,true));
   for(const l of r.lines)if(l.code===3)pending.add(l.reason);
   recordJoinedNets(r,r.lines,pending);
+  for(const [i,w] of joins.entries())if(w.locked&&w.anchor!==w.b){
+    (r.lockViolations??=[]).push({wire:w.id,expected:w.anchor,actual:w.b});
+    const l=r.lines[i];
+    l.lockedAt=w.anchor;
+    if(l.code!==1){
+      l.pairReason??=l.reason;l.reason='LOCK_VIOLATION';l.code=codeOf(l.reason);
+    }
+  }
   r.code=duplicates||open||r.lines.some(l=>l.code===1)?1:pending.size?3:0;
   if(duplicates||open)return finish(duplicates?'DUPLICATE':'OPEN');
+  if(r.lockViolations)return finish('LOCK_VIOLATION');
   if(r.sharedNets)return finish('SHARED_NET');
   if(pending.size)return finish('UNKNOWN');
   if(r.code===0){r.moves=0;return finish('ALIGNED')}

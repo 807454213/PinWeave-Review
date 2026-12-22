@@ -13,12 +13,15 @@ const record=JSON.parse($('record').textContent);
 const orig=record.original??record;
 const table=assembly(record);
 const expected=orig.solution??orig.map;
-const stages={original:'原接线',candidate:'换位方案',assembly:'装配表',trial:'手动试接'};
+const manual=orig.wireSource==='--wire';
+const checkedLabel=manual?'指定线序':'原接';
+const stages={original:manual?checkedLabel:'原接线',candidate:'换位方案',assembly:'装配表',trial:'手动试接'};
 const sources=Object.entries(orig.source);
 const inputMode=sources.every(([,s])=>s.mode==='live')?'工程实时采集':'离线网表';
 const tone=c=>({0:'ok',1:'bad',3:'maybe'})[c]??'maybe';
 const roleName={ground:'地',supply:'供电',load:'受电',out:'输出',in:'输入',bus:'总线'};
 const reasonNames={OK:'相符',OPEN:'缺线',DUPLICATE:'重复占脚',DIRECTION:'方向冲突',SIGNAL:'信号冲突',
+  LOCK_VIOLATION:'锁定冲突',
   POWER_GND:'电源接地',VOLTAGE:'电压超限',NO_RANGE:'缺少电压',NO_EVIDENCE:'证据缺失',
   SHARED_SHORT:'共网接地',RAIL_CONFLICT:'电源并接',SHARED_DRIVERS:'多驱动待核',SHARED_PULLUPS:'多上拉待核',
   PULL_UNKNOWN:'上拉待核',NO_PULLUP:'缺少上拉',MULTI_PULLUP:'多处上拉'};
@@ -30,6 +33,8 @@ const netNotes={SHARED_SHORT:'板内连通使供电与地相连，不能按此�
   SHARED_PULLUPS:'请核对各处上拉的电源、电阻和总线负载。'};
 const reasonName=l=>reasonNames[l.reason]??l.reason;
 const endpoint=p=>p?p.ref+'.'+p.pin:'未连接';
+const lockedPin=pin=>pin===null?'未连接':(rightPort.ref??'B')+'.'+pin;
+const lockNote=(anchor,pin)=>'B 端锁定在 '+lockedPin(anchor)+'，本次为 '+lockedPin(pin)+'。';
 const volts=v=>v?(v[0]===v[1]?String(v[0]):v.join('–'))+' V':'待核';
 const factsFor=side=>{
   const part=side.toUpperCase();
@@ -55,6 +60,7 @@ function explain(l){
   switch(l.reason){
     case 'OPEN':return '有端子未连接，先复核通断和线表。';
     case 'DUPLICATE':return '多根线占用同一端子，须核实压接位置。';
+    case 'LOCK_VIOLATION':return (l.pairReason==='OK'?'单线电气相符。':'')+'这根线的固定脚位与清单不符，请先核对装配约束。';
     case 'POWER_GND':return '供电与地直接相连，不能按此接线。';
     case 'DIRECTION':return a.role==='out'?'两端均为输出，存在驱动冲突。':a.role==='in'?'两端均为输入，缺少驱动。':'两端角色相同，驱动与接收方向不匹配。';
     case 'SIGNAL':return '功能或方向不匹配。'+(a.signal||'未知')+' 与 '+(b.signal||'未知')+'。';
@@ -86,7 +92,8 @@ function renderHeader(){
   const pair=(leftPort.ref??'A')+' → '+(rightPort.ref??'B');
   $('title').textContent=id&&id!=='external'?id:pair+' 线束核对';
   document.title='线序镜 · '+$('title').textContent;
-  $('context').replaceChildren(node('span','',inputMode),node('span','',pair),node('span','','原接退出码 '+orig.code));
+  $('context').replaceChildren(node('span','',inputMode),node('span','',pair),node('span','',checkedLabel+'退出码 '+orig.code));
+  if(manual)$('warnings').append(node('div','alert maybe','本次按 --wire 指定的 B 端线序核对，原始输入未改动。'));
   $('left').textContent='A 端 · '+(leftPort.ref||'待核');
   $('right').textContent='B 端 · '+(rightPort.ref||'待核');
   if(table&&!table.agrees){
@@ -127,12 +134,12 @@ function renderDecision(){
   const faults=r.lines.filter(l=>l.code===1).length,ok=r.lines.filter(l=>(l.pairReason??l.reason)==='OK').length;
   const issue=r.sharedNets?.find(g=>g.code===1)??r.sharedNets?.[0];
   const titleFault={OPEN:'存在未接端子',DUPLICATE:'端子重复占用',LOCKED:'锁定端子阻止换位',INCOMPATIBLE:'仅换端子无解',TIED:'存在同优解',
-    SHARED_NET:netTitles[issue?.reason],UNSAFE_CANDIDATE:'换位候选未通过整束复核'};
+    SHARED_NET:netTitles[issue?.reason],UNSAFE_CANDIDATE:'换位候选未通过整束复核',LOCK_VIOLATION:'锁定脚位与清单不符'};
   const label=node('div','stageLabel');
-  const kind={original:'原接线',candidate:'计算候选',assembly:table?.independentProcess?'另进程复验':'同进程核表',trial:'试接模拟'}[mode];
+  const kind={original:stages.original,candidate:'计算候选',assembly:table?.independentProcess?'另进程复验':'同进程核表',trial:'试接模拟'}[mode];
   label.append(showFlag(kind+' · '+(mode==='trial'?'仅本页':'码 '+r.code),mismatch()?1:r.code));
-  if(r.lines.length)label.append(node('small','',(issue?'仅看单线相符 ':'逐线相符 ')+ok+' / '+r.lines.length));
-  let title=r.code===3?'证据不足，暂缓接线':r.code===0?'原接符合声明':faults+' 根线冲突';
+  if(r.lines.length)label.append(node('small','',(issue||r.lockViolations?'仅看单线相符 ':'逐线相符 ')+ok+' / '+r.lines.length));
+  let title=r.code===3?'证据不足，暂缓接线':r.code===0?checkedLabel+'符合声明':faults+' 根线冲突';
   let note=orig.repair.message;
   const moves=[];
   if(original){
@@ -148,7 +155,7 @@ function renderDecision(){
     }
   }else if(mode==='candidate'){
     title='候选接法符合声明';
-    note='移动 B 端 '+orig.moves+' 个端子后逐线重算。原接退出码仍为 '+orig.code+'，没有改写工程。';
+    note='移动 B 端 '+orig.moves+' 个端子后逐线重算。'+checkedLabel+'退出码仍为 '+orig.code+'，没有改写工程。';
   }else if(mode==='assembly'){
     title=table.agrees?(table.independentProcess?'独立复验通过':'装配表逐线相符'):'装配表未通过';
     note=table.independentProcess?'另起进程重读相同来源，按提供的装配表核对。':'使用同一次读取的数据核对装配表，未另起进程。';
@@ -162,6 +169,11 @@ function renderDecision(){
   }
   const box=$('decision');
   box.replaceChildren(label,node('h2','',title),node('p','',note));
+  for(const {wire,expected,actual} of r.lockViolations??[]){
+    const row=node('section','joined bad');
+    row.append(node('strong','','锁定冲突 · '+wire),node('div','',lockNote(expected,actual)));
+    box.append(row);
+  }
   renderNetIssues(box,r.sharedNets);
   if(original)renderNetIssues(box,orig.candidateIssues,true);
   if(moves.length){
@@ -190,7 +202,7 @@ function renderDecision(){
   }
   if(original&&orig.solution)actions.append(button('查看换位方案 →',()=>show('candidate'),'action'));
   else if(mode==='candidate'&&table)actions.append(button('对照装配表 →',()=>show('assembly'),'action'));
-  else if(!original)actions.append(button('返回原接线',()=>show('original'),'quiet'));
+  else if(!original)actions.append(button('返回'+stages.original,()=>show('original'),'quiet'));
   else actions.append(button('核对输入依据 ↓',openSources,'link'));
   box.append(actions);
 }
@@ -221,6 +233,10 @@ function renderFocus(){
   const label=node('div','focusHead');
   label.append(node('strong','',l.wire),showFlag(reasonName(l),l.code));
   panel.replaceChildren(label,lineEvidence(l),node('p','explain',explain(l)));
+  if(Object.hasOwn(l,'lockedAt')){
+    panel.append(node('small','shade bad',lockNote(l.lockedAt,l.b?.pin??null)));
+    return;
+  }
   if(l.locked)panel.append(node('small','','该线的 B 端已锁定。'));
   if(mode!=='original'&&l.b?.pin!==orig.map[selected]){
     panel.append(node('small','','B 端从 '+orig.map[selected]+' 脚移至 '+l.b.pin+' 脚。'));
@@ -305,15 +321,17 @@ function renderGrid(printing=false){
       return cell;
     };
     const id=node('span','wireId',l.wire);
-    if(l.locked)id.append(node('small','','已锁定'));
+    if(Object.hasOwn(l,'lockedAt'))id.append(node('small','shade bad','锁定冲突'));
+    else if(l.locked)id.append(node('small','','已锁定'));
     const hint=node('span','hint',domain(l.a));hint.append(node('small','',domain(l.b)));
     row.append(id,display(l.a),display(l.b),hint,showFlag(reasonName(l),l.code));
     grid.append(row);
     if(i===expanded&&!printing){
       const more=node('div','expand');
       more.append(lineEvidence(l,true),node('p','',explain(l)));
+      if(Object.hasOwn(l,'lockedAt'))more.append(node('p','shade bad',lockNote(l.lockedAt,l.b?.pin??null)));
       if(orig.solution&&orig.solution[i]!==orig.map[i])more.append(node('p','','B 端换位建议 · '+orig.map[i]+' → '+orig.solution[i]));
-      if(table&&diffs.includes(i))more.append(node('p','shade bad','装配表 '+table.map[i]+' 脚 · 预期 '+expected[i]+' 脚'));
+      if(table&&diffs.includes(i)&&!Object.hasOwn(l,'lockedAt'))more.append(node('p','shade bad','装配表 '+table.map[i]+' 脚 · 预期 '+expected[i]+' 脚'));
       more.append(button('在线序图中定位 ↑',()=>chooseWire(i,true),'link'));
       grid.append(more);
     }

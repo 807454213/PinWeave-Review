@@ -7,8 +7,9 @@ export function wiringCsv(lines){
     return '"'+guard+s.replaceAll('"','""')+'"';
   };
   const tag=p=>p?p.ref+'.'+p.pin:'-';
+  const outcome=l=>Object.hasOwn(l,'lockedAt')&&l.reason!=='LOCK_VIOLATION'?l.reason+'+LOCK_VIOLATION':l.reason;
   const rows=[['wire','A','netA','B','netB','outcome'],
-    ...lines.map(l=>[l.wire,tag(l.a),l.a?.net??'',tag(l.b),l.b?.net??'',l.reason])];
+    ...lines.map(l=>[l.wire,tag(l.a),l.a?.net??'',tag(l.b),l.b?.net??'',outcome(l)])];
   return '\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n');
 }
 

@@ -31,12 +31,16 @@ async function collect(items,opts){
   }
   return result;
 }
-function verifyTable(result,independent,evaluate){
+function verifyTable(result,independent,evaluate,manual){
+  if(manual){
+    result.wireSource='--wire';
+    if(result.repair.reason==='ALIGNED')result.repair.message='指定线序符合已知声明，无需移动端子。';
+  }
   const expected=result.solution??(result.code===0?result.map:null);
   if(independent===undefined)return result;
   if(!expected){
     result.recheckSkipped={reason:result.repair.reason,
-      message:'已提供装配表，但原接未通过且没有可确认的唯一候选，未执行复验。请先解决原接问题。'};
+      message:'已提供装配表，但'+(manual?'指定线序':'原接')+'未通过且没有可确认的唯一候选，未执行复验。请先解决接线问题。'};
     return result;
   }
   if(!Array.isArray(independent)||independent.some(p=>!Number.isSafeInteger(p)&&
@@ -48,8 +52,8 @@ function verifyTable(result,independent,evaluate){
   // Preserve the conflicting table's own evidence. A matching table already
   // has identical rows in verification.lines (or the aligned original).
   if(!result.independent.agrees){
-    const {lines,pending,unconnected,sharedNets}=checked;
-    result.tableDetail={lines,pending,unconnected,sharedNets};
+    const {lines,pending,unconnected,sharedNets,lockViolations}=checked;
+    result.tableDetail={lines,pending,unconnected,sharedNets,lockViolations};
   }
   return result;
 }
@@ -67,7 +71,7 @@ export async function sample(id,opts){
     for(const k of keys){db.sheets[k]=captured[k].sheet;source[k]=captured[k].evidence}
   }else for(const k of keys)source[k]={mode:'json',name:k,sha256:db.records[k].netSha256};
   const evaluate=w=>scan(db,id,settings,w);
-  return {...verifyTable(evaluate(route(opts.wire)),db.retained[id],evaluate),config:c,source};
+  return {...verifyTable(evaluate(route(opts.wire)),db.retained[id],evaluate,opts.wire!==undefined),config:c,source};
 }
 // Leave facts that cannot be obtained from the selected nets explicitly blank.
 // Keep the observed pins in stdout, not as a second source of truth in the file.
@@ -120,12 +124,8 @@ export async function external(filename,opts){
   if(draft&&opts.wire!==undefined)throw Error('请先用 wires 确认线号与 A 端顺序，再用 --wire 指定 B 端');
   const wires=draft?[]:spec.wires;
   if(!Array.isArray(wires))throw Error('wires 必须是数组');
-  const evaluate=map=>{
-    if(map!==undefined&&(!Array.isArray(map)||map.length!==wires.length))throw Error('端子数不符');
-    const input=map?wires.map((w,i)=>({...w,b:map[i]})):wires;
-    return evaluatePair({...items,id:spec.id,wires:input,draft});
-  };
-  const r=verifyTable(evaluate(route(opts.wire)),spec.recheck,evaluate);
+  const evaluate=override=>evaluatePair({...items,id:spec.id,wires,draft,override});
+  const r=verifyTable(evaluate(route(opts.wire)),spec.recheck,evaluate,opts.wire!==undefined);
   if(opts.template!==undefined)r.template=writeTemplate(opts.template,items,source);
   const evidence=Object.fromEntries(Object.entries(items).map(([k,p])=>[k,{ref:p.ref,source:p.source,view:p.view}]));
   return {...r,source,evidence,scope:spec.scope,manifestSha256:bytes?digest(bytes):null,draft:draft?suggested:undefined};

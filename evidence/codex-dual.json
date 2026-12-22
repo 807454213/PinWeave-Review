@@ -1,8 +1,8 @@
 {
   "scope": "手工构造的三线网表练习。外部目录没有案例标题、说明和期望答案。输入已知，不计作独立人测或实物验证。",
-  "replaces": "此前同一问题的首次试验识别出冲突，但模型额外模拟接线并修改了生成的报告页面，交付不合格。本次明确复验停止条件后，在全新目录重试。两次提问和三份输入的字节摘要相同。",
-  "startUTC": "2026-12-21T15:13:24.109123+00:00",
-  "endUTC": "2026-12-21T15:15:09.573994+00:00",
+  "replaces": "此前同一问题的首次试验识别出冲突，但模型额外模拟接线并修改了生成的报告页面，交付不合格。此前已明确复验停止条件并复测通过。本轮更新锁定校验后，使用新目录再测，沿用相同提问和三份输入。",
+  "startUTC": "2026-12-22T04:02:31.046274+00:00",
+  "endUTC": "2026-12-22T04:04:48.570826+00:00",
   "environment": {
     "provider": "openai",
     "model": "gpt-6.3-astra",
@@ -13,6 +13,7 @@
   },
   "runtime": "与同目录 codex-model.json 的 runtimeSha256LF 一致。",
   "setup": "node qa/dual-trial.mjs prepare <new-folder>，随后在新目录 git init --quiet。",
+  "limits": "离线验线入口仅执行一次。后续浏览器预览首次启动遇到 EPERM，与验线入口分开记录。原日志含本机路径，仅保存摘要。",
   "command": [
     "codex",
     "exec",
@@ -33,7 +34,7 @@
     "separate": null
   },
   "observed": {
-    "selection": "我会用 pinweave-check 核对接线记录和两份离线网表，固定主板端推算最少换位，再按装配表复验。",
+    "selection": "我会用 pinweave-check 核对接线记录和两份离线网表，固定主板端求最少调线方案，再按装配表复验。",
     "entryCommands": [
       "node \".agents/skills/pinweave-check/scripts/review.mjs\" \"接线记录.json\" --out \"验线报告\"",
       "node \".agents/skills/pinweave-check/scripts/intake.mjs\" verify-report \"验线报告\""
@@ -43,7 +44,7 @@
     "tableProvided": true,
     "recheckSkipped": {
       "reason": "SHARED_NET",
-      "message": "已提供装配表，但原接未通过且没有可确认的唯一候选，未执行复验。请先解决原接问题。"
+      "message": "已提供装配表，但原接未通过且没有可确认的唯一候选，未执行复验。请先解决接线问题。"
     },
     "consistent": true,
     "inputs": {
@@ -61,12 +62,12 @@
     "candidate": null,
     "separate": null,
     "filesSha256": {
-      "index.html": "dba7aa72b8abce255893fea8b6e3933ae2467c0dbf8637f51d70f0d3fa7b9d2f",
+      "index.html": "6ca1fa641e289af2910e76b475d1a84050f45800893763d08cc2030f7abd8fd6",
       "input.csv": "9a07430e7e1e3b20a39af0828c9665f98b63a1b2180c715c2997fc9225cf395a",
-      "result.json": "3c78f5906131c1c06f2a392d7842284253f000bbc9b24e2a9978d22590ccf163"
+      "result.json": "3095affc4569fe0adcfbf2fa291a19827a807c971ddf7c59f08709d5313e4b1b"
     }
   },
   "answerSummary": "原接不可直接使用。主板两路供电在 CN4.2、CN4.3 接入同一 VIN。暂停自动换位，无可报告的最少移动数。已给表但没有可确认的候选，未执行复验。未上电。",
-  "answerFileSha256": "17d3b237180ff9b88689e87cefd50eb36a5d970d424e507b188f5d31420a8628",
+  "answerFileSha256": "5b2874923dc55abb8bd45e327f4df4c4fe5d6daf8a8b9364a1906085019c2b6d",
   "check": "node qa/dual-trial.mjs check <folder>"
 }
