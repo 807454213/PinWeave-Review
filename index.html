@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8faf8">
+<meta name="description" content="线序镜 PinWeave 跨板验线实录。用嘉立创 EDA 工程定位六针外设改版后的串口冲突，试接、复验、导出装配表，并演示过压不能靠换线解决。含安装命令。#嘉立创EDA AI生态热身赛">
+<meta property="og:title" content="线序镜 PinWeave · 外设改版，旧线束还能用吗？">
+<meta property="og:description" content="六针串口改版实录，2 分 10 秒。在线试接或下载源码，在本地核对板间线束。#嘉立创EDA AI生态热身赛">
+<meta property="og:image" content="https://807454213.github.io/PinWeave-Review/poster.jpg">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="screen.css">
+<title>线序镜 PinWeave｜换板前的线束检查 · 演示与安装</title>
+</head>
+<body>
+<header>
+ <div class="page head">
+  <a class="brand" href="./"><img src="mark.svg" width="36" height="36" alt="">线序镜 <span>PinWeave</span></a>
+  <nav aria-label="页面导航"><a href="#install">安装与复现</a><a href="https://github.com/807454213/PinWeave-Review">GitHub <span aria-hidden="true">↗</span></a></nav>
+ </div>
+</header>
+<main class="page">
+ <section class="show" aria-labelledby="question">
+  <div class="intro">
+   <h1 id="question">外设改版，旧线束还能直接插吗？</h1>
+   <p>线序镜帮硬件工程师和装配人员从嘉立创 EDA 网表找出错线，确认外设端最少要移动哪些端子。</p>
+  </div>
+  <div class="stage">
+   <div class="media">
+    <div class="screen">
+     <video aria-label="线序镜六针 UART 改版演示" controls playsinline preload="metadata" poster="poster.jpg" width="1920" height="1080" src="pinweave.mp4">
+      <track kind="captions" srclang="zh" label="中文（画面已带字幕）" src="captions.vtt">
+      <a href="pinweave.mp4">下载实录</a>
+     </video>
+     <button class="start" hidden aria-label="播放六针改版实录"><span><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M4 2.5Q4 .5 6 1.6l12 7.3q1.6 1 0 2.2L6 18.4Q4 19.5 4 17.5z"/></svg>播放实录 <b>02:10</b></span></button>
+    </div>
+    <p id="error" role="status" hidden>当前浏览器未能播放。请使用下方的 MP4 下载，或到<a href="https://github.com/807454213/PinWeave-Review/releases/tag/v2.0.0">发行页</a>观看备份。</p>
+    <div class="meta"><span>Node.js 实录 <i>·</i> 中文字幕 <i>·</i> 无旁白</span><a href="pinweave.mp4" download="PinWeave-Node.mp4">下载 MP4 <span aria-hidden="true">↓</span></a></div>
+   </div>
+   <aside aria-labelledby="chapTitle">
+    <div class="sidehead"><h2 id="chapTitle">演示章节</h2><small>点击跳转</small></div>
+    <ol class="chapters">
+     <li><button data-at="0" aria-current="true"><time>00:00</time><span>新旧外设的 3、4 脚</span></button></li>
+     <li><button data-at="28.8"><time>00:28</time><span>从嘉立创 EDA 读图</span></button></li>
+     <li><button data-at="38.4"><time>00:38</time><span>找出 TX 和 RX 冲突</span></button></li>
+     <li><button data-at="56.4"><time>00:56</time><span>手动对调 W03、W04</span></button></li>
+     <li><button data-at="72"><time>01:12</time><span>复验并导出装配表</span></button></li>
+     <li><button data-at="97.2"><time>01:37</time><span>过压为什么换线无解</span></button></li>
+     <li><button data-at="115.2"><time>01:55</time><span>结论与复现方法</span></button></li>
+    </ol>
+    <a href="uart.html" class="cta" id="try">打开实录中的交互报告 <span aria-hidden="true">→</span></a>
+   </aside>
+  </div>
+  <div class="takeaway">
+   <div><span class="tiny">六针 UART</span><h2>只换外设端的两根线</h2></div>
+   <p>旧线束把 TX 接到 TX、RX 接到 RX。打开<a href="uart.html">这份报告</a>，点「手动试接」，对调 W03 和 W04。主板 J2 不动，外设 J1 的 3、4 脚换位后，六根线都与声明相符。</p>
+   <p><strong>供电过压，换线无解。</strong>反例中，主板供电最低 <span class="keep">4.75 V</span>，外设最高只接受 <span class="keep">3.6 V</span>。<a href="cases.html">打开内置练习</a>，选择「六针回归」里的「供电过高」可查看依据。</p>
+  </div>
+ </section>
+ <section id="install">
+   <div class="heading"><h2>安装与复现</h2><a class="zip" href="PinWeave-Node.zip" download>下载源码 ZIP <span aria-hidden="true">↓</span></a></div>
+   <p>只看报告，浏览器就够了。想验自己的线束，先用内置样例跑通以下步骤。</p>
+   <ol class="setup">
+    <li><h3>安装 Node.js 24.x</h3><p>从 <a href="https://nodejs.org/zh-cn/download">Node.js 官网</a>安装，重开 PowerShell，输入 <code>node --version</code> 核对版本。离线验线无需安装 npm 包、EDA 或模型。</p></li>
+    <li><h3>解压源码，打开终端</h3><p>完整解压 <a href="PinWeave-Node.zip" download>PinWeave-Node.zip</a>，在含 <code>run.mjs</code> 的目录打开 PowerShell。若已有 <code>uart</code> 目录，请在两处换用新目录名。</p>
+      <div class="codebox"><button hidden class="copy">复制命令</button><pre><code>node run.mjs check <span class="keep">examples/uart.json</span> <span class="keep">--out uart</span>
+$LASTEXITCODE
+Start-Process ./uart/index.html</code></pre></div>
+    </li>
+    <li><h3>看原接冲突，再按新线序复验</h3><p>第一次退出码为 <b>1</b>，报告指出两根冲突线。按新线序复验应返回 <b>0</b>，六根线全部相符。</p>
+      <div class="codebox"><button hidden class="copy">复制命令</button><pre><code>node run.mjs check <span class="keep">examples/uart.json</span> <span class="keep">--wire "1,2,4,3,5,6"</span>
+$LASTEXITCODE</code></pre></div>
+    </li>
+   </ol>
+   <div class="more">
+    <h3>换成你的工程</h3>
+    <p>已有网表时，先生成待填清单，确认针号观察面、线序、信号方向与电压。直接读取 <code>.eprj3</code> 时先启动<a href="https://lceda.cn/page/download">嘉立创 EDA 专业版桌面客户端</a>，用 <code>lceda-pro doctor</code> 检查连接，再加 <code>--live</code> 读取。资料不齐会列出待核项。</p>
+    <div class="links"><a href="https://github.com/807454213/PinWeave-Review#从外部工程或网表开始">外部工程说明 ↗</a><a href="https://github.com/807454213/PinWeave-Review/blob/v2.0.0/目标验收表.md">目标验收表 ↗</a><a href="https://github.com/807454213/PinWeave-Review/tree/v2.0.0/qa">Codex 实测 ↗</a></div>
+   </div>
+ </section>
+</main>
+<footer><div class="page">
+ <strong>#嘉立创EDA AI生态热身赛</strong>
+ <p>本片实录 Node.js 版读取自建嘉立创 EDA 工程的过程，已剪去部分等待时间。结论限于图纸和接口声明，未做实物通断、带载或上电测试。</p>
+ <p><a href="https://github.com/807454213/PinWeave-Review/releases/tag/v2.0.0">PinWeave v2.0.0</a>　·　<a href="https://github.com/807454213/PinWeave-Review/blob/v2.0.0/核对说明.md">开发时间线</a>　·　视频及原创配乐《回线》不在程序 MIT 许可内。</p>
+</div></footer>
+<script src="player.js"></script>
+</body>
+</html>
