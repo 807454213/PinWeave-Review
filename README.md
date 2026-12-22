@@ -1,27 +1,57 @@
 # 线序镜 PinWeave
 
-换了外设，原线束还能用吗？线序镜读取两端的嘉立创 EDA 网表，用工程师提供的针号基准、接口约定和实际线序逐线核对。它标出冲突线号、同网端点和电压，计算固定主板端时最少要移动几个外设端子。资料不足时保留待核项。
+**外设改版了，旧线束还能直接插吗？** 主板和外设各自的原理图都没问题，同一根线却可能把两个发送端接在一起。线序镜给硬件工程师和装配人员一张能逐线追查的接线图，用于改版评审、线束返工和上电前的图纸核对。
+
+**[观看 2 分 10 秒实录](https://807454213.github.io/PinWeave-Review/)** · **[在线试接 W03 和 W04](https://807454213.github.io/PinWeave-Review/uart.html)** · **[下载 Node.js 源码包](https://github.com/807454213/PinWeave-Review/releases/download/v2.0.0/PinWeave-Node.zip)** · [发行说明与视频备份](https://github.com/807454213/PinWeave-Review/releases/tag/v2.0.0)
+
+| 你要解决的问题 | 线序镜给出的依据 |
+| --- | --- |
+| 换板后串口不通，哪两根线接错了？ | 对比新旧连接器，列出每根线两端的位号、针号、网名和收发方向。固定主板 J2，计算外设端最少要移动的端子。 |
+| 接头外形相同，电源脚能直接对接吗？ | 检查电源与地、驱动和受电区间。若供电最低 4.75 V 已高于外设上限 3.6 V，明确提示换线无解。资料缺失则列出待核项。 |
+| 改完线束，装配表是否与方案一致？ | 另起进程重读输入，核对预先给出的装配表，检查固定脚和整束共网冲突。保留原接、候选和装配表，便于交接。 |
+
+输入为嘉立创 EDA 专业版工程或导出网表，以及工程师确认的观察面、实际线序和接口声明。工具在本地计算，不改原图。**图纸相符不代表实物可以直接上电。**
 
 [目标验收表](目标验收表.md) · [六针清单](examples/uart.json) · [Atlas16](examples/atlas16/README.md) · [Qwiic OLED](examples/qwiic/README.md) · [Grove 转接](examples/grove/README.md) · [项目内技能](.agents/skills/pinweave-check/SKILL.md) · [模型实测与重放](qa/README.md)
 
-## 先看六针 UART 改版
+## 安装与第一次运行
 
-**固定主板 J2，外设 J1 的 3、4 脚在改版后互换。** 同号直连使 W03 两端都是 TX、W04 两端都是 RX。线序镜给出最少移动两个 B 端端子的方案，保留原接冲突和复验结果。无需模型密钥或 npm 依赖。
+**只想体验**　打开[六针交互报告](https://807454213.github.io/PinWeave-Review/uart.html)，点击「手动试接」，确认选中 W03 和 W04，再点「对调并核对」。也可以把[单文件报告](https://github.com/807454213/PinWeave-Review/releases/download/v2.0.0/PinWeave-UART.html)保存到本地，用浏览器打开。无需安装软件或上传工程。
 
-1. 安装 [Node.js](https://nodejs.org/zh-cn/download) 和 [Git](https://git-scm.com/downloads)。下文使用 Windows、Node.js 24.16.0 和 PowerShell。已有源码时直接进入含 `run.mjs` 的目录。
-2. 取得仓库并运行离线案例。私有开发期间需要仓库访问权限。首次运行不需要专业版编辑器。每次导出使用一个**尚不存在**的新目录。
+**在本机验线**　以下步骤已用 Windows、PowerShell 和 Node.js 24.16.0 验证。离线版只需 Node.js，无需运行 `npm install`，也无需安装 EDA、Codex 或配置模型密钥。
+
+1. 从 [Node.js 官网](https://nodejs.org/zh-cn/download)安装 24.x，重新打开 PowerShell，运行 `node --version` 确认能看到版本号。
+2. 下载 [PinWeave-Node.zip](https://github.com/807454213/PinWeave-Review/releases/download/v2.0.0/PinWeave-Node.zip)，**完整解压**，进入能看到 `run.mjs` 的目录，在该目录打开 PowerShell。保留 `.agents`、`net` 和 `examples` 等子目录。已解压的用户直接跳到第 3 步。
+
+如果安装了 [Git](https://git-scm.com/downloads)，也可以用以下两行代替下载解压。
 
 ```powershell
-git clone https://github.com/807454213/PinWeave-Review.git
+git clone --branch v2.0.0 --single-branch https://github.com/807454213/PinWeave-Review.git
 Set-Location PinWeave-Review
-node --version
+```
+
+3. 运行视频里的六针案例。每次导出请使用一个**尚不存在**的目录。下面的 `uart-cli` 如果已经存在，请同时改掉命令和打开路径中的目录名。
+
+```powershell
 node run.mjs check examples/uart.json --out uart-cli
 $LASTEXITCODE
 Start-Process ./uart-cli/index.html
 ```
 
-3. 上一步应返回 **1**。在离线图中点 W03 查看 J2.3 与 J1.3 的同网端点和输出方向。切换到“换位方案”应显示 J2.3 → J1.4、J2.4 → J1.3，6/6 相符。切换到“手动试接”，对调 W03、W04 后再重置。试接只在本页模拟。
-4. 运行以下检查。`$LASTEXITCODE` 读取上一条命令的原接状态。`0` 表示符合声明，`1` 表示冲突，`2` 表示输入或采集失败，`3` 表示证据待核。明确冲突和缺项同时存在时返回 1，并保留待核项。观察面不明时不建立配对。
+4. **第一次返回 1 是预期结果。** 旧线束只有 4/6 相符，W03 接成 TX 对 TX，W04 接成 RX 对 RX。点「换位方案」查看 J2.3 → J1.4 和 J2.4 → J1.3。再按实际试接后的 B 端顺序复验，预期返回 **0**，六根线相符。
+
+```powershell
+node run.mjs check examples/uart.json --wire "1,2,4,3,5,6"
+$LASTEXITCODE
+```
+
+**换成自己的项目**　已有网表就从[外部输入](#从外部工程或网表开始)生成待填清单。读取本地 `.eprj3` 需要安装并启动[专业版桌面客户端](https://lceda.cn/page/download)，按[实时读取步骤](#用嘉立创-eda-实时读取)配置 CLI。若要用自然语言操作，可选用[项目内的 Codex 技能](#在-codex-里直接提问)。
+
+**遇到问题**　找不到 `node` 时重新打开终端并核对安装路径。找不到 `run.mjs` 时先用 `Get-ChildItem run.mjs` 检查当前目录。输出目录已存在时另取新名称，原报告不会被覆盖。
+
+## 离线案例与预期
+
+`$LASTEXITCODE` 读取上一条命令的状态。`0` 表示符合声明，`1` 表示冲突，`2` 表示输入或采集失败，`3` 表示证据待核。明确冲突和缺项同时存在时返回 1，并保留待核项。观察面不明时不建立配对。
 
 ```powershell
 node run.mjs D6
@@ -241,6 +271,8 @@ node skill-smoke.mjs ffd899abeb564616a5b56247
 
 本工具检查等规模、一对一的跨板线束。四针 OLED 换型是审图练习。真实板例另列了资料来源和工作假设。未验证实物通断、极性、负载能力、上拉等效值或 I²C 时序。不能据此直接上电。未开展独立人工盲测。
 
-原创程序依 [MIT](LICENSE) 授权，第三方板图及摘录适用各自许可，见 [Adafruit、SparkFun](examples/qwiic/README.md) 和 [Seeed Studio](examples/grove/README.md) 的来源说明。本仓库为立项通过后独立开发的 Node.js 版本，见[版本与立项说明](核对说明.md)。
+本仓库为立项通过后独立开发的 Node.js 版本，见[版本与立项说明](核对说明.md)。[视频](https://807454213.github.io/PinWeave-Review/)录制于 `d83af83`，发行版 v2.0.0 仅在该提交上补充使用说明，验线程序和例题保持一致。
+
+原创程序依 [MIT](LICENSE) 授权。演示视频、原创配乐《回线》及第三方资料不包含在程序许可中。板图及摘录适用各自许可，见 [Adafruit、SparkFun](examples/qwiic/README.md) 和 [Seeed Studio](examples/grove/README.md) 的来源说明。
 
 #嘉立创EDA AI生态热身赛
