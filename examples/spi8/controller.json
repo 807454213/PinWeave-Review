@@ -1,0 +1,78 @@
+{
+  "components": {
+    "port": {
+      "props": {
+        "Designator": "P18"
+      },
+      "pinInfoMap": {
+        "pad0": {
+          "number": "A01",
+          "net": "HOST_RET"
+        },
+        "pad1": {
+          "number": "A1",
+          "net": "VIO"
+        },
+        "pad2": {
+          "number": "B04",
+          "net": "SPI2_CK"
+        },
+        "pad3": {
+          "number": "B1",
+          "net": "NCS"
+        },
+        "pad4": {
+          "number": "C8",
+          "net": "SPI2_DO"
+        },
+        "pad5": {
+          "number": "B12",
+          "net": "SPI2_DI"
+        },
+        "pad6": {
+          "number": "D3",
+          "net": "NINT"
+        },
+        "pad7": {
+          "number": "C1",
+          "net": "HOST_RET"
+        }
+      }
+    },
+    "device": {
+      "props": {
+        "Designator": "U12"
+      },
+      "pinInfoMap": {
+        "p0": {
+          "number": "11",
+          "net": "HOST_RET"
+        },
+        "p1": {
+          "number": "12",
+          "net": "VIO"
+        },
+        "p2": {
+          "number": "13",
+          "net": "SPI2_CK"
+        },
+        "p3": {
+          "number": "14",
+          "net": "NCS"
+        },
+        "p4": {
+          "number": "15",
+          "net": "SPI2_DO"
+        },
+        "p5": {
+          "number": "16",
+          "net": "SPI2_DI"
+        },
+        "p6": {
+          "number": "17",
+          "net": "NINT"
+        }
+      }
+    }
+  }
+}

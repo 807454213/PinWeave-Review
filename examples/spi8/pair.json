@@ -1,0 +1,218 @@
+{
+  "id": "SPI8 · 片选与时钟",
+  "scope": "纯仿真。双排插座按插合面印字读号。控制器和采集板各有两脚共地。只检查布线与声明区间，不模拟 SPI 时序、负载或屏蔽效果。",
+  "a": {
+    "netlist": "controller.json",
+    "ref": "P18",
+    "view": "P18 插合面，按印字针号，不按数组顺序",
+    "source": "仿真定义 SPI8 rev A，无实物或厂商依据",
+    "contracts": {
+      "HOST_RET": {
+        "role": "ground",
+        "signal": "return",
+        "via": [
+          "U12.11"
+        ]
+      },
+      "VIO": {
+        "role": "supply",
+        "signal": "power",
+        "drive": [
+          3.1,
+          3.5
+        ],
+        "via": [
+          "U12.12"
+        ]
+      },
+      "SPI2_CK": {
+        "role": "out",
+        "signal": "clk",
+        "drive": [
+          3.1,
+          3.5
+        ],
+        "via": [
+          "U12.13"
+        ]
+      },
+      "NCS": {
+        "role": "out",
+        "signal": "cs",
+        "drive": [
+          3.1,
+          3.5
+        ],
+        "via": [
+          "U12.14"
+        ]
+      },
+      "SPI2_DO": {
+        "role": "out",
+        "signal": "mosi",
+        "drive": [
+          3.1,
+          3.5
+        ],
+        "via": [
+          "U12.15"
+        ]
+      },
+      "SPI2_DI": {
+        "role": "in",
+        "signal": "miso",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U12.16"
+        ]
+      },
+      "NINT": {
+        "role": "in",
+        "signal": "irq",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U12.17"
+        ]
+      }
+    }
+  },
+  "b": {
+    "netlist": "sensor.json",
+    "ref": "X5",
+    "view": "X5 插合面，按印字针号，不按数组顺序",
+    "source": "仿真定义 SPI8 rev A，无实物或厂商依据",
+    "contracts": {
+      "0V": {
+        "role": "ground",
+        "signal": "return",
+        "via": [
+          "U31.11"
+        ]
+      },
+      "V_IN": {
+        "role": "load",
+        "signal": "power",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U31.12"
+        ]
+      },
+      "CLK_IN": {
+        "role": "in",
+        "signal": "clk",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U31.13"
+        ]
+      },
+      "SELECT_N": {
+        "role": "in",
+        "signal": "cs",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U31.14"
+        ]
+      },
+      "DATA_IN": {
+        "role": "in",
+        "signal": "mosi",
+        "accept": [
+          3,
+          3.6
+        ],
+        "via": [
+          "U31.15"
+        ]
+      },
+      "DATA_OUT": {
+        "role": "out",
+        "signal": "miso",
+        "drive": [
+          3.1,
+          3.5
+        ],
+        "via": [
+          "U31.16"
+        ]
+      },
+      "INT_N": {
+        "role": "out",
+        "signal": "irq",
+        "drive": [
+          3.1,
+          3.5
+        ],
+        "via": [
+          "U31.17"
+        ]
+      }
+    }
+  },
+  "wires": [
+    {
+      "id": "shield",
+      "a": "A01",
+      "b": "K7"
+    },
+    {
+      "id": "feed",
+      "a": "A1",
+      "b": "K2"
+    },
+    {
+      "id": "clock",
+      "a": "B04",
+      "b": "L3"
+    },
+    {
+      "id": "select",
+      "a": "B1",
+      "b": "L8"
+    },
+    {
+      "id": "send",
+      "a": "C8",
+      "b": "M05"
+    },
+    {
+      "id": "receive",
+      "a": "B12",
+      "b": "M5"
+    },
+    {
+      "id": "event",
+      "a": "D3",
+      "b": "N1"
+    },
+    {
+      "id": "logic-return",
+      "a": "C1",
+      "b": "U2"
+    }
+  ],
+  "recheck": [
+    "K7",
+    "K2",
+    "L8",
+    "L3",
+    "M05",
+    "M5",
+    "N1",
+    "U2"
+  ]
+}

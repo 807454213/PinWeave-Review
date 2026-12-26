@@ -1,0 +1,78 @@
+{
+  "components": {
+    "port": {
+      "props": {
+        "Designator": "X5"
+      },
+      "pinInfoMap": {
+        "pad0": {
+          "number": "K7",
+          "net": "0V"
+        },
+        "pad1": {
+          "number": "K2",
+          "net": "V_IN"
+        },
+        "pad2": {
+          "number": "L8",
+          "net": "CLK_IN"
+        },
+        "pad3": {
+          "number": "L3",
+          "net": "SELECT_N"
+        },
+        "pad4": {
+          "number": "M05",
+          "net": "DATA_IN"
+        },
+        "pad5": {
+          "number": "M5",
+          "net": "DATA_OUT"
+        },
+        "pad6": {
+          "number": "N1",
+          "net": "INT_N"
+        },
+        "pad7": {
+          "number": "U2",
+          "net": "0V"
+        }
+      }
+    },
+    "device": {
+      "props": {
+        "Designator": "U31"
+      },
+      "pinInfoMap": {
+        "p0": {
+          "number": "11",
+          "net": "0V"
+        },
+        "p1": {
+          "number": "12",
+          "net": "V_IN"
+        },
+        "p2": {
+          "number": "13",
+          "net": "CLK_IN"
+        },
+        "p3": {
+          "number": "14",
+          "net": "SELECT_N"
+        },
+        "p4": {
+          "number": "15",
+          "net": "DATA_IN"
+        },
+        "p5": {
+          "number": "16",
+          "net": "DATA_OUT"
+        },
+        "p6": {
+          "number": "17",
+          "net": "INT_N"
+        }
+      }
+    }
+  }
+}
