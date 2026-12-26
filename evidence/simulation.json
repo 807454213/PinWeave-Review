@@ -1,0 +1,545 @@
+{
+  "scope": "纯软件仿真，仅核对声明与接法。未做硬件实测、人工对照、波形仿真或新模型调用。",
+  "seed": 821387,
+  "totals": {
+    "possible": 52300,
+    "executed": 52300,
+    "conflict": 52299,
+    "pending": 0,
+    "indistinguishable": 1,
+    "restored": 17227
+  },
+  "permutations": 90,
+  "fixed": [
+    {
+      "path": "bench",
+      "id": "independent-harness",
+      "pins": 4,
+      "baseline": "recheck",
+      "possible": 22,
+      "executed": 22,
+      "conflict": 22,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 6,
+      "reasons": {
+        "OPEN": 4,
+        "DUPLICATE": 12,
+        "VERIFIED": 6
+      },
+      "trialSha256": "b983b8768f870dbb25dfcdfd78c0bb20d7bb2b063ad1ea52ecf654bdc78f8a89"
+    },
+    {
+      "path": "uart",
+      "id": "UART · Rev B",
+      "pins": 6,
+      "baseline": "recheck",
+      "possible": 51,
+      "executed": 51,
+      "conflict": 51,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 15,
+      "reasons": {
+        "OPEN": 6,
+        "DUPLICATE": 30,
+        "VERIFIED": 15
+      },
+      "trialSha256": "8807bcb0d00bb214bc5f98ae834cedc7eb38d4693f3e361d2e57ecaa5e95ba01"
+    },
+    {
+      "path": "grove/pair",
+      "id": "QT Py RP2040 → Grove SHT31",
+      "pins": 4,
+      "baseline": "recheck",
+      "possible": 22,
+      "executed": 22,
+      "conflict": 22,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 6,
+      "reasons": {
+        "OPEN": 4,
+        "DUPLICATE": 12,
+        "VERIFIED": 6
+      },
+      "trialSha256": "310969c71ea1c57eea22f7d72593cdf568dec71ef80e92c3e87904b84a88e55b"
+    },
+    {
+      "path": "qwiic/pair",
+      "id": "QT-Py-RP2040-to-Qwiic-OLED",
+      "pins": 4,
+      "baseline": "wires",
+      "possible": 22,
+      "executed": 22,
+      "conflict": 22,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 6,
+      "reasons": {
+        "OPEN": 4,
+        "DUPLICATE": 12,
+        "VERIFIED": 6
+      },
+      "trialSha256": "8287d6feceaa93cd9c6b2302f092492d7cc9b9ba8b30f027d765525126c1dc01"
+    },
+    {
+      "path": "spi8/pair",
+      "id": "SPI8 · 片选与时钟",
+      "pins": 8,
+      "baseline": "recheck",
+      "possible": 92,
+      "executed": 92,
+      "conflict": 91,
+      "pending": 0,
+      "indistinguishable": 1,
+      "restored": 25,
+      "reasons": {
+        "OPEN": 8,
+        "DUPLICATE": 56,
+        "SHARED_NET": 2,
+        "VERIFIED": 25,
+        "ALIGNED": 1
+      },
+      "trialSha256": "5740fe531b1b9e5e48d9b6ff8c931719d2ef332461dfbd4dd3b2432019a1958e"
+    },
+    {
+      "path": "atlas16/接线记录",
+      "id": "Atlas16",
+      "pins": 16,
+      "baseline": "recheck",
+      "possible": 376,
+      "executed": 376,
+      "conflict": 376,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 120,
+      "reasons": {
+        "OPEN": 16,
+        "DUPLICATE": 240,
+        "VERIFIED": 120
+      },
+      "trialSha256": "0906cfc60a0a3086b04b47be108cdde19b66a78dd51b87e7668854b5c44b24ab"
+    },
+    {
+      "path": "lock18/接线记录",
+      "id": "转接板 C7",
+      "pins": 18,
+      "baseline": "wires",
+      "possible": 477,
+      "executed": 477,
+      "conflict": 477,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 135,
+      "reasons": {
+        "OPEN": 18,
+        "DUPLICATE": 306,
+        "LOCK_VIOLATION": 17,
+        "VERIFIED": 135,
+        "SHARED_NET": 1
+      },
+      "trialSha256": "f3512d79118e6664954076081052d05edf8e95ef0dd0187085e1dc4dd78f6478"
+    }
+  ],
+  "generated": [
+    {
+      "id": "synthetic-1",
+      "pins": 1,
+      "baseline": "wires",
+      "possible": 1,
+      "executed": 1,
+      "conflict": 1,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 0,
+      "reasons": {
+        "OPEN": 1
+      },
+      "trialSha256": "1e3656695d8bbe68a99a020bc6f525e115bfa1e9909646a4034f05c8c565fe61"
+    },
+    {
+      "id": "synthetic-2",
+      "pins": 2,
+      "baseline": "wires",
+      "possible": 5,
+      "executed": 5,
+      "conflict": 5,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 1,
+      "reasons": {
+        "OPEN": 2,
+        "DUPLICATE": 2,
+        "VERIFIED": 1
+      },
+      "trialSha256": "d497d3f4a81538688461258b46e4832429a3083406187ad54d33568c0b955a13"
+    },
+    {
+      "id": "synthetic-3",
+      "pins": 3,
+      "baseline": "wires",
+      "possible": 12,
+      "executed": 12,
+      "conflict": 12,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 3,
+      "reasons": {
+        "OPEN": 3,
+        "DUPLICATE": 6,
+        "VERIFIED": 3
+      },
+      "trialSha256": "feedf216586804a312831fef3a2b24c799ad1be9eafcc9155af115f3a84619a5"
+    },
+    {
+      "id": "synthetic-4",
+      "pins": 4,
+      "baseline": "wires",
+      "possible": 22,
+      "executed": 22,
+      "conflict": 22,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 6,
+      "reasons": {
+        "OPEN": 4,
+        "DUPLICATE": 12,
+        "VERIFIED": 6
+      },
+      "trialSha256": "bad8b6cbaf9bc08e4f23b1a69b498bda3606d8d084e5adc345bfe3ed4cbc6a46"
+    },
+    {
+      "id": "synthetic-5",
+      "pins": 5,
+      "baseline": "wires",
+      "possible": 35,
+      "executed": 35,
+      "conflict": 35,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 10,
+      "reasons": {
+        "OPEN": 5,
+        "DUPLICATE": 20,
+        "VERIFIED": 10
+      },
+      "trialSha256": "27acc5dc3096cbea16299f2de977d67d4743ddd319c25c09b4f535b8fa5b56ab"
+    },
+    {
+      "id": "synthetic-6",
+      "pins": 6,
+      "baseline": "wires",
+      "possible": 51,
+      "executed": 51,
+      "conflict": 51,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 15,
+      "reasons": {
+        "OPEN": 6,
+        "DUPLICATE": 30,
+        "VERIFIED": 15
+      },
+      "trialSha256": "0e092144ffa89628ed820ddebe98be0c1eccf4d001dc6db6d872545afafa771a"
+    },
+    {
+      "id": "synthetic-7",
+      "pins": 7,
+      "baseline": "wires",
+      "possible": 70,
+      "executed": 70,
+      "conflict": 70,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 21,
+      "reasons": {
+        "OPEN": 7,
+        "DUPLICATE": 42,
+        "VERIFIED": 21
+      },
+      "trialSha256": "f55b4347554954d8f7c1e16dfa1cba02328a225a1fe5d98d0fc2cf560830ff8c"
+    },
+    {
+      "id": "synthetic-8",
+      "pins": 8,
+      "baseline": "wires",
+      "possible": 92,
+      "executed": 92,
+      "conflict": 92,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 28,
+      "reasons": {
+        "OPEN": 8,
+        "DUPLICATE": 56,
+        "VERIFIED": 28
+      },
+      "trialSha256": "8c09645439268c6b72d3289de34fb5a67cd6b6baaf07a8691b846d4d26c9d38e"
+    },
+    {
+      "id": "synthetic-10",
+      "pins": 10,
+      "baseline": "wires",
+      "possible": 145,
+      "executed": 145,
+      "conflict": 145,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 45,
+      "reasons": {
+        "OPEN": 10,
+        "DUPLICATE": 90,
+        "VERIFIED": 45
+      },
+      "trialSha256": "dd530f0cb8a69c9b7833ffeaf49a7758fa2b8a5c4c941e5075a00c83ed4204f4"
+    },
+    {
+      "id": "synthetic-12",
+      "pins": 12,
+      "baseline": "wires",
+      "possible": 210,
+      "executed": 210,
+      "conflict": 210,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 66,
+      "reasons": {
+        "OPEN": 12,
+        "DUPLICATE": 132,
+        "VERIFIED": 66
+      },
+      "trialSha256": "a989825fea33d3a4109b844ef36c319df97f502fc757beb6413fdce72163e3c7"
+    },
+    {
+      "id": "synthetic-16",
+      "pins": 16,
+      "baseline": "wires",
+      "possible": 376,
+      "executed": 376,
+      "conflict": 376,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 120,
+      "reasons": {
+        "OPEN": 16,
+        "DUPLICATE": 240,
+        "VERIFIED": 120
+      },
+      "trialSha256": "2ca1924dea34e872a41df0a7a938d847fbb9af1d19dff5b372e509c2508b839f"
+    },
+    {
+      "id": "synthetic-18",
+      "pins": 18,
+      "baseline": "wires",
+      "possible": 477,
+      "executed": 477,
+      "conflict": 477,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 153,
+      "reasons": {
+        "OPEN": 18,
+        "DUPLICATE": 306,
+        "VERIFIED": 153
+      },
+      "trialSha256": "b19461c6d35f266a10f5ebe6ae114ff461a81eaa25152a4876b780e14b46dacc"
+    },
+    {
+      "id": "synthetic-20",
+      "pins": 20,
+      "baseline": "wires",
+      "possible": 590,
+      "executed": 590,
+      "conflict": 590,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 190,
+      "reasons": {
+        "OPEN": 20,
+        "DUPLICATE": 380,
+        "VERIFIED": 190
+      },
+      "trialSha256": "7265750a9186ce9ed5b484021e44aacd1482483a95f1f6c237674cc658bda1ec"
+    },
+    {
+      "id": "synthetic-24",
+      "pins": 24,
+      "baseline": "wires",
+      "possible": 852,
+      "executed": 852,
+      "conflict": 852,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 276,
+      "reasons": {
+        "OPEN": 24,
+        "DUPLICATE": 552,
+        "VERIFIED": 276
+      },
+      "trialSha256": "e145831376664516cd530b0a7ef3d6a19850a819b10730a913ef1da24c4aceca"
+    },
+    {
+      "id": "synthetic-32",
+      "pins": 32,
+      "baseline": "wires",
+      "possible": 1520,
+      "executed": 1520,
+      "conflict": 1520,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 496,
+      "reasons": {
+        "OPEN": 32,
+        "DUPLICATE": 992,
+        "VERIFIED": 496
+      },
+      "trialSha256": "72d764c3d827c2d64bd1b142f07a6d0efd4e5916dacc933dbd6933c62bde232f"
+    },
+    {
+      "id": "synthetic-40",
+      "pins": 40,
+      "baseline": "wires",
+      "possible": 2380,
+      "executed": 2380,
+      "conflict": 2380,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 780,
+      "reasons": {
+        "OPEN": 40,
+        "DUPLICATE": 1560,
+        "VERIFIED": 780
+      },
+      "trialSha256": "1298914b241116631aee169129a8ad482a772fc8e988fbe59300878c897650b5"
+    },
+    {
+      "id": "synthetic-64",
+      "pins": 64,
+      "baseline": "wires",
+      "possible": 6112,
+      "executed": 6112,
+      "conflict": 6112,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 2016,
+      "reasons": {
+        "OPEN": 64,
+        "DUPLICATE": 4032,
+        "VERIFIED": 2016
+      },
+      "trialSha256": "57c92220df9e25808dfb501bb2ac4b8bf4ff4f0f9e2342f0b7ec811145baccbb"
+    },
+    {
+      "id": "synthetic-96",
+      "pins": 96,
+      "baseline": "wires",
+      "possible": 13776,
+      "executed": 13776,
+      "conflict": 13776,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 4560,
+      "reasons": {
+        "OPEN": 96,
+        "DUPLICATE": 9120,
+        "VERIFIED": 4560
+      },
+      "trialSha256": "0d67e676c4168e052053a638bd7de24fc51c8a95e71dc919be3705fd64bfe1a5"
+    },
+    {
+      "id": "synthetic-128",
+      "pins": 128,
+      "baseline": "wires",
+      "possible": 24512,
+      "executed": 24512,
+      "conflict": 24512,
+      "pending": 0,
+      "indistinguishable": 0,
+      "restored": 8128,
+      "reasons": {
+        "OPEN": 128,
+        "DUPLICATE": 16256,
+        "VERIFIED": 8128
+      },
+      "trialSha256": "021d5c436db370818c2c7c5aa3869ad3e9b5dd93b029ca78a10157c12cbab551"
+    }
+  ],
+  "checks": [
+    {
+      "name": "range-boundaries",
+      "code": 0,
+      "reason": "ALIGNED"
+    },
+    {
+      "name": "undervoltage",
+      "code": 1,
+      "reason": "INCOMPATIBLE"
+    },
+    {
+      "name": "overvoltage",
+      "code": 1,
+      "reason": "INCOMPATIBLE"
+    },
+    {
+      "name": "no-voltage",
+      "code": 3,
+      "reason": "UNKNOWN"
+    },
+    {
+      "name": "no-view",
+      "code": 3,
+      "reason": "UNKNOWN"
+    },
+    {
+      "name": "no-source",
+      "code": 3,
+      "reason": "UNKNOWN"
+    },
+    {
+      "name": "no-peer",
+      "code": 3,
+      "reason": "UNKNOWN"
+    },
+    {
+      "name": "pull-unknown",
+      "code": 3,
+      "reason": "UNKNOWN"
+    },
+    {
+      "name": "no-pull",
+      "code": 3,
+      "reason": "UNKNOWN"
+    },
+    {
+      "name": "two-pulls",
+      "code": 3,
+      "reason": "UNKNOWN"
+    },
+    {
+      "name": "wrong-direction",
+      "code": 1,
+      "reason": "INCOMPATIBLE"
+    },
+    {
+      "name": "wrong-signal",
+      "code": 1,
+      "reason": "INCOMPATIBLE"
+    },
+    {
+      "name": "wire-missing",
+      "code": 1,
+      "reason": "OPEN"
+    },
+    {
+      "name": "wire-duplicate",
+      "code": 1,
+      "reason": "DUPLICATE"
+    },
+    {
+      "name": "locked-error",
+      "code": 1,
+      "reason": "LOCKED"
+    }
+  ]
+}
