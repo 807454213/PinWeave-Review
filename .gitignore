@@ -12,6 +12,7 @@ out/
 /shared-report/
 /grove-report/
 /lock18-report/
+/spi-faults/
 .venv/
 *.log
 .ruff_cache/

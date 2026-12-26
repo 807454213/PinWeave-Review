@@ -107,7 +107,10 @@ export async function sweep(file,{recheck=false,wire,limit}={}){
 }
 
 // Keep externally supplied labels as literal text even in Markdown tables.
-const literal=s=>String(s).replace(/[\r\n\t]/g,' ').replace(/[^\p{L}\p{N} ]/gu,c=>'&#'+c.codePointAt(0)+';');
+const literal=s=>String(s).replace(/[\r\n\t]/g,' ').replace(/[^\p{L}\p{N} .·:+/-]/gu,(c,i,t)=>{
+  if(c==='_'&&/[\p{L}\p{N}]/u.test(t[i-1]??'')&&/[\p{L}\p{N}]/u.test(t[i+1]??''))return c;
+  return '&#'+c.codePointAt(0)+';';
+});
 export function markdown(r){
   const rows=k=>{
     const g=r.groups[k];

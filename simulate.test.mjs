@@ -50,6 +50,8 @@ test('all 92 changes are distinct and the two equivalent returns are reported as
   assert.deepEqual(r.attention[0].changes,[{wire:'shield',from:'K7',to:'U2'},{wire:'logic-return',from:'U2',to:'K7'}]);
   assert.equal(r.attention[0].restored,false);
   assert.match(markdown(r),/声明仍相符/);
+  assert.match(markdown(r),/HOST_RET/);
+  assert.match(markdown(r),/logic-return/);
 });
 
 test('all directed duplicate injections leave one pin free and flag both involved wires',async()=>{

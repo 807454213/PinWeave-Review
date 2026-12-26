@@ -2,13 +2,14 @@
 
 **外设改版了，旧线束还能直接插吗？** 主板和外设各自的原理图都没问题，同一根线却可能把两个发送端接在一起。线序镜给硬件工程师和装配人员一张能逐线追查的接线图，用于改版评审、线束返工和上电前的图纸核对。
 
-**[观看 2 分 10 秒实录](https://807454213.github.io/PinWeave-Review/)** · **[在线试接 W03 和 W04](https://807454213.github.io/PinWeave-Review/uart.html)** · **[下载 Node.js 源码包](https://github.com/807454213/PinWeave-Review/releases/download/v2.0.0/PinWeave-Node.zip)** · [发行说明与视频备份](https://github.com/807454213/PinWeave-Review/releases/tag/v2.0.0)
+**[下载 v2.1.0 源码包](https://github.com/807454213/PinWeave-Review/releases/download/v2.1.0/PinWeave-Node.zip)** · **[复跑离线仿真](仿真复现.md)** · [观看 2 分 10 秒实录](https://807454213.github.io/PinWeave-Review/) · [在线试接 W03 和 W04](https://807454213.github.io/PinWeave-Review/uart.html) · [原版与视频备份](https://github.com/807454213/PinWeave-Review/releases/tag/v2.0.0)
 
 | 你要解决的问题 | 线序镜给出的依据 |
 | --- | --- |
 | 换板后串口不通，哪两根线接错了？ | 对比新旧连接器，列出每根线两端的位号、针号、网名和收发方向。固定主板 J2，计算外设端最少要移动的端子。 |
 | 接头外形相同，电源脚能直接对接吗？ | 检查电源与地、驱动和受电区间。若供电最低 4.75 V 已高于外设上限 3.6 V，明确提示换线无解。资料缺失则列出待核项。 |
 | 改完线束，装配表是否与方案一致？ | 另起进程重读输入，核对预先给出的装配表，检查固定脚和整束共网冲突。保留原接、候选和装配表，便于交接。 |
+| 哪两根线换错了也不易发现？ | 按一份确认过的线表模拟断线、重占和对调。找出电气声明无法区分的变化，例如两根共地线互换。 |
 
 输入为嘉立创 EDA 专业版工程或导出网表，以及工程师确认的观察面、实际线序和接口声明。工具在本地计算，不改原图。**图纸相符不代表实物可以直接上电。**
 
@@ -21,12 +22,12 @@
 **在本机验线**　以下步骤已用 Windows、PowerShell 和 Node.js 24.16.0 验证。离线版只需 Node.js，无需运行 `npm install`，也无需安装 EDA、Codex 或配置模型密钥。
 
 1. 从 [Node.js 官网](https://nodejs.org/zh-cn/download)安装 24.x，重新打开 PowerShell，运行 `node --version` 确认能看到版本号。
-2. 下载 [PinWeave-Node.zip](https://github.com/807454213/PinWeave-Review/releases/download/v2.0.0/PinWeave-Node.zip)，**完整解压**，进入能看到 `run.mjs` 的目录，在该目录打开 PowerShell。保留 `.agents`、`net` 和 `examples` 等子目录。已解压的用户直接跳到第 3 步。
+2. 下载 [PinWeave-Node.zip](https://github.com/807454213/PinWeave-Review/releases/download/v2.1.0/PinWeave-Node.zip)，**完整解压**，进入能看到 `run.mjs` 和 `simulate.mjs` 的目录，在该目录打开 PowerShell。保留 `.agents`、`net` 和 `examples` 等子目录。已解压新版的用户直接跳到第 3 步。
 
 如果安装了 [Git](https://git-scm.com/downloads)，也可以用以下两行代替下载解压。
 
 ```powershell
-git clone --branch v2.0.0 --single-branch https://github.com/807454213/PinWeave-Review.git
+git clone --branch v2.1.0 --single-branch https://github.com/807454213/PinWeave-Review.git
 Set-Location PinWeave-Review
 ```
 
@@ -48,6 +49,18 @@ $LASTEXITCODE
 **换成自己的项目**　已有网表就从[外部输入](#从外部工程或网表开始)生成待填清单。读取本地 `.eprj3` 需要安装并启动[专业版桌面客户端](https://lceda.cn/page/download)，按[实时读取步骤](#用嘉立创-eda-实时读取)配置 CLI。若要用自然语言操作，可选用[项目内的 Codex 技能](#在-codex-里直接提问)。
 
 **遇到问题**　找不到 `node` 时重新打开终端并核对安装路径。找不到 `run.mjs` 时先用 `Get-ChildItem run.mjs` 检查当前目录。输出目录已存在时另取新名称，原报告不会被覆盖。
+
+## 试一次装配故障仿真
+
+压接前，可以先看哪些错接能从网表发现、哪些还要对照装配图。下面用一个模拟 SPI 采集板试跑。输入里故意对调了时钟和片选，`--recheck` 选择预置且经核对的正确装配表作为基准。每次使用新目录。
+
+```powershell
+node simulate.mjs examples/spi8/pair.json --recheck --out spi-faults
+```
+
+打开 `spi-faults/summary.md`。92 次变化中，91 次触发冲突。**K7 和 U2 同接 0V，对调后仍符合声明，却与装配表不同。** 查看 `simulation.json` 可追查每次变更。省略 `--recheck` 会因原接错误而停止，退出 1。
+
+换成自己的外部清单，运行 `node simulate.mjs 清单.json`。只处理离线网表。大线束默认抽样并列出覆盖数。运行 `node qa/simulations.mjs --check` 可完整复算 26 组线束的 52,300 个单故障变化，最大 128 针。详见[参数、预期和边界](仿真复现.md)及[逐组存档](evidence/simulation.json)。这些数字仅反映给定接线与声明的仿真结果。
 
 ## 离线案例与预期
 
@@ -271,7 +284,7 @@ node skill-smoke.mjs ffd899abeb564616a5b56247
 
 本工具检查等规模、一对一的跨板线束。四针 OLED 换型是审图练习。真实板例另列了资料来源和工作假设。未验证实物通断、极性、负载能力、上拉等效值或 I²C 时序。不能据此直接上电。未开展独立人工盲测。
 
-本仓库为立项通过后独立开发的 Node.js 版本，见[版本与立项说明](核对说明.md)。[视频](https://807454213.github.io/PinWeave-Review/)录制于 `d83af83`，发行版 v2.0.0 仅在该提交上补充使用说明，验线程序和例题保持一致。
+本仓库为立项通过后独立开发的 Node.js 版本，见[版本与立项说明](核对说明.md)。[视频](https://807454213.github.io/PinWeave-Review/)录制于 `d83af83`，对应原投稿 v2.0.0 的验线流程。v2.1.0 在同一判定内核上新增离线故障仿真和 SPI 案例。旧视频及模型记录未演示本次新增命令。
 
 原创程序依 [MIT](LICENSE) 授权。演示视频、原创配乐《回线》及第三方资料不包含在程序许可中。板图及摘录适用各自许可，见 [Adafruit、SparkFun](examples/qwiic/README.md) 和 [Seeed Studio](examples/grove/README.md) 的来源说明。
 
